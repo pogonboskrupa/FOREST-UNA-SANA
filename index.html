@@ -12420,18 +12420,31 @@ function _temSetOpacity(id, val, commit) {
   if (commit) _temRegSave();
 }
 
+let _temLegSkr = false; // korisnik sakrio legendu tematskih slojeva (čip „📊 Legenda” je vraća)
 function _temLegendUpd() {
   let el = document.getElementById('tem-legend');
   const active = _temMaps.filter(m => m.visible && m._cls);
-  if (!active.length) { if (el) el.remove(); return; }
+  let chip = document.getElementById('tem-leg-chip');
+  if (!active.length) { if (el) el.remove(); if (chip) chip.remove(); return; }
+  if (_temLegSkr) {
+    if (el) el.remove();
+    if (!chip) {
+      chip = document.createElement('button'); chip.id = 'tem-leg-chip'; chip.type = 'button'; chip.textContent = '📊 Legenda';
+      chip.style.cssText = 'position:absolute;left:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:999px;padding:7px 12px;color:#e2e8f0;font-size:12px;';
+      chip.onclick = () => { _temLegSkr = false; _temLegendUpd(); };
+      document.getElementById('map').appendChild(chip);
+    }
+    return;
+  }
+  if (chip) chip.remove();
   if (!el) {
     el = document.createElement('div');
     el.id = 'tem-legend';
-    el.style.cssText = 'position:absolute;left:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;pointer-events:none;max-width:200px;';
+    el.style.cssText = 'position:absolute;left:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;max-width:200px;';
     document.getElementById('map').appendChild(el);
   }
   const fmtV = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString('bs') : (+(+v).toFixed(1)).toLocaleString('bs');
-  el.innerHTML = active.map(m => {
+  el.innerHTML = '<button type="button" aria-label="Sakrij legendu" onclick="_temLegSkr=true;_temLegendUpd()" style="float:right;margin:-4px -6px 0 6px;background:none;border:none;color:#94a3b8;font-size:16px;padding:4px 6px;">✕</button>' + active.map(m => {
     const { col, breaks, colors, min, max } = m._cls;
     const edges = [min, ...breaks, max];
     let rows = '';
