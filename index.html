@@ -2334,6 +2334,31 @@ button, [role="button"], summary, label, select, input[type="range"], input[type
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) { :where(button, [role="button"]) { border: 1px solid ButtonText; } }
+
+/* ── Dugmad na mapi — dizajn (v4.8.0): staklo s unutrašnjim sjajem, jedan jezik za zoom / slojeve / lokaciju ─────────── */
+#layer-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill {
+  border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.45);
+}
+#layer-btn { width:48px; height:48px; border-radius:var(--btn-r,16px); background:linear-gradient(160deg, rgba(var(--ui-bg,12,30,22),calc(var(--btn-a,.86) + .06)), rgba(var(--ui-bg,12,30,22),var(--btn-a,.86))); color:var(--ui-fg,#ecfdf3); }
+#zoom-grp { border-radius:calc(var(--btn-r,16px) + 4px); width:52px; }
+#zoom-grp button { width:52px; height:50px; }
+#zoom-grp button svg { width:22px; height:22px; stroke-width:2.6; color:var(--ui-fg,#ecfdf3); }
+#zoom-grp button:active { background:rgba(74,222,128,.2); }
+#zoom-grp button:active svg { color:#4ade80; }
+#zoom-grp button + button::before { left:12px; right:12px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.24), transparent); }
+/* Moja lokacija = glavno dugme: isključen GPS = staklo sa zelenim znakom, uključen = puna zelena s prstenom */
+#ab-loc { width:58px; height:58px; border-radius:calc(var(--btn-r,16px) + 6px); }
+#ab-loc svg { width:26px; height:26px; stroke-width:2.4; }
+#ab-loc.active {
+  color:#052e16; border-color:rgba(187,247,208,.65);
+  background:linear-gradient(150deg,#4ade80,#16a34a 70%,#15803d);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 4px rgba(74,222,128,.22), 0 10px 24px rgba(5,46,22,.55);
+}
+#ab-loc.active::after { border-color: rgba(74,222,128,.45); inset:-7px; }
+#ab-loc:active { transform:scale(.93); }
+#tem-x { width:46px; height:46px; border-radius:var(--btn-r,16px); }
+@media (prefers-reduced-motion: reduce) { #ab-loc.active::after { animation:none; } }
 </style>
 </head>
 <body>
