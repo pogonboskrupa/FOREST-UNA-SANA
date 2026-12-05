@@ -2314,6 +2314,26 @@ body.sl-uredi #sl-ured { display: block; }
 /* Nagib poligona prati isto sidro kad nije ručno pomjeren */
 #np-card:not([style*="top"]) { bottom: calc(var(--dock-b) + var(--rec-h)); }
 #np-card { border-radius: var(--pn-r); box-shadow: var(--pn-sh); border-color: var(--pn-line); }
+
+/* ── Dizajn — završni sloj (v4.7.0): pristupačnost, dodir, pomicanje ─────────────────────────────── */
+button, [role="button"], summary, label, select, input[type="range"], input[type="checkbox"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(button, [role="button"], summary, select, input, textarea, a):focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; border-radius: 8px; }
+:where(button, [role="button"], summary):focus:not(:focus-visible) { outline: none; }
+::selection { background: rgba(74,222,128,.35); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: rgba(134,239,172,.28) transparent; }
+#geo-badge, .pk-redovi, .rb-m b, [class*="kpi"] b, .msr-seg, .wb-l small, .wb-d small { font-variant-numeric: tabular-nums; }
+/* jednak osjećaj pritiska na svim velikim dugmadima u panelima */
+.usf-panel button:not(:disabled):active, .zp-glavno:not(:disabled):active, .loc-btn:active, .meni-card:active { transform: scale(.975); filter: brightness(1.08); }
+.usf-panel button, .zp-glavno, .loc-btn { transition: transform .12s ease, filter .12s ease, background .15s ease, border-color .15s ease; }
+/* vodoravne trake čipova: hvata se na čip, a desni rub bljedi da se vidi da ima još */
+.set-nav { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); }
+.set-nav > * { scroll-snap-align: start; flex-shrink: 0; }
+/* donja traka: veća meta za dodir i čitljiviji natpis */
+#main-tabs button { min-height: 52px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) { :where(button, [role="button"]) { border: 1px solid ButtonText; } }
 </style>
 </head>
 <body>
