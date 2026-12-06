@@ -2378,6 +2378,16 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 #ab-loc.active { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(74,222,128,.28), 0 12px 26px rgba(5,46,22,.55); }
 #layer-btn:active, #tem-x:active, #zoom-grp button:active { box-shadow: inset 0 0 0 2px rgba(74,222,128,.55); }
 #map-fabs { gap:14px; }
+/* ── Karte tab — redizajn (v4.10.0): sekcije kao sklopive harmonike, bez pregleda ── */
+.kh-sek { border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); --sc:#4ade80; }
+.kh-sek.srv { --sc:#38bdf8; } .kh-sek.moj { --sc:#facc15; }
+.kh-sek > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:13px 14px; font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--sc); border-left:4px solid var(--sc); border-radius:16px; }
+.kh-sek > summary::-webkit-details-marker { display:none; }
+.kh-sek > summary::after { content:'›'; margin-left:auto; font-size:20px; line-height:1; transition:transform .15s; }
+.kh-sek[open] > summary::after { transform:rotate(90deg); }
+.kh-sek[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.kh-sek-b { display:grid; gap:10px; padding:4px 10px 12px; }
+.kh-sek-b > .karta-hub-card { margin:0; }
 </style>
 </head>
 <body>
@@ -2649,21 +2659,19 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <button onclick="_khSkok('kh-gran')">▱ Granice</button><button onclick="_khSkok('kh-g-podloga')">🌍 Podloga</button><button onclick="_khSkok('kh-g-offline')">🗂 Offline</button><button onclick="_khSkok('kh-g-server')">☁ Server</button><button onclick="_khSkok('kh-g-podaci')">📁 Moji</button><button onclick="_khSkok('kh-g-teren')">⛰ Teren</button>
     </nav>
     <div class="karta-hub-grid">
-      <div class="kh-grupa">Pregled</div>
-      <div id="kh-pregled" class="kh-pregled" role="status"></div>
       <section class="karta-hub-card kh-gran" id="kh-gran"></section>
       <section class="karta-hub-card" id="kh-razmjera"></section>
-      <div class="kh-grupa" id="kh-g-podloga">Podloga</div>
+      <details class="kh-sek" id="kh-g-podloga" open><summary>Podloga</summary><div class="kh-sek-b">
       <section class="karta-hub-card">
         <h3>🌍 Bazna karta</h3>
         <div id="karta-base-list"></div>
         <p id="protomaps-status">Protomaps ključ podešava se u Postavkama.</p>
       </section>
-      <div class="kh-grupa" id="kh-g-offline">Offline karte</div>
+      </div></details><details class="kh-sek" id="kh-g-offline" open><summary>Offline karte</summary><div class="kh-sek-b">
       <section class="karta-hub-card kh-off" id="kh-offline-kartica"></section>
-      <div class="kh-grupa srv" id="kh-g-server">☁ Sa servera</div>
+      </div></details><details class="kh-sek srv" id="kh-g-server"><summary>☁ Sa servera</summary><div class="kh-sek-b">
       <section class="karta-hub-card kh-srv" id="kh-server"></section>
-      <div class="kh-grupa moj" id="kh-g-podaci">📁 Moji podaci</div>
+      </div></details><details class="kh-sek moj" id="kh-g-podaci" open><summary>📁 Moji podaci</summary><div class="kh-sek-b">
       <section class="karta-hub-card kh-lista" id="kh-lista"></section>
       <section class="karta-hub-card">
         <h3>🗺 KML — preglednik poligona <span class="kh-bedz" id="kh-b-kml" hidden></span></h3>
@@ -2681,7 +2689,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <p>Oboji odjele ili odsjeke prema numeričkim atributima iz .gpkg fajla.</p>
         <button class="karta-hub-action" onclick="openTematskaSection()">Otvori tematske karte</button>
       </section>
-      <div class="kh-grupa" id="kh-g-teren">Teren</div>
+      </div></details><details class="kh-sek" id="kh-g-teren"><summary>Teren</summary><div class="kh-sek-b">
       <section class="karta-hub-card ng-hub">
         <h3>📐 Nagib terena</h3>
         <p>Karta nagiba po rasponima i mjerenje nagiba poligona linijama niz padinu.</p>
@@ -2697,6 +2705,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <div id="terrain-legend" style="font-size:12px;line-height:1.8;margin-top:12px;"></div>
         <p id="terrain-status" role="status">DEM prikaz; pregledane visinske pločice dostupne su i offline. Nagib do 5 % je ravan teren — bez ekspozicije i bez boje.</p>
       </section>
+      </div></details>
     </div>
   </div>
 </div>
@@ -7435,24 +7444,10 @@ function _khStat() {
     bedz('kh-b-kml', kmlLs.length ? vidljivi + '/' + kmlLs.length + ' na karti' : '');
     _khGranice(); _khRazmjera(); _khOffline(); _khServer(); _khSlojevi(); _khObavijest();
     bedz('kh-b-ozn', kmlLs.length ? kmlLs.length + (kmlLs.length === 1 ? ' sloj' : ' sloja') : ''); _kedHubRender();
-    // Pregled: podloga, offline, KML, uključeni slojevi (teren + praćenje šume) — dodir vodi u odgovarajuću sekciju
-    const tem = typeof _tematskiUkljuceni === 'function' ? _tematskiUkljuceni().length : 0;
-    const teren = ['terrain-aspect', 'terrain-shade'].filter(id => document.getElementById(id)?.checked).length;
-    const slojeva = tem + teren;
-    const podloga = aktivna ? aktivna.name : (typeof _currentBaseName !== 'undefined' && _currentBaseName) || 'Nema';
-    const pl = (ico, vr, lab, on, klik) => `<button class="kh-pl${on ? ' on' : ''}" onclick="${klik}"><i>${ico}</i><b>${_escHtml(String(vr))}</b><small>${lab}</small></button>`;
-    const pr = document.getElementById('kh-pregled');
-    if (pr) pr.innerHTML = pl('🌍', podloga, aktivna ? 'offline podloga' : 'podloga', true, "document.getElementById('karta-base-list').scrollIntoView({behavior:'smooth',block:'center'})")
-      + pl('🗂', sql.length, sql.length === 1 ? 'offline karta' : 'offline karata', !!sql.length, 'openUcitajKartuSection()')
-      + pl('🗺', kmlLs.length ? kmlLs.length + ' · ' + st.pol : 0, 'KML slojeva · poligona', !!kmlLs.length, '_khKmlTrazi()')
-      + pl('🥾', typeof _tragRegistry !== 'undefined' ? _tragRegistry.length : 0, 'sačuvanih tragova', typeof _tragRegistry !== 'undefined' && !!_tragRegistry.length, 'openTragoviPanel()')
-      + pl('📏', typeof _msrRegistry !== 'undefined' ? _msrRegistry.length : 0, 'mjerenja', typeof _msrRegistry !== 'undefined' && !!_msrRegistry.length, 'openMjerenjaPanel()')
-      + pl('🧩', slojeva, slojeva === 1 ? 'uključen sloj' : 'uključenih slojeva', !!slojeva, "document.getElementById('terrain-aspect').scrollIntoView({behavior:'smooth',block:'center'})")
-      + (tem ? '<button class="kh-iskljuci" onclick="_tematskiIskljuci();_khStat()">✕ Isključi slojeve praćenja šume</button>' : '');
   } catch(e) {}
 }
 // Granice odjela (sloj „Granice taksacije”): veliki prekidač prikaza na vrhu taba Karte; podaci za odabir ostaju dostupni i kad je skriveno.
-function _khSkok(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function _khSkok(id) { const e = document.getElementById(id); if (e && e.tagName === 'DETAILS') e.open = true; e?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 // Kartica „Prikaz po razmjeri”: trenutna razmjera i šta je zbog nje sada sakriveno; dugme vodi u Postavke
 function _khRazmjera() {
   const el = document.getElementById('kh-razmjera'); if (!el) return;
