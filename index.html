@@ -2320,13 +2320,11 @@ button, [role="button"], summary, label, select, input[type="range"], input[type
 :where(button, [role="button"], summary, select, input, textarea, a):focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; border-radius: 8px; }
 :where(button, [role="button"], summary):focus:not(:focus-visible) { outline: none; }
 ::selection { background: rgba(74,222,128,.35); color: #fff; }
-* { scrollbar-width: thin; scrollbar-color: rgba(134,239,172,.28) transparent; }
-#geo-badge, .pk-redovi, .rb-m b, [class*="kpi"] b, .msr-seg, .wb-l small, .wb-d small { font-variant-numeric: tabular-nums; }
+#geo-badge, .pk-redovi, .rb-m b, .treg-kpi b, .msr-seg, .wb-l small, .wb-d small { font-variant-numeric: tabular-nums; }
 /* jednak osjećaj pritiska na svim velikim dugmadima u panelima */
-.usf-panel button:not(:disabled):active, .zp-glavno:not(:disabled):active, .loc-btn:active, .meni-card:active { transform: scale(.975); filter: brightness(1.08); }
-.usf-panel button, .zp-glavno, .loc-btn { transition: transform .12s ease, filter .12s ease, background .15s ease, border-color .15s ease; }
+.usf-panel button:not(:disabled):active, .zp-glavno:not(:disabled):active, .loc-btn:active, .meni-card:active { transform: scale(.975); }
 /* vodoravne trake čipova: hvata se na čip, a desni rub bljedi da se vidi da ima još */
-.set-nav { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); }
+.set-nav { scroll-snap-type: x proximity; }
 .set-nav > * { scroll-snap-align: start; flex-shrink: 0; }
 /* donja traka: veća meta za dodir i čitljiviji natpis */
 #main-tabs button { min-height: 52px; }
@@ -2334,6 +2332,10 @@ button, [role="button"], summary, label, select, input[type="range"], input[type
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) { :where(button, [role="button"]) { border: 1px solid ButtonText; } }
+
+/* ── Štedljivi način (v4.9.1): slabiji telefoni — bez animacija, sjenki i zamućenja ─────────── */
+html.lite *, html.lite *::before, html.lite *::after { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; scroll-behavior: auto !important; }
+html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !important; }
 
 /* ── Dugmad na mapi — dizajn (v4.8.0): staklo s unutrašnjim sjajem, jedan jezik za zoom / slojeve / lokaciju ─────────── */
 #layer-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill {
@@ -2811,6 +2813,9 @@ button, [role="button"], summary, label, select, input[type="range"], input[type
       <div class="set-acc-body">
       <div class="set-seg" id="set-prikaz"><button data-v="auto" onclick="_prikazPostavi('auto')">Automatski</button><button data-v="desktop" onclick="_prikazPostavi('desktop')">Računar</button><button data-v="mobilni" onclick="_prikazPostavi('mobilni')">Telefon</button></div>
       <small class="set-nap" id="set-prikaz-txt"></small>
+      <h4 style="margin:14px 0 0;font-size:13px;color:#cbd5d1">⚡ Štedljivi način (slabiji telefoni)</h4>
+      <div class="set-seg" id="set-perf"><button data-v="auto" onclick="_perfPostavi('auto')">Automatski</button><button data-v="on" onclick="_perfPostavi('on')">Uključen</button><button data-v="off" onclick="_perfPostavi('off')">Isključen</button></div>
+      <small class="set-nap">Isključuje animacije, sjenke i zamućenje i animaciju zuma karte. Automatski se uključuje na uređajima s ≤ 3 GB RAM-a ili ≤ 4 jezgre. Promjena ponovo učitava aplikaciju.</small>
       </div>
     </details>
     <section class="ng-card">
@@ -3542,7 +3547,21 @@ try {
   if (_lp?.la && _lp?.lo && _lp?.z) { _initMapCenter = [_lp.la, _lp.lo]; _initMapZoom = _lp.z; }
 } catch(e) {}
 
+// Štedljivi način: usf_perf = auto | on | off. Auto ⇒ ≤ 3 GB RAM-a ili ≤ 4 jezgre.
+const _PERF_KEY = 'usf_perf';
+function _perfNacin() { try { return localStorage.getItem(_PERF_KEY) || 'auto'; } catch (_) { return 'auto'; } }
+function _perfLite() {
+  const n = _perfNacin();
+  if (n === 'on') return true;
+  if (n === 'off') return false;
+  return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || false;
+}
+const _LITE = _perfLite();
+if (_LITE) document.documentElement.classList.add('lite');
+function _perfPostavi(n) { try { localStorage.setItem(_PERF_KEY, n); } catch (_) {} location.reload(); }
 const map = L.map('map', {
+  zoomAnimation: !_LITE,
+  markerZoomAnimation: !_LITE,
   maxZoom: 22,
   // Eksplicitno: bez ovoga Leaflet uzima minZoom iz slojeva, pa offline karta
   // (minZoom = min fajla − 2) pri izboru ili startu PRISILNO zumira kartu i
@@ -13085,6 +13104,11 @@ function _prikazPrimijeni() {
   }
   _prikazUi();
 }
+function _perfOsvjezi() {
+  const n = _perfNacin();
+  document.querySelectorAll('#set-perf button').forEach(b => b.classList.toggle('on', b.dataset.v === n));
+}
+document.addEventListener('DOMContentLoaded', _perfOsvjezi);
 function _prikazPostavi(n) {
   try { if (n === 'auto') localStorage.removeItem(_PRIKAZ_KEY); else localStorage.setItem(_PRIKAZ_KEY, n); } catch(e) {}
   _prikazPrimijeni();
