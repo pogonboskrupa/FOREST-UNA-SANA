@@ -2388,6 +2388,19 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .kh-sek[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .kh-sek-b { display:grid; gap:10px; padding:4px 10px 12px; }
 .kh-sek-b > .karta-hub-card { margin:0; }
+/* ── 3D teren (v4.10.0) ── */
+#t3d { position:fixed; inset:0; z-index:1500; background:#0f1a21; display:flex; flex-direction:column; }
+.t3-hdr { display:flex; align-items:center; gap:10px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px)); background:#10261c; border-bottom:1px solid var(--line); color:#ecfdf3; }
+.t3-naz { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#86efac; font-size:13px; }
+.t3-x { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:#14231b; color:#ecfdf3; font-size:16px; }
+.t3-cv { flex:1; width:100%; min-height:0; display:block; }
+.t3-info { position:absolute; top:calc(62px + env(safe-area-inset-top,0px)); left:12px; right:12px; text-align:center; color:#cbd5d1; font-size:12px; pointer-events:none; text-shadow:0 1px 2px #000; }
+.t3-ctl { padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px)); background:#10261c; border-top:1px solid var(--line); display:grid; gap:10px; color:#dcfce7; font-size:13px; }
+.t3-red { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.t3-red button { padding:9px 12px; border-radius:11px; border:1px solid var(--line); background:#102019; color:#9db0a7; font:inherit; font-weight:700; }
+.t3-red button.on { border-color:#4ade80; background:#14532d; color:#dcfce7; }
+.t3-z { display:grid; gap:4px; } .t3-z input { width:100%; }
+.t3-sm { margin-left:auto; color:#86efac; font-size:12px; }
 </style>
 </head>
 <body>
@@ -6226,6 +6239,7 @@ function _kmlPopupHtml(layer) {
   if (layer._kmlIsPolygon && typeof _odjelIzvjestaj === 'function') dugmad.push({ t: '📊 Izvještaj odjela', on: `_odjelIzvjestaj(${id})` });
   if (layer._kmlIsPolygon) dugmad.push({ t: '☑ Više odsjeka', on: `_odsPocni(${id})` });
   if (layer._kmlIsPolygon && typeof _odjelSlika === 'function') dugmad.push({ t: '🖼 Sačuvaj sliku', on: `_odjelSlika(${id})` });
+  if (layer._kmlIsPolygon && window.USFTeren3D) dugmad.push({ t: '🏔 3D teren', on: `_teren3dKml(${id})`, v: 'glavno' });
   if (layer._kmlIsPoint) { const ll = layer.getLatLng(); dugmad.push({ t: '🎯 Centriraj', on: `map.setView([${ll.lat},${ll.lng}],Math.max(map.getZoom(),16))` }); }
   if (sloj && !sloj._ugradjeno) dugmad.push({ t: '✏ Uredi', on: `_kmlUrediMeni(${id})` });
   // poligon (odjel/odsjek) se ne briše iz kartice — brisanje ostaje za linije/tačke (i projekat Sjekačkih linija)
@@ -7447,6 +7461,15 @@ function _khStat() {
   } catch(e) {}
 }
 // Granice odjela (sloj „Granice taksacije”): veliki prekidač prikaza na vrhu taba Karte; podaci za odabir ostaju dostupni i kad je skriveno.
+// 3D teren iz kartice KML poligona
+function _teren3dKml(id) {
+  const f = _kmlPoStampu(id), l = f && f.l;
+  let gj = null; try { gj = l && l.toGeoJSON(); } catch (e) {}
+  const ring = USFTeren3D.prstenIz(gj);
+  if (!ring) { showToast('⚠ Nema poligona'); return; }
+  try { map.closePopup(); } catch (e) {}
+  USFTeren3D.otvori(ring, typeof _odjelOznaka === 'function' ? _odjelOznaka(l, l._kmlName || 'Odjel') : (l._kmlName || 'Odjel'));
+}
 function _khSkok(id) { const e = document.getElementById(id); if (e && e.tagName === 'DETAILS') e.open = true; e?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 // Kartica „Prikaz po razmjeri”: trenutna razmjera i šta je zbog nje sada sakriveno; dugme vodi u Postavke
 function _khRazmjera() {
@@ -13408,5 +13431,6 @@ window.addEventListener('load', () => {
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>
 <script src="static/js/slika-karte.js"></script>
+<script src="static/js/teren3d.js"></script>
 </body>
 </html>
