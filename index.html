@@ -2424,6 +2424,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-red button.on { border-color:#4ade80; background:#14532d; color:#dcfce7; }
 .t3-z { display:grid; gap:4px; } .t3-z input { width:100%; }
 .t3-sm { margin-left:auto; color:#86efac; font-size:12px; }
+.t3-hub-akc { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .t3-hub-akc .karta-hub-action { margin:0; } .t3-hub-akc .t3-sek { background:transparent; border:1px solid var(--line); color:#dcfce7; }
 </style>
 </head>
 <body>
@@ -2726,6 +2727,11 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <button class="karta-hub-action" onclick="openTematskaSection()">Otvori tematske karte</button>
       </section>
       </div></details><details class="kh-sek" id="kh-g-teren"><summary>Teren</summary><div class="kh-sek-b">
+      <section class="karta-hub-card t3-hub">
+        <h3>🏔 3D teren</h3>
+        <p>Maketa terena iz DEM-a s offline kartom, izohipsama i nagibom. Nacrtaj područje ili uzmi ono što je sada na ekranu — odjel i površinu iz mjerenja otvaraš iz njihove kartice.</p>
+        <div class="t3-hub-akc"><button class="karta-hub-action" onclick="_teren3dNacrtaj()">✏ Nacrtaj područje</button><button class="karta-hub-action t3-sek" onclick="_teren3dPogled()">▭ Trenutni pogled</button></div>
+      </section>
       <section class="karta-hub-card ng-hub">
         <h3>📐 Nagib terena</h3>
         <p>Karta nagiba po rasponima i mjerenje nagiba poligona linijama niz padinu.</p>
@@ -5819,6 +5825,7 @@ function _msrPopupHtml(m) {
     vise = `<label class="pk-klizac">Ispuna <span id="mfop-lbl-${m.id}">${fop}%</span><input type="range" min="0" max="100" value="${fop}" oninput="_msrSetFillOpacity('${m.id}', this.value/100)"></label>`;
     if (typeof npIzMjerenja === 'function') dugmad.push({ t: '📐 Nagib poligona', on: `npIzMjerenja('${m.id}')`, v: 'glavno' });
     if (window.USFSjek) dugmad.push({ t: '🪓 Sjekačke linije', on: `USFSjek.izKljuca('m:${m.id}')` });
+    if (window.USFTeren3D) dugmad.push({ t: '🏔 3D teren', on: `_teren3dMsr('${m.id}')` });
   } else redovi.push(['Dužina', _msrFmt(d)], ['Tačaka', String(P.length)]);
   if (mode !== 'area' && P.length >= 2 && window.USFProfil) dugmad.push({ t: '📈 Profil', on: `_msrProfilSaved('${m.id}')`, v: 'glavno' });
   dugmad.push({ t: '✏ Uredi', on: `_msrRegZoom('${m.id}')` }, { t: '✎ Preimenuj', on: `_msrRegRename('${m.id}')` }, { t: '🗑 Briši', on: `_msrRegDeleteConfirm('${m.id}')`, v: 'opasno' });
@@ -7485,6 +7492,42 @@ function _khStat() {
 }
 // Granice odjela (sloj „Granice taksacije”): veliki prekidač prikaza na vrhu taba Karte; podaci za odabir ostaju dostupni i kad je skriveno.
 // 3D teren iz kartice KML poligona
+// 3D teren iz nacrtanog poligona (zajednički alat za crtanje iz Primke), iz pogleda karte ili iz sačuvane površine
+const _T3D_MAX_HA = 5000;
+function _t3dPrsten(pts) {
+  const r = (pts || []).map(q => Array.isArray(q) ? [q[0], q[1]] : [q.lat, q.lng]);
+  if (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1])) r.push(r[0]);
+  return r;
+}
+function _t3dHa(ring) { try { return turf.area(turf.polygon([ring.map(([la, lo]) => [lo, la])])) / 1e4; } catch (e) { return 0; } }
+function _t3dOtvori(ring, naziv) {
+  const ha = _t3dHa(ring);
+  if (ha > _T3D_MAX_HA && !confirm('Područje ima ' + Math.round(ha).toLocaleString('bs-BA') + ' ha — 3D će biti grub (mreža ' + Math.round(Math.sqrt(ha * 1e4) / 150) + ' m).\nNastaviti?')) return;
+  USFTeren3D.otvori(ring, naziv + (ha ? ' · ' + (ha < 100 ? ha.toFixed(1) : Math.round(ha)).toLocaleString('bs-BA') + ' ha' : ''));
+}
+async function _teren3dNacrtaj() {
+  if (!window.USFPrimka || !USFPrimka.nacrtaj || !window.USFTeren3D) { showToast('⚠ Crtanje nije dostupno'); return; }
+  if (!map.getPane('primkaPane')) { map.createPane('primkaPane'); map.getPane('primkaPane').style.zIndex = '414'; map.getPane('primkaPane').style.pointerEvents = 'none'; }
+  switchMainTab('karta');
+  showToast('✏ Dodiruj kartu oko područja, pa ✓ Gotovo');
+  const r = await USFPrimka.nacrtaj({ naslov: '🏔 Područje za 3D teren', boja: '#38bdf8' });
+  if (!r || r.length < 3) return;
+  _t3dOtvori(_t3dPrsten(r), 'Nacrtano područje');
+}
+function _teren3dPogled() {
+  if (!window.USFTeren3D) return;
+  switchMainTab('karta');
+  const b = map.getBounds(), s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast();
+  // malo uvučeno da rub ekrana (ispod dugmadi) ne bude dio makete
+  const dy = (n - s) * 0.06, dx = (e - w) * 0.06;
+  _t3dOtvori([[s + dy, w + dx], [s + dy, e - dx], [n - dy, e - dx], [n - dy, w + dx], [s + dy, w + dx]], 'Pogled karte');
+}
+function _teren3dMsr(id) {
+  const m = (typeof _msrRegistry !== 'undefined' ? _msrRegistry : []).find(x => x.id === id);
+  if (!m || !m.pts || m.pts.length < 3) { showToast('⚠ Nema površine'); return; }
+  try { map.closePopup(); } catch (e) {}
+  _t3dOtvori(_t3dPrsten(m.pts), m.name || 'Površina');
+}
 function _teren3dKml(id) {
   const f = _kmlPoStampu(id), l = f && f.l;
   let gj = null; try { gj = l && l.toGeoJSON(); } catch (e) {}

@@ -42,3 +42,10 @@ console.log('teren3d gestovi ok');
   if (!T.fs(true).includes('fwidth') || T.fs(false).includes('fwidth')) throw new Error('shader');
 }
 console.log('teren3d v4.9.5 ok');
+// v4.9.6: ulazi u 3D iz crtanja, pogleda karte i sačuvane površine
+{
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  for (const t of ['function _teren3dNacrtaj', 'USFPrimka.nacrtaj({ naslov: \'🏔 Područje za 3D teren\'', 'function _teren3dPogled', 'function _teren3dMsr', '_teren3dMsr(\'${m.id}\')', 'onclick="_teren3dNacrtaj()"'])
+    if (!H.includes(t)) throw new Error('nema: ' + t);
+}
+console.log('teren3d ulazi ok');

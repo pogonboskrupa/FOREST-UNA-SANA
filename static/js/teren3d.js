@@ -311,7 +311,7 @@
       });
       puni(bok, 'aP', new Float32Array(sp)); puni(bok, 'aN', new Float32Array(sn)); puni(bok, 'aC', new Float32Array(sc)); bok.n = sp.length / 3;
       tgt = [0, ((mx - mn) * st.z) / 3, 0];
-      if (!st.dist || st.dist === 1) st.dist = skala * 1.7;
+      if (!st.dist || st.dist === 1) { const asp = canvas.clientWidth / (canvas.clientHeight || 1); st.dist = skala * 1.7 / Math.min(1, Math.max(0.5, asp * 1.3)); } // uski (uspravan) ekran ⇒ kamera dalje da cijela maketa stane
       if (st.ring) gradiObrub();
     }
     const bojeTerena = c => puni(teren, 'aC', c);
