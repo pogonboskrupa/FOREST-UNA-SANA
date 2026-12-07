@@ -88,6 +88,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slkZoom,
         let el;
         try { el = l.createTile(coords, (err, tile) => { const e2 = tile || el; if (!e2) return kraj(null); if (e2.tagName === 'IMG' && !e2.complete) { e2.onload = () => kraj(e2); e2.onerror = () => kraj(null); } else kraj(err ? null : e2); }); }
         finally { l._tileZoom = stari; }
+        if (el && l.createTile.length < 2) kraj(el); // sinhroni createTile (canvas) ne zove done
         if (el && el.tagName === 'IMG' && !el.crossOrigin && el.src && /^https?:/.test(el.src) && !el.src.startsWith(location.origin)) {
           // obični L.TileLayer bez CORS-a: ponovo s crossOrigin (inače bi zaprljao canvas)
           el.crossOrigin = 'anonymous'; const src = el.src; el.src = ''; el.src = src;
@@ -297,5 +298,5 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slkZoom,
       showToast('✅ Sačuvano u Downloads: ' + ime);
     } catch (e) { showToast('⚠ Slika: ' + e.message); }
   }
-  window.USFSlika = { napravi, podijeli, sacuvaj };
+  window.USFSlika = { napravi, podijeli, sacuvaj, plocica, slojeviPodloge, imeSloja };
 })();
