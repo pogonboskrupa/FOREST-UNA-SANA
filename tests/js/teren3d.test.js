@@ -58,3 +58,10 @@ console.log('teren3d ulazi ok');
     if (!H.includes(t)) throw new Error('nema: ' + t);
 }
 console.log('teren3d put ok');
+// v4.9.8: obris trase (3D i karta), tab Trasa, zbir sačuvanih
+{
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8'), H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  for (const t of ["'obris'", "'jezgro'", 'gl.depthMask(lm.kat !== \'obris\')', 'id="t3-lobris"', 'id="t3-lboja"', "querySelectorAll('.t3-sw[data-g]')"]) if (!J.includes(t)) throw new Error('3d nema: ' + t);
+  for (const t of ['function _rdSacuvanaSloj', 'function _rdSveNaKarti', 'rd-sac-zbir', "color: '#0b1220', weight: 12"]) if (!H.includes(t)) throw new Error('put nema: ' + t);
+}
+console.log('teren3d obris ok');

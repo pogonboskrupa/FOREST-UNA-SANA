@@ -2449,6 +2449,10 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-pin::after { content:''; position:absolute; left:-1px; bottom:0; width:2px; height:14px; background:#fff; box-shadow:0 0 2px #000; }
 .t3-leg2 { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:3px; padding:6px 9px; border-radius:10px; background:rgba(12,30,22,.8); color:#ecfdf3; font-size:11px; }
 .t3-leg2 span { display:inline-flex; align-items:center; gap:5px; } .t3-leg2 i { width:14px; height:5px; border-radius:3px; display:inline-block; }
+.rd-sac-zbir { display:grid; grid-template-columns:repeat(3,1fr) auto; gap:6px; align-items:center; margin-bottom:10px; }
+.rd-sac-zbir > div { padding:8px 6px; border-radius:11px; background:#102019; border:1px solid var(--line); text-align:center; }
+.rd-sac-zbir b { display:block; font-size:15px; color:#fed7aa; font-variant-numeric:tabular-nums; } .rd-sac-zbir small { font-size:10px; color:#80958a; text-transform:uppercase; letter-spacing:.04em; }
+.rd-sac-zbir button { padding:10px 9px; border-radius:11px; border:1px solid rgba(251,146,60,.45); background:#2a1608; color:#ffedd5; font:inherit; font-size:12px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -12014,7 +12018,8 @@ function _rdVisina(lat, lon) {
 function _rdCrtajTrasu(path, val, bezStac) {
   const g = L.layerGroup();
   const ll = path.map(p => [p.lat, p.lon]);
-  L.polyline(ll, { color: '#fff', weight: 8, opacity: 0.85, pane: 'tragMsrLines', interactive: false }).addTo(g);
+  L.polyline(ll, { color: '#0b1220', weight: 12, opacity: 0.5, pane: 'tragMsrLines', interactive: false }).addTo(g); // tamni obris — vidljivo i na svijetloj podlozi
+  L.polyline(ll, { color: '#fff', weight: 8, opacity: 0.9, pane: 'tragMsrLines', interactive: false }).addTo(g);
   if (path._pristup) path._pristup.forEach(pr => L.polyline(pr, { color: '#94a3b8', weight: 3, dashArray: '2 7', opacity: 0.95, pane: 'tragMsrLines', interactive: false }).addTo(g));
   val.segments.forEach(sg => {
     const a = path[sg.i - 1], b = path[sg.i];
@@ -12364,7 +12369,10 @@ function _rdRenderSavedRoutes() {
   const countEl = document.getElementById('rd-saved-routes-count');
   if (countEl) countEl.textContent = routes.length ? String(routes.length) : '';
   if (!routes.length) { wrap.innerHTML = '<div class="ng-prazno">Još nema sačuvanih trasa. Generiši trasu pa dodirni 💾 Sačuvaj.</div>'; return; }
-  wrap.innerHTML = routes.map(r => {
+  const ukupno = routes.reduce((a, r) => a + (r.totalDist || 0), 0), naKarti = routes.filter(r => _rdShownRouteLayers[r.id]).length;
+  const zbir = `<div class="rd-sac-zbir"><div><b>${routes.length}</b><small>${routes.length === 1 ? 'trasa' : 'trasa'}</small></div><div><b>${_msrFmt(ukupno)}</b><small>ukupno</small></div><div><b>${naKarti}</b><small>na karti</small></div>
+    <button onclick="_rdSveNaKarti(${naKarti < routes.length})">${naKarti < routes.length ? '👁 Prikaži sve' : '🙈 Sakrij sve'}</button></div>`;
+  wrap.innerHTML = zbir + routes.map(r => {
     const shown = !!_rdShownRouteLayers[r.id];
     const col = r.color || _RD_ROUTE_DEFAULT_COLOR;
     const first = r.pts[0], last = r.pts[r.pts.length - 1];
@@ -12396,21 +12404,41 @@ function _rdToggleSavedRouteOnMap(id) {
   if (_rdShownRouteLayers[id]) { map.removeLayer(_rdShownRouteLayers[id]); delete _rdShownRouteLayers[id]; _rdRenderSavedRoutes(); return; }
   const r = _rdGetSavedRoutes().find(x => x.id === id);
   if (!r) return;
-  const poly = L.polyline(r.pts.map(p => [p.la, p.lo]), { color: r.color || _RD_ROUTE_DEFAULT_COLOR, weight: 4, dashArray: '8,6', pane: 'tragMsrLines' }).addTo(map);
+  const poly = _rdSacuvanaSloj(r).addTo(map);
   _rdShownRouteLayers[id] = poly;
+  if (_rdBezFokusa) return;
   map.fitBounds(poly.getBounds(), { padding: [40, 40] });
   document.getElementById('put-panel').classList.remove('show');
   showToast('🗺 Prikazano na karti: ' + r.nm);
   _rdRenderSavedRoutes();
 }
 
+// sačuvana trasa na karti: tamni obris + bijeli oreol + isprekidano jezgro u boji trase (vidi se na satelitu i na svijetloj podlozi)
+let _rdBezFokusa = false;
+function _rdSacuvanaSloj(r) {
+  const ll = r.pts.map(p => [p.la, p.lo]);
+  const g = L.featureGroup([
+    L.polyline(ll, { color: '#0b1220', weight: 11, opacity: 0.55, pane: 'tragMsrLines', interactive: false }),
+    L.polyline(ll, { color: '#ffffff', weight: 7, opacity: 0.9, pane: 'tragMsrLines', interactive: false }),
+  ]);
+  g._jezgro = L.polyline(ll, { color: r.color || _RD_ROUTE_DEFAULT_COLOR, weight: 4, dashArray: '8,6', pane: 'tragMsrLines' }).addTo(g);
+  return g;
+}
+function _rdSveNaKarti(on) {
+  _rdBezFokusa = true;
+  try {
+    _rdGetSavedRoutes().forEach(r => { if (!!_rdShownRouteLayers[r.id] !== on) _rdToggleSavedRouteOnMap(r.id); });
+  } finally { _rdBezFokusa = false; }
+  if (on) { const g = L.featureGroup(Object.values(_rdShownRouteLayers)); if (g.getLayers().length) { map.fitBounds(g.getBounds(), { padding: [40, 40] }); document.getElementById('put-panel').classList.remove('show'); } }
+  _rdRenderSavedRoutes();
+}
 function _rdSetRouteColor(id, col) {
   const routes = _rdGetSavedRoutes();
   const r = routes.find(x => x.id === id);
   if (!r) return;
   r.color = col;
   _rdSetSavedRoutes(routes);
-  if (_rdShownRouteLayers[id]) _rdShownRouteLayers[id].setStyle({ color: col });
+  if (_rdShownRouteLayers[id]) (_rdShownRouteLayers[id]._jezgro || _rdShownRouteLayers[id]).setStyle({ color: col });
   _rdRenderSavedRoutes();
 }
 

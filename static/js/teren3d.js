@@ -358,12 +358,21 @@
             for (let j = 1; j < k; j++) { pts.push([r[0] + (q[0] - r[0]) * j / k, r[1] + (q[1] - r[1]) * j / k]); boje.push(cp); } }
           pts.push(q); boje.push(c);
         }
-        const w = lin.sirina || Math.max(3, skala / 180), p = [], c = [];
-        trakaOtvorena(pts, w).forEach(([xl, zl, xd, zd], i) => {
-          p.push(xl, (visinaMreze(h, nx, ny, d, xl, zl) - mn) * st.z + dig, zl, xd, (visinaMreze(h, nx, ny, d, xd, zd) - mn) * st.z + dig, zd);
-          c.push(...boje[i], ...boje[i]);
-        });
-        const m = mreza(); puni(m, 'aP', new Float32Array(p)); puni(m, 'aC', new Float32Array(c)); m.n = p.length / 3; linMesh.push(m);
+        const w = (lin.sirina || Math.max(4, skala / 110)) * (st.linW || 1);
+        const jedna = st.linBoja && st.linBoja !== 'nagib' ? hex(st.linBoja) : null;
+        const traka = (sir, boja, kat) => {
+          const p = [], c = [];
+          trakaOtvorena(pts, sir).forEach(([xl, zl, xd, zd], i) => {
+            p.push(xl, (visinaMreze(h, nx, ny, d, xl, zl) - mn) * st.z + dig, zl, xd, (visinaMreze(h, nx, ny, d, xd, zd) - mn) * st.z + dig, zd);
+            const b = boja || (lin.boje && jedna) || boje[i]; c.push(...b, ...b);
+          });
+          const m = mreza(); m.kat = kat; puni(m, 'aP', new Float32Array(p)); puni(m, 'aC', new Float32Array(c)); m.n = p.length / 3; linMesh.push(m);
+        };
+        // obris (outline): tamni vanjski pa bijeli — trasa se vidi i na svijetloj podlozi/karti; jezgro boja po nagibu
+        const ob = lin.obris === false ? 'bez' : (st.linObris || 'oba');
+        if (ob === 'oba' || ob === 'tamni') traka(w * (ob === 'oba' ? 2.5 : 1.8), [0.04, 0.07, 0.11], 'obris');
+        if (ob === 'oba' || ob === 'bijeli') traka(w * 1.75, [1, 1, 1], 'obris');
+        traka(w, null, 'jezgro');
       }
     }
     // ekranske koordinate (CSS px) tačke lat/lon na terenu, null iza kamere
@@ -400,8 +409,9 @@
       if (linMesh.length) {
         sol([0, 0, 0, 0]); gl.uniform1f(U.uS, 0); gl.uniform1f(U.uTx, 0); gl.uniform1f(U.uOut, 1); gl.uniform4f(U.uFill, 0, 0, 0, 0); gl.uniform1f(U.uIso, 0);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -10);
-        for (const lm of linMesh) { veži(lm, { aN: [0, 1, 0], aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, lm.n); }
-        gl.disable(gl.POLYGON_OFFSET_FILL);
+        // obrisi bez upisa dubine (jezgro preko njih, ista visina — bez treperenja)
+        for (const lm of linMesh) { gl.depthMask(lm.kat !== 'obris'); veži(lm, { aN: [0, 1, 0], aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, lm.n); }
+        gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
       }
       st.m = m;
       st.sjever = ugaoSjevera(m, tgt, skala * 0.2);
@@ -409,12 +419,12 @@
     }
     let raf = 0;
     const uskoro = cb => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; crtaj(); if (cb) cb(); }); };
-    return { st, der, gradi, gradiObrub, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
+    return { st, der, gradi, gradiObrub, gradiLinije, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
   }
 
   // ── Panel ──────────────────────────────────────────────────────────────────────────────────────────────────────
   const KLJUC = 'usf_t3d';
-  const zadano = () => ({ nacin: 'visina', podloga: '', obrubBoja: '#facc15', obrubW: 1, obrubOp: 100, ispunaBoja: '#22c55e', ispunaOp: 0, izvan: 45, iso: 'auto', z: 1.5, sjena: true });
+  const zadano = () => ({ nacin: 'visina', podloga: '', obrubBoja: '#facc15', obrubW: 1, obrubOp: 100, ispunaBoja: '#22c55e', ispunaOp: 0, izvan: 45, iso: 'auto', z: 1.5, sjena: true, linW: 1, linObris: 'oba', linBoja: 'nagib' });
   const citaj = () => { try { return Object.assign(zadano(), JSON.parse(localStorage.getItem(KLJUC) || '{}')); } catch (e) { return zadano(); } };
   const pisi = o => { try { localStorage.setItem(KLJUC, JSON.stringify(o)); } catch (e) {} };
   const BOJE = ['#facc15', '#ef4444', '#f97316', '#22c55e', '#38bdf8', '#a855f7', '#ffffff', '#111827'];
@@ -456,7 +466,7 @@
         <div class="t3-info" id="t3-info">Učitavam visine… 0 %</div>
         <div class="t3-leg" id="t3-leg" hidden></div></div>
       <div class="t3-ctl" hidden>
-        <div class="t3-tabs" role="tablist"><button data-t="prikaz" class="on">🗺 Prikaz</button><button data-t="poligon">▱ Poligon</button><button data-t="teren">⛰ Teren</button><button data-t="skupi" class="t3-skupi" aria-label="Skupi">▾</button></div>
+        <div class="t3-tabs" role="tablist"><button data-t="prikaz" class="on">🗺 Prikaz</button><button data-t="poligon">▱ Poligon</button><button data-t="trasa" hidden>🛣 Trasa</button><button data-t="teren">⛰ Teren</button><button data-t="skupi" class="t3-skupi" aria-label="Skupi">▾</button></div>
         <div class="t3-tab" data-t="prikaz">
           <div class="t3-red"><button data-n="visina">⛰ Visina</button><button data-n="nagib">📐 Nagib</button><button data-n="karta">🗂 Karta</button></div>
           <div class="t3-red t3-pod" hidden><select id="t3-podloga" aria-label="Podloga"></select><span id="t3-pstat" class="t3-sm"></span></div>
@@ -468,6 +478,13 @@
           <div class="t3-lab">Ispuna</div><div class="t3-red">${swatch('ispuna')}</div>
           <label class="t3-z">Neprovidnost ispune <b id="t3-iov"></b><input type="range" id="t3-io" min="0" max="80" step="5"></label>
           <label class="t3-z">Zatamni izvan poligona <b id="t3-zav"></b><input type="range" id="t3-za" min="0" max="80" step="5"></label>
+        </div>
+        <div class="t3-tab" data-t="trasa" hidden>
+          <label class="t3-z">Debljina trase <b id="t3-lwv"></b><input type="range" id="t3-lw" min="0.5" max="3" step="0.25"></label>
+          <div class="t3-lab">Obris (outline)</div>
+          <div class="t3-red" id="t3-lobris"><button data-o="oba">⬛⬜ Tamni + bijeli</button><button data-o="bijeli">⬜ Bijeli</button><button data-o="tamni">⬛ Tamni</button><button data-o="bez">Bez</button></div>
+          <div class="t3-lab">Boja trase</div>
+          <div class="t3-red" id="t3-lboja"><button data-lb="nagib">🎚 Po nagibu</button><button class="t3-sw" data-lb="#f97316" style="--b:#f97316"></button><button class="t3-sw" data-lb="#facc15" style="--b:#facc15"></button><button class="t3-sw" data-lb="#ef4444" style="--b:#ef4444"></button><button class="t3-sw" data-lb="#38bdf8" style="--b:#38bdf8"></button><button class="t3-sw" data-lb="#ffffff" style="--b:#ffffff"></button></div>
         </div>
         <div class="t3-tab" data-t="teren" hidden>
           <label class="t3-z">Vertikalno uvećanje <b id="t3-zv"></b><input type="range" id="t3-zr" min="1" max="5" step="0.5"></label>
@@ -495,7 +512,23 @@
     pr.st.z = S.z; pr.st.sjena = S.sjena ? 1 : 0;
     pr.gradi(h, d.nx, d.ny, d);
     pr.udioTerena(opc.bezPoligona ? new Float32Array(d.nx * d.ny).fill(1) : udioUnutra(bb, d.nx, d.ny, ring));
-    if (opc.linije) pr.postaviLinije(opc.linije);
+    pr.st.linW = S.linW; pr.st.linObris = S.linObris; pr.st.linBoja = S.linBoja;
+    if (opc.linije) {
+      pr.postaviLinije(opc.linije);
+      el.querySelector('.t3-tabs [data-t="trasa"]').hidden = false;
+      const primLin = () => {
+        el.querySelector('#t3-lwv').textContent = String(S.linW).replace('.', ',') + '×';
+        el.querySelectorAll('#t3-lobris [data-o]').forEach(b => b.classList.toggle('on', b.dataset.o === S.linObris));
+        el.querySelectorAll('#t3-lboja [data-lb]').forEach(b => b.classList.toggle('on', b.dataset.lb === S.linBoja));
+        pr.st.linW = S.linW; pr.st.linObris = S.linObris; pr.st.linBoja = S.linBoja; pr.gradiLinije(); pr.uskoro();
+        const lg2 = el.querySelector('.t3-leg2'); if (lg2) lg2.hidden = S.linBoja !== 'nagib';
+      };
+      el.querySelector('#t3-lw').value = S.linW;
+      el.querySelector('#t3-lw').oninput = e => { S.linW = +e.target.value; pisi(S); primLin(); };
+      el.querySelectorAll('#t3-lobris [data-o]').forEach(b => b.onclick = () => { S.linObris = b.dataset.o; pisi(S); primLin(); });
+      el.querySelectorAll('#t3-lboja [data-lb]').forEach(b => b.onclick = () => { S.linBoja = b.dataset.lb; pisi(S); primLin(); });
+      setTimeout(primLin, 0);
+    }
     // oznake tačaka (A, B, M1…) kao HTML iznad terena — prate kameru
     const scena = el.querySelector('.t3-scena'), oznake = (opc.tacke || []).map(t => {
       const o = document.createElement('div'); o.className = 't3-pin'; o.style.setProperty('--c', t.boja || '#f97316');
@@ -552,7 +585,7 @@
       pr.st.fill = rgba(S.ispunaBoja, S.ispunaOp); pr.st.out = 1 - S.izvan / 100;
       el.querySelector('#t3-owv').textContent = S.obrubW ? String(S.obrubW).replace('.', ',') + '×' : 'bez';
       el.querySelector('#t3-oov').textContent = S.obrubOp + ' %'; el.querySelector('#t3-iov').textContent = S.ispunaOp + ' %'; el.querySelector('#t3-zav').textContent = S.izvan + ' %';
-      el.querySelectorAll('.t3-sw').forEach(b => b.classList.toggle('on', b.dataset.b === (b.dataset.g === 'obrub' ? S.obrubBoja : S.ispunaBoja)));
+      el.querySelectorAll('.t3-sw[data-g]').forEach(b => b.classList.toggle('on', b.dataset.b === (b.dataset.g === 'obrub' ? S.obrubBoja : S.ispunaBoja)));
       el.querySelector('.t3-boja[data-g="obrub"]').value = S.obrubBoja; el.querySelector('.t3-boja[data-g="ispuna"]').value = S.ispunaBoja;
     }
     function primijeniTeren() {
@@ -579,7 +612,7 @@
     });
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nacin = b.dataset.n; sacuvaj(); if (S.nacin === 'karta') ucitajPodlogu(); else { primijeniBoje(); crtajUskoro(); } });
     sel.onchange = () => { S.podloga = sel.value; sacuvaj(); ucitajPodlogu(); };
-    el.querySelectorAll('.t3-sw').forEach(b => b.onclick = () => { S[b.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = b.dataset.b; if (b.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
+    el.querySelectorAll('.t3-sw[data-g]').forEach(b => b.onclick = () => { S[b.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = b.dataset.b; if (b.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
     el.querySelectorAll('.t3-boja').forEach(i => i.oninput = () => { S[i.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = i.value; if (i.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
     const klizac = (id, k, gradiObrub) => { el.querySelector(id).oninput = e => { S[k] = +e.target.value; sacuvaj(); primijeniPoligon(); if (gradiObrub) pr.gradiObrub(); crtajUskoro(); }; };
     klizac('#t3-ow', 'obrubW', true); klizac('#t3-oo', 'obrubOp'); klizac('#t3-io', 'ispunaOp'); klizac('#t3-za', 'izvan');
