@@ -49,3 +49,12 @@ console.log('teren3d v4.9.5 ok');
     if (!H.includes(t)) throw new Error('nema: ' + t);
 }
 console.log('teren3d ulazi ok');
+// v4.9.7: trasa puta u 3D + redizajn sekcije
+{
+  const tr = T.trakaOtvorena([[0, 0], [10, 0], [20, 0]], 4);
+  if (tr.length !== 3 || tr[0][1] !== 2 || tr[0][3] !== -2) throw new Error('traka otvorena');
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  for (const t of ['function _rd3d(src)', "_rd3d('rez')", "_rd3d('koridor')", "_rd3d('${r.id}')", 'class="rd-tabs"', 'data-rdp="sacuvane"', 'data-rdp="otv"', 'id="rd-generate-btn" class="rd-gen-k"', 'id="rd-ideal-r"', 'id="otv-sekcija"', 'id="rd-saved-routes-list"', 'bezPoligona: true'])
+    if (!H.includes(t)) throw new Error('nema: ' + t);
+}
+console.log('teren3d put ok');
