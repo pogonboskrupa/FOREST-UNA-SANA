@@ -79,3 +79,18 @@ console.log('teren3d obris ok');
   if (!/maxPx: Math\.min\(pr\.maxTex/.test(J)) throw new Error('tekstura 4096');
 }
 console.log('teren3d linije px ok');
+// v5.0.0: 3D u Sjekačkim linijama + računar (pan, tastatura, raspored)
+{
+  const fs = require('fs'), J = fs.readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  const S = fs.readFileSync(__dirname + '/../../static/js/sjekacke.js', 'utf8'), H = fs.readFileSync(__dirname + '/../../index.html', 'utf8');
+  // pan: povlačenje desno ⇒ cilj ide lijevo (yaw 0: x negativan), dolje ⇒ cilj ide naprijed (prema −z kamere)
+  const [x, z] = T.pomakCilja(0, 100, 100, 10, 0); assert(x < 0 && Math.abs(z) < 1e-9);
+  const [x2, z2] = T.pomakCilja(0, 100, 100, 0, 10); assert(Math.abs(x2) < 1e-9 && z2 < 0);
+  // oznake: preklop unutar ~42 px širine
+  assert(T.preklapa([[100, 100]], [120, 110], 22) && !T.preklapa([[100, 100]], [150, 100], 22));
+  assert(/data-a="3d"/.test(S) && /function teren3d\(p\)/.test(S) && /'slika-sac', '3d'\]\.includes\(a\)/.test(S), 'sjekačke 3D dugme');
+  assert(/USFTeren3D\.otvori\(p\.ring, p\.naziv, \{ linije, tacke, legenda, linijeNaslov/.test(S));
+  assert(/bojeFiksne/.test(J) && /linijeNaslov/.test(J) && /document\.removeEventListener\('keydown', _otvoren\.tipke, true\)/.test(J));
+  assert(/#t3d\.t3-desk \{ display:grid/.test(H) && /html\.desk #dlg-sheet \{ top: 50%/.test(H));
+}
+console.log('teren3d v5.0.0 ok');

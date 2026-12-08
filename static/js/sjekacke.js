@@ -1479,7 +1479,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
           <input placeholder="radnik" value="${esc(lin.radnik)}" data-a="radnik" data-id="${p.id}" data-l="${lin.id}" maxlength="24">
           <button data-a="st" data-id="${p.id}" data-l="${lin.id}" style="--c:${s.c}">${s.t}</button>
           <button data-a="vodi" data-id="${p.id}" data-l="${lin.id}">${ik('vodi')}</button></div>`; }).join('')}</div></details>
-        <div class="sl-dug">${brojIzbrisanih(p) ? `<button data-a="vrati" data-id="${p.id}">${ik('ponisti')} Vrati obrisane (${brojIzbrisanih(p)})</button>` : ''}<button data-a="kml" data-id="${p.id}">${ik('salji')} Podijeli projekat</button><button data-a="linije-brisi" data-id="${p.id}" class="opasno">${ik('smece')} Izbriši</button><button data-a="slika-sac" data-id="${p.id}">${ik('preuzmi')} Sačuvaj sliku</button>${p.linije.some(x => slIma(x.stvarna)) ? `<button data-a="kml-gotove" data-id="${p.id}">⤓ KML ofarbane</button>` : ''}<button data-a="vid" data-id="${p.id}">${p.vidljiv !== false ? ik('oko-off', 19) + ' Sakrij' : ik('oko', 19) + ' Prikaži'}</button><button data-a="brisi" data-id="${p.id}" class="opasno" title="Obriši cijeli projekat">${ik('smece')}</button></div>`;
+        <div class="sl-dug">${brojIzbrisanih(p) ? `<button data-a="vrati" data-id="${p.id}">${ik('ponisti')} Vrati obrisane (${brojIzbrisanih(p)})</button>` : ''}<button data-a="kml" data-id="${p.id}">${ik('salji')} Podijeli projekat</button><button data-a="linije-brisi" data-id="${p.id}" class="opasno">${ik('smece')} Izbriši</button><button data-a="slika-sac" data-id="${p.id}">${ik('preuzmi')} Sačuvaj sliku</button><button data-a="3d" data-id="${p.id}">${ik('planina')} 3D teren</button>${p.linije.some(x => slIma(x.stvarna)) ? `<button data-a="kml-gotove" data-id="${p.id}">⤓ KML ofarbane</button>` : ''}<button data-a="vid" data-id="${p.id}">${p.vidljiv !== false ? ik('oko-off', 19) + ' Sakrij' : ik('oko', 19) + ' Prikaži'}</button><button data-a="brisi" data-id="${p.id}" class="opasno" title="Obriši cijeli projekat">${ik('smece')}</button></div>`;
       return `<div class="sl-proj${otv ? ' otv' : ''}"><div class="sl-proj-zag" data-a="otvori" data-id="${p.id}"><b>${ik('pila', 19)} ${esc(p.naziv)}</b><small>${fmt(p.ha || 0, 2)} ha · ${p.linije.length} linija · ${p.razmak} m · ofarbano ${gotovo}/${p.linije.length}</small></div>${tijelo}</div>`;
     }).join('');
   }
@@ -1579,7 +1579,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
       return;
     }
     const p = nadji(el.dataset.id); if (!p) return;
-    if (!['otvori', 'st', 'vodi', 'kml', 'kml-gotove', 'vid', 'brisi', 'slika-sac'].includes(a)) planIzmjena(p);
+    if (!['otvori', 'st', 'vodi', 'kml', 'kml-gotove', 'vid', 'brisi', 'slika-sac', '3d'].includes(a)) planIzmjena(p);
     if (a === 'otvori') { aktivni = aktivni === p.id ? null : p.id; crtaj(); render(); if (aktivni) zoom(p.id); return; }
     if (a === 'az-' || a === 'az+') { p.az = (p.az + (a === 'az+' ? 5 : -5) + 360) % 360; p.izbrisane = []; await generisi(p); }
     else if (a === 'raz') { p.razmak = Number(el.dataset.v); ocistiIzbrisane(p); await generisi(p); }
@@ -1608,6 +1608,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
       return;
     }
     else if (a === 'slika-sac') { slika(p, true); return; }
+    else if (a === '3d') { teren3d(p); return; }
     else if (a === 'kml-gotove') { izvozKml(p, true); return; }
     else if (a === 'zona-strana') { const sm = zonaSmjer(p); p.zona.strana = p.zona.strana === 'L' ? 'D' : 'L'; if (sm) p.zona.smjer = sm === 'prije' ? 'poslije' : 'prije'; p.zona.az = null; p.zona.izbrisane = []; await generisi(p); }
     else if (a === 'zona-az-' || a === 'zona-az+') { p.zona.az = (p.zona.az + (a === 'zona-az+' ? 5 : -5) + 360) % 360; p.zona.izbrisane = []; await generisi(p); }
@@ -1641,6 +1642,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
   const uBase64 = t => btoa(unescape(encodeURIComponent(t)));
   const izBase64 = t => decodeURIComponent(escape(atob(t)));
   // Slika projekta u razmjeri (USFSlika): granica, granice padina, linije po statusu s oznakama, plohe.
+  // 3D: granica odjela = poligon, linije u boji statusa (planirane/stvarne), oznaka L1… na dnu linije
+  function teren3d(p) {
+    if (!window.USFTeren3D) { showToast('⚠ 3D prikaz nije dostupan'); return; }
+    const linije = [], tacke = [];
+    if (altAktivan(p)) p.padine.granice.filter(g => slIma(g.geo)).forEach(g => linije.push({ pts: g.geo, boja: g.tip === 'jarak' ? '#38bdf8' : '#a8a29e' }));
+    p.linije.forEach(lin => {
+      const g = slGeo(lin); if (!slIma(g)) return;
+      const s = STATUS[lin.status] || STATUS.ne;
+      linije.push({ pts: g, boja: s.c });
+      if (!lin.dio) tacke.push({ la: g[0][0], lo: g[0][1], oz: oznaka(lin), boja: s.c, opis: lin.ha != null ? fmt(lin.ha, 2) + ' ha' : '' });
+    });
+    const st = Object.values(STATUS).filter(s => p.linije.some(l => (STATUS[l.status] || STATUS.ne) === s));
+    const legenda = st.map(s => `<span><i style="background:${s.c}"></i>${s.t}</span>`).join('') + (altAktivan(p) ? '<span><i style="background:#a8a29e"></i>greben / jarak</span>' : '');
+    USFTeren3D.otvori(p.ring, p.naziv, { linije, tacke, legenda, linijeNaslov: 'Linije', bojeFiksne: true });
+  }
   function slika(p, sacuvaj) {
     if (!window.USFSlika) { showToast('⚠ Izvoz slike nije dostupan'); return; }
     const gotove = p.linije.filter(x => x.status === 'gotovo').length, ukupno = p.linije.reduce((a, x) => a + (x.ha || 0), 0);

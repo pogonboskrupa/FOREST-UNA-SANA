@@ -1388,6 +1388,11 @@ html.desk .usf-panel .up-body { width: auto; margin: 0; }
 html.desk .meni-grp { display: block; }
 html.desk .meni-grp .meni-card { margin-bottom: 8px; }
 html.desk #main-tabs { left: auto; width: var(--desk-w); box-sizing: border-box; padding-left: 8px; padding-right: 8px; border-left: 1px solid rgba(74,222,128,.18); }
+/* dijalozi na računaru: centriran prozor nad kartom (ne list na dnu preko panela) */
+html.desk #dlg-sheet { top: 50%; bottom: auto; left: 50%; right: auto; width: min(480px, calc(100vw - 32px)); max-width: none; margin: 0; border-radius: 18px; border-bottom: 1px solid var(--line);
+  padding: 18px 20px 20px; transform: translate(-50%, -46%) scale(.98); opacity: 0; pointer-events: none; transition: transform .18s ease, opacity .18s ease; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+html.desk #dlg-sheet.show { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+html.desk #dlg-handle { display: none; }
 html.desk .usf-panel::-webkit-scrollbar, html.desk .usf-panel .up-body::-webkit-scrollbar { width: 10px; }
 html.desk .usf-panel .up-body::-webkit-scrollbar-thumb { background: #1f3b2d; border-radius: 6px; }
 .set-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
@@ -2449,6 +2454,18 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-pin::after { content:''; position:absolute; left:-1px; bottom:0; width:2px; height:14px; background:#fff; box-shadow:0 0 2px #000; }
 .t3-leg2 { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:3px; padding:6px 9px; border-radius:10px; background:rgba(12,30,22,.8); color:#ecfdf3; font-size:11px; }
 .t3-leg2 span { display:inline-flex; align-items:center; gap:5px; } .t3-leg2 i { width:14px; height:5px; border-radius:3px; display:inline-block; }
+/* 3D — računar (v5.0.0): kontrole kao desni stupac, scena lijevo; kursor grab; skupi se ne nudi */
+#t3d.t3-desk { display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-template-rows:auto minmax(0,1fr); }
+#t3d.t3-desk .t3-hdr { grid-column:1 / -1; }
+#t3d.t3-desk .t3-scena { grid-column:1; grid-row:2; }
+#t3d.t3-desk .t3-ctl { grid-column:2; grid-row:2; max-height:none; overflow-y:auto; align-content:start; border-top:0; border-left:1px solid var(--line); padding:14px 16px; }
+#t3d.t3-desk .t3-tab { padding-bottom:14px; border-bottom:1px solid var(--line); }
+#t3d.t3-desk .t3-tab:last-child { border-bottom:0; }
+.t3-sek-nas { font-size:13px; font-weight:800; color:#dcfce7; }
+#t3d.t3-desk .t3-cv { cursor:grab; } #t3d.t3-desk .t3-cv.vuce { cursor:grabbing; }
+#t3d.t3-desk .t3-info { font-size:13px; }
+#t3d.t3-desk .t3-red button:hover, #t3d.t3-desk .t3-tabs button:hover { border-color:#4ade80; color:#dcfce7; }
+@media (min-width:1600px) { #t3d.t3-desk { grid-template-columns:minmax(0,1fr) 380px; } }
 .rd-sac-zbir { display:grid; grid-template-columns:repeat(3,1fr) auto; gap:6px; align-items:center; margin-bottom:10px; }
 .rd-sac-zbir > div { padding:8px 6px; border-radius:11px; background:#102019; border:1px solid var(--line); text-align:center; }
 .rd-sac-zbir b { display:block; font-size:15px; color:#fed7aa; font-variant-numeric:tabular-nums; } .rd-sac-zbir small { font-size:10px; color:#80958a; text-transform:uppercase; letter-spacing:.04em; }
