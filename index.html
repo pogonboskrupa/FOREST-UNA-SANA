@@ -8204,6 +8204,101 @@ const _SqlTileLayer = L.GridLayer.extend({
   }
 });
 
+// ── Računar/web: pločice offline karte se JEDNOM izvuku u IndexedDB (ključ ime|z|x|y, XYZ), sirovi fajl se briše.
+// Prije se pri SVAKOM pokretanju cijeli fajl čitao iz IndexedDB-a u RAM i otvarao u sql.js (dvije kopije baze, sekunde
+// do minute). Sada sloj `_IdbTileLayer` čita samo pločice koje se vide — otvaranje je trenutno.
+const _PLDB = 'usf_plocice', _PLST = 'p';
+let _plDbP = null;
+const _plRadi = new Set();
+function _plIdb() {
+  if (!_plDbP) _plDbP = new Promise((res, rej) => { const q = indexedDB.open(_PLDB, 1); q.onupgradeneeded = () => q.result.createObjectStore(_PLST); q.onsuccess = () => res(q.result); q.onerror = () => { _plDbP = null; rej(q.error); }; });
+  return _plDbP;
+}
+const _plKljuc = (ime, z, x, y) => ime + '|' + z + '|' + x + '|' + y;
+async function _plCitaj(ime, z, x, y) {
+  const db = await _plIdb();
+  return new Promise(res => { try { const q = db.transaction(_PLST).objectStore(_PLST).get(_plKljuc(ime, z, x, y)); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch(e) { res(null); } });
+}
+async function _plObrisi(ime) {
+  const db = await _plIdb();
+  return new Promise(res => { try { const tx = db.transaction(_PLST, 'readwrite'); tx.objectStore(_PLST).delete(IDBKeyRange.bound(ime + '|', ime + '|\uffff')); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch(e) { res(false); } });
+}
+const _IdbTileLayer = L.GridLayer.extend({
+  createTile(coords, done) {
+    const tile = document.createElement('img');
+    tile.alt = '';
+    _plCitaj(this.options.ime, coords.z, coords.x, coords.y).then(b => {
+      if (!b) { done(null, tile); return; }
+      const bytes = b instanceof ArrayBuffer ? new Uint8Array(b) : b;
+      const url = URL.createObjectURL(new Blob([bytes], { type: _sqlMime(bytes, this.options.format) }));
+      tile.onload = tile.onerror = () => { URL.revokeObjectURL(url); done(null, tile); };
+      tile.src = url;
+    }, () => done(null, tile));
+    return tile;
+  }
+});
+// Sve pločice iz otvorene sql.js baze u IndexedDB, u paketima (UI nit diše); vraća broj pločica
+async function _plIzvuci(name, db, sema, napredak) {
+  const q = '"' + String(sema.tabela).replace(/"/g, '""') + '"';
+  const sql = sema.tip === 'mbtiles' ? 'SELECT zoom_level, tile_column, tile_row, tile_data FROM ' + q : 'SELECT z, x, y, "' + sema.slika + '" FROM ' + q;
+  let uk = 0; try { uk = Number(_sqlJedan(db, 'SELECT COUNT(*) FROM ' + q)[0]) || 0; } catch(e) {}
+  const idb = await _plIdb(), st = db.prepare(sql);
+  let n = 0, kraj = false;
+  try {
+    while (!kraj) {
+      const paket = [];
+      // sql.js: step() poslije zadnjeg reda kreće ISPOČETKA — zato zastavica kraja
+      while (paket.length < 300) {
+        if (!st.step()) { kraj = true; break; }
+        const [zz, x, y, b] = st.get();
+        if (!b || !b.length) continue;
+        const z = sema.tip === 'mbtiles' ? zz : (sema.inv ? 17 - zz : zz);
+        paket.push([_plKljuc(name, z, x, sema.tip === 'mbtiles' ? _sqlTmsY(z, y) : y), b]);
+      }
+      if (!paket.length) break;
+      await new Promise((res, rej) => {
+        const tx = idb.transaction(_PLST, 'readwrite'), o = tx.objectStore(_PLST);
+        paket.forEach(([k, v]) => o.put(v, k));
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('prekinuto'));
+      });
+      n += paket.length;
+      if (napredak) napredak(uk ? n / uk : 0);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  } finally { st.free(); }
+  return n;
+}
+// Pozadinska priprema za brzo otvaranje; greška (npr. nema prostora) ⇒ ostaje stari put, djelimične pločice se brišu
+async function _plPretvori(name, db, meta) {
+  if (_plRadi.has(name) || !meta || !meta._sema || typeof indexedDB === 'undefined') return;
+  _plRadi.add(name);
+  const sloj = () => _sqlLayers.find(x => x.name === name);
+  let zadnji = 0;
+  try {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+    await _plObrisi(name);
+    const n = await _plIzvuci(name, db, meta._sema, p => {
+      const r = sloj(); if (r) r.prep = Math.round(p * 100);
+      if (Date.now() - zadnji > 1500) { zadnji = Date.now(); _sqlmapRegRender(); }
+    });
+    const rec = (await _sqlIdbGetAll()).find(x => x.name === name);
+    if (!n || !rec) { await _plObrisi(name); return; } // karta obrisana u međuvremenu
+    rec.plocice = n; rec.blob = null;
+    rec.meta = { format: meta.format || '', minzoom: meta.minzoom, maxzoom: meta.maxzoom, bounds: meta.bounds || '' };
+    await _sqlIdbPut(rec);
+    const r = sloj(); if (r) { r.brzo = true; delete r.prep; }
+  } catch(e) {
+    console.warn('Priprema pločica nije uspjela', e);
+    const r = sloj(); if (r) { delete r.prep; r.prepGreska = true; }
+    try { await _plObrisi(name); } catch(_) {}
+  } finally { _plRadi.delete(name); _sqlmapRegRender(); }
+}
+function _sqlmapAddIdbLayer(rec, opts) {
+  const meta = rec.meta || {};
+  const layer = new _IdbTileLayer({ ime: rec.name, format: meta.format || 'png', pane: 'offlineBasePane', ..._sqlZoomOpts(meta.minzoom, meta.maxzoom), tileSize: 256 });
+  return _sqlmapDodajRec(rec.name, null, layer, meta, Object.assign({ thumb: rec.thumb }, opts), true);
+}
+
 async function _sqlmapOpenDb(arrayBuffer) {
   const SQL = await _sqlEnsureInit();
   return new SQL.Database(new Uint8Array(arrayBuffer));
@@ -8211,15 +8306,20 @@ async function _sqlmapOpenDb(arrayBuffer) {
 
 async function _sqlmapAddLayer(name, db, opts) {
   const meta = _sqlReadMetadata(db);
-  const bounds = _sqlParseBounds(meta);
   const layer = new _SqlTileLayer({
     db, format: meta.format || 'png', sema: meta._sema,
     pane: 'offlineBasePane',
     ..._sqlZoomOpts(meta.minzoom, meta.maxzoom),
     tileSize: 256
   });
+  const rec = _sqlmapDodajRec(name, db, layer, meta, opts, false);
+  _plPretvori(name, db, meta); // u pozadini: sljedeće pokretanje bez učitavanja cijelog fajla
+  return rec;
+}
+function _sqlmapDodajRec(name, db, layer, meta, opts, brzo) {
+  const bounds = _sqlParseBounds(meta);
   const active = (_sqlmapActiveName() === name) || opts?.active === true;
-  const rec = { id: 'sqlmap_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, db, layer, bounds, thumb: opts?.thumb || _SQL_THUMB, active, vis: opts?.vis !== false, zmin: Number(meta.minzoom), zmax: Number(meta.maxzoom) };
+  const rec = { id: 'sqlmap_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, db, layer, bounds, brzo, thumb: opts?.thumb || _SQL_THUMB, active, vis: opts?.vis !== false, zmin: Number(meta.minzoom), zmax: Number(meta.maxzoom) };
   if (active) _sqlLayers.forEach(x => { x.active = false; });
   _sqlLayers.push(rec);
   if (rec.vis && active) layer.addTo(map);
@@ -8262,9 +8362,12 @@ async function _sqlmapRestoreOne(rec) {
   const newFailCount = (rec.failCount || 0) + 1;
   await _sqlIdbSetFailCount(rec.name, newFailCount);
   try {
-    const buf = await rec.blob.arrayBuffer();
-    const db = await _sqlmapOpenDb(buf);
-    await _sqlmapAddLayer(rec.name, db, { vis: rec.vis, thumb: rec.thumb, active: _sqlmapActiveName() === rec.name });
+    if (rec.plocice) _sqlmapAddIdbLayer(rec, { vis: rec.vis, active: _sqlmapActiveName() === rec.name });
+    else {
+      const buf = await rec.blob.arrayBuffer();
+      const db = await _sqlmapOpenDb(buf);
+      await _sqlmapAddLayer(rec.name, db, { vis: rec.vis, thumb: rec.thumb, active: _sqlmapActiveName() === rec.name });
+    }
     await _sqlIdbSetFailCount(rec.name, 0); // uspjeh — resetuj brojač
     return true;
   } catch(e) {
@@ -8290,6 +8393,8 @@ async function _sqlmapRestoreAll() {
     if (_baseChoiceRead().type === 'offline') _sqlmapFallbackOnline('Offline spremište nije dostupno');
     return;
   }
+  // pripremljene karte (pločice u IndexedDB) se otvaraju odmah — bez čitanja fajla — pa se sve dodaju u listu
+  records.filter(r => r.plocice && r.name !== choice.name && !_sqlLayers.some(x => x.name === r.name)).forEach(r => { try { _sqlmapAddIdbLayer(r, { vis: false, active: false }); } catch(e) {} });
   if (choice.type === 'offline') {
     const target = records.find(r => r.name === choice.name);
     if (!target) _sqlmapFallbackOnline('Posljednja offline karta više ne postoji');
@@ -8388,7 +8493,7 @@ async function _sqlmapDelete(id) {
   _sqlLayers = _sqlLayers.filter(x => x.id !== id);
   if (r.native && _nativeSqlmapAvailable() && typeof AndroidMbtiles.deleteMap === 'function') {
     try { AndroidMbtiles.deleteMap(r.nativeId); } catch(e) {}
-  } else await _sqlIdbDelete(r.name);
+  } else { await _sqlIdbDelete(r.name); try { await _plObrisi(r.name); } catch(e) {} }
   if (r.active) {
     const next = _sqlLayers[0];
     if (next) _sqlmapSelect(next.id, 'tiho');
@@ -8411,7 +8516,7 @@ async function _sqlmapRegRender() {
   if (cnt) cnt.textContent = ukupno ? `(${ukupno})` : '';
   if (!ukupno) { el.innerHTML = '<div class="ul-prazno"><b>🗂</b>Još nema offline karata.<br>Učitaj .mbtiles ili .sqlitedb kartu za rad bez signala.</div>'; return; }
   const zoomTxt = r => (Number.isFinite(r.zmin) && Number.isFinite(r.zmax)) ? `zoom ${r.zmin}–${r.zmax}` : '';
-  const spremiste = r => !r.native ? '' : !r.cuvanje ? 'brzo spremište' : r.cuvanje.greska ? '⚠ radi iz izvornog fajla' : '💾 trajno čuvanje ' + (r.cuvanje.p >= 0 ? r.cuvanje.p + ' %' : '…');
+  const spremiste = r => !r.native ? (r.brzo ? '⚡ brzo otvaranje' : r.prep != null ? '⏳ pripremam za brzo otvaranje ' + r.prep + ' %' : r.prepGreska ? 'otvara se iz cijelog fajla (nema prostora za pripremu)' : '') : !r.cuvanje ? 'brzo spremište' : r.cuvanje.greska ? '⚠ radi iz izvornog fajla' : '💾 trajno čuvanje ' + (r.cuvanje.p >= 0 ? r.cuvanje.p + ' %' : '…');
   const meta = r => [zoomTxt(r), r.bounds ? 'granice poznate' : 'bez granica u metapodacima', spremiste(r)].filter(Boolean).join(' · ');
   const akt = _sqlLayers.find(r => r.active), ostale = _sqlLayers.filter(r => !r.active);
   let html = '';

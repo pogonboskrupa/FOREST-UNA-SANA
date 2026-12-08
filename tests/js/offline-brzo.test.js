@@ -1,0 +1,12 @@
+'use strict';
+// v5.0.2: offline karta na računaru — pločice jednom u IndexedDB, poslije bez čitanja cijelog fajla
+const assert = require('assert'), fs = require('fs');
+const H = fs.readFileSync(__dirname + '/../../index.html', 'utf8');
+assert(/const _IdbTileLayer = L\.GridLayer\.extend/.test(H), 'sloj iz IndexedDB pločica');
+assert(/if \(!st\.step\(\)\) \{ kraj = true; break; \}/.test(H), 'sql.js step() ne smije krenuti ispočetka');
+assert(/_sqlTmsY\(z, y\)/.test(H) && /sema\.inv \? 17 - zz : zz/.test(H), 'MBTiles TMS i BigPlanet z u XYZ ključ');
+assert(/rec\.plocice = n; rec\.blob = null;/.test(H), 'sirovi fajl se briše tek poslije uspješne pripreme');
+assert(/if \(rec\.plocice\) _sqlmapAddIdbLayer\(rec/.test(H), 'pokretanje bez sql.js za pripremljenu kartu');
+assert(/await _sqlIdbDelete\(r\.name\); try \{ await _plObrisi\(r\.name\); \}/.test(H), 'brisanje karte briše i pločice');
+assert(/_plPretvori\(name, db, meta\);/.test(H));
+console.log('offline brzo ok');
