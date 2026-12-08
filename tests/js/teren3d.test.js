@@ -61,7 +61,21 @@ console.log('teren3d put ok');
 // v4.9.8: obris trase (3D i karta), tab Trasa, zbir sačuvanih
 {
   const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8'), H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
-  for (const t of ["'obris'", "'jezgro'", 'gl.depthMask(lm.kat !== \'obris\')', 'id="t3-lobris"', 'id="t3-lboja"', "querySelectorAll('.t3-sw[data-g]')"]) if (!J.includes(t)) throw new Error('3d nema: ' + t);
+  for (const t of ['crtajL(', 'ALIASED_POINT_SIZE_RANGE', 'id="t3-lobris"', 'id="t3-lboja"', "querySelectorAll('.t3-sw[data-g]')"]) if (!J.includes(t)) throw new Error('3d nema: ' + t);
   for (const t of ['function _rdSacuvanaSloj', 'function _rdSveNaKarti', 'rd-sac-zbir', "color: '#0b1220', weight: 12"]) if (!H.includes(t)) throw new Error('put nema: ' + t);
 }
 console.log('teren3d obris ok');
+// v4.9.9: linije konstantne širine u pikselima (bez prelamanja trake)
+{
+  const g = T.linijaGeom([[0, 0, 0], [10, 0, 0], [10, 0, 10]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], false);
+  if (g.n !== 12 || g.nt !== 3 || g.P.length !== 36 || g.S.length !== 24) throw new Error('geom');
+  // drugi segment nosi boju svog kraja (plava), prvi zelenu
+  if (g.C[2] !== 0 || g.C[1] !== 1 || g.C[6 * 3 + 2] !== 1) throw new Error('boja segmenta');
+  // tjeme na kraju segmenta ima obrnut smjer (S.y = -1) i „drugi” = početak
+  if (g.S[2 * 2 + 1] !== -1 || g.O[2 * 3] !== 0) throw new Error('smjer');
+  const z = T.linijaGeom([[0, 0, 0], [1, 0, 0], [1, 0, 1]], null, true);
+  if (z.n !== 18 || z.nt !== 4) throw new Error('zatvorena');
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  if (!/maxPx: Math\.min\(pr\.maxTex/.test(J)) throw new Error('tekstura 4096');
+}
+console.log('teren3d linije px ok');

@@ -137,11 +137,12 @@
     return [(lo + 180) / 360 * n, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n];
   }
   // Zoom pločica za teksturu: najveći ≤ zMax pri kojem obuhvat stane u maxPx i ≤ maxPl pločica
-  function zoomTeksture(bb, zMin, zMax, maxPx = 2048, maxPl = 64) {
+  // maxPov = najveća površina u px (memorija GPU-a): dugačka uska trasa smije imati jednu stranu do maxPx
+  function zoomTeksture(bb, zMin, zMax, maxPx = 2048, maxPl = 64, maxPov = maxPx * maxPx) {
     for (let z = Math.min(zMax, 19); z >= zMin; z--) {
       const a = merkator(bb.n, bb.w, z), b = merkator(bb.s, bb.e, z);
       const w = b[0] - a[0], h = b[1] - a[1], pl = (Math.floor(b[0] / 256) - Math.floor(a[0] / 256) + 1) * (Math.floor(b[1] / 256) - Math.floor(a[1] / 256) + 1);
-      if (w <= maxPx && h <= maxPx && pl <= maxPl) return z;
+      if (w <= maxPx && h <= maxPx && w * h <= maxPov && pl <= maxPl) return z;
     }
     return zMin;
   }
@@ -197,10 +198,10 @@
 
   // Tekstura iz sloja pločica (offline .sqlitedb/MBTiles ili podloga s karte): pločice daje sam sloj (USFSlika.plocica —
   // isti put kao ekran: nativni most, sql.js, keš). Zaprljan canvas (server bez CORS-a) ⇒ null.
-  async function teksturaIzSloja(l, bb, napredak) {
+  async function teksturaIzSloja(l, bb, napredak, opc = {}) {
     const pl = root.USFSlika && root.USFSlika.plocica; if (!pl || !l) return null;
     const o = l.options || {}, zMin = o.minNativeZoom != null ? o.minNativeZoom : (o.minZoom || 0), zMax = o.maxNativeZoom != null ? o.maxNativeZoom : (o.maxZoom != null ? Math.min(o.maxZoom, 19) : 18);
-    const z = zoomTeksture(bb, zMin, zMax);
+    const z = zoomTeksture(bb, zMin, zMax, opc.maxPx || 2048, opc.maxPl || 64, opc.maxPov);
     const [ax, ay] = merkator(bb.n, bb.w, z), [bx, by] = merkator(bb.s, bb.e, z);
     const cv = document.createElement('canvas'); cv.width = Math.max(2, Math.ceil(bx - ax)); cv.height = Math.max(2, Math.ceil(by - ay));
     const g = cv.getContext('2d'); g.fillStyle = '#8a8f7a'; g.fillRect(0, 0, cv.width, cv.height);
@@ -257,6 +258,34 @@
       + 'gl_FragColor=vec4(b,1.0);}';
   }
 
+  // Linija konstantne širine u PIKSELIMA (ne metrima): svaki segment = 2 trougla čija se tjemena pomjeraju
+  // okomito na segment u ekranskom prostoru (vertex shader), spojevi = okrugle tačke. Nema prelamanja trake
+  // na oštrim krivinama i linija ne „debljа” kad se zumira. p3 [[x,y,z]…], boje [[r,g,b]…] (boja segmenta = kraj).
+  function linijaGeom(p3, boje, zatvorena) {
+    const pts = zatvorena && p3.length > 2 ? p3.concat([p3[0]]) : p3, nb = zatvorena && boje && p3.length > 2 ? boje.concat([boje[0]]) : boje;
+    const n = pts.length, seg = Math.max(0, n - 1);
+    const P = new Float32Array(seg * 18), O = new Float32Array(seg * 18), S = new Float32Array(seg * 12), C = new Float32Array(seg * 18);
+    const boja = i => (nb && nb[Math.min(i, nb.length - 1)]) || [1, 1, 1];
+    for (let k = 0; k < seg; k++) {
+      const a = pts[k], b = pts[k + 1], c = boja(k + 1);
+      // tjemena: (a,-1) (a,+1) (b,-1) | (a,+1) (b,+1) (b,-1); za b je „drugi” a pa se smjer okreće (S.y = -1)
+      const v = [[a, b, -1, 1], [a, b, 1, 1], [b, a, 1, -1], [a, b, 1, 1], [b, a, -1, -1], [b, a, 1, -1]];
+      v.forEach(([q, o, sx, sy], j) => {
+        const i = k * 6 + j;
+        P.set(q, i * 3); O.set(o, i * 3); S[i * 2] = sx; S[i * 2 + 1] = sy; C.set(c, i * 3);
+      });
+    }
+    const TP = new Float32Array(n * 3), TC = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { TP.set(pts[i], i * 3); TC.set(boja(Math.max(1, i)), i * 3); }
+    return { P, O, S, C, n: seg * 6, TP, TC, nt: n };
+  }
+  const VSL = 'attribute vec3 aP;attribute vec3 aO;attribute vec2 aS;attribute vec3 aC;uniform mat4 uM;uniform vec2 uVp;uniform float uW;uniform float uPt;varying vec3 vC;'
+    + 'void main(){vC=aC;vec4 p=uM*vec4(aP,1.0);if(uPt>0.5){gl_Position=p;gl_PointSize=uW;return;}'
+    + 'vec4 o=uM*vec4(aO,1.0);vec2 a=p.xy/max(abs(p.w),1e-5);vec2 b=o.xy/max(abs(o.w),1e-5);vec2 d=(b-a)*uVp;float l=length(d);'
+    + 'd=l>1e-6?d/l:vec2(1.0,0.0);d*=aS.y;vec2 n=vec2(-d.y,d.x);p.xy+=n*aS.x*(uW*0.5)/uVp*p.w;gl_Position=p;}';
+  const FSL = 'precision mediump float;varying vec3 vC;uniform vec4 uCol;uniform float uKol;uniform float uPtF;'
+    + 'void main(){if(uPtF>0.5){vec2 q=gl_PointCoord-0.5;if(dot(q,q)>0.25)discard;}gl_FragColor=vec4(mix(vC,uCol.rgb,uKol),uCol.a);}';
+
   function Prikaz(canvas) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) || canvas.getContext('experimental-webgl');
     if (!gl) throw new Error('WebGL nije dostupan');
@@ -280,8 +309,35 @@
         else { gl.disableVertexAttribArray(A[k]); const v = (konst && konst[k]) || [0, 0, 0]; gl['vertexAttrib' + VEL[k] + 'f'](A[k], ...v.slice(0, VEL[k])); }
       }
     };
-    const teren = mreza(), bok = mreza(), obrub = mreza();
-    let linije = [], linMesh = [];
+    const teren = mreza(), bok = mreza();
+    let linije = [], linMesh = [], obrubL = null;
+    // program za linije u ekranskim pikselima
+    const prL = gl.createProgram();
+    gl.attachShader(prL, sh(gl.VERTEX_SHADER, VSL)); gl.attachShader(prL, sh(gl.FRAGMENT_SHADER, FSL)); gl.linkProgram(prL);
+    if (!gl.getProgramParameter(prL, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prL));
+    const AL = {}, UL = {}, VELL = { aP: 3, aO: 3, aS: 2, aC: 3 };
+    ['aP', 'aO', 'aS', 'aC'].forEach(k => { AL[k] = gl.getAttribLocation(prL, k); });
+    ['uM', 'uVp', 'uW', 'uPt', 'uPtF', 'uCol', 'uKol'].forEach(k => { UL[k] = gl.getUniformLocation(prL, k); });
+    const tackaMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1] || 64;
+    const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+    const ugasi = locs => Object.values(locs).forEach(l => { if (l >= 0) gl.disableVertexAttribArray(l); });
+    function linijaBaferi(g) {
+      const m = { seg: {}, tac: {}, n: g.n, nt: g.nt };
+      const pun = (o, k, d) => { o[k] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o[k]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); };
+      pun(m.seg, 'aP', g.P); pun(m.seg, 'aO', g.O); pun(m.seg, 'aS', g.S); pun(m.seg, 'aC', g.C);
+      pun(m.tac, 'aP', g.TP); pun(m.tac, 'aC', g.TC);
+      return m;
+    }
+    const brisiL = m => { if (!m) return; [m.seg, m.tac].forEach(o => Object.values(o).forEach(b => gl.deleteBuffer(b))); };
+    const vežiL = o => { for (const k of Object.keys(VELL)) { const l = AL[k]; if (l < 0) continue;
+      if (o[k]) { gl.bindBuffer(gl.ARRAY_BUFFER, o[k]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, VELL[k], gl.FLOAT, false, 0, 0); }
+      else { gl.disableVertexAttribArray(l); if (k === 'aS') gl.vertexAttrib2f(l, 0, 0); else gl.vertexAttrib3f(l, 0, 0, 0); } } };
+    // crta liniju širine w (uređajni px) bojom col (kol=1) ili bojama tjemena (kol=0)
+    function crtajL(m, w, col, kol) {
+      gl.uniform1f(UL.uW, w); gl.uniform4f(UL.uCol, col[0], col[1], col[2], col[3]); gl.uniform1f(UL.uKol, kol);
+      gl.uniform1f(UL.uPt, 0); gl.uniform1f(UL.uPtF, 0); vežiL(m.seg); gl.drawArrays(gl.TRIANGLES, 0, m.n);
+      gl.uniform1f(UL.uPt, 1); gl.uniform1f(UL.uPtF, 1); gl.uniform1f(UL.uW, Math.min(w * 0.9, tackaMax)); vežiL(m.tac); gl.drawArrays(gl.POINTS, 0, m.nt);
+    }
     const tex = gl.createTexture();
     const bijela = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); };
     bijela();
@@ -329,50 +385,37 @@
     const bojeTerena = c => puni(teren, 'aC', c);
     const udioTerena = u => puni(teren, 'aI', u);
     const uvTerena = uv => puni(teren, 'aT', uv);
-    function gradiObrub() { // traka po terenu, širina = st.obrubW × (skala/300) m
-      const { nx, ny, d, h, mn } = st, bb = st.bb, w = Math.max(1.5, st.obrubW * skala / 300);
-      const pts = st.ring.slice(0, -1).map(([la, lo]) => [(lo - bb.w) / (bb.e - bb.w) * d.W - d.W / 2, (bb.n - la) / (bb.n - bb.s) * d.H - d.H / 2]);
-      if (pts.length < 3) { obrub.n = 0; return; }
-      // zgusni na korak mreže — inače bi dug ravan komad trake prošao kroz brda između tjemena
-      const korak = Math.min(d.dx, d.dy), gust = [];
-      pts.forEach((q, i) => { const r = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(r[0] - q[0], r[1] - q[1]) / korak)); for (let k = 0; k < n; k++) gust.push([q[0] + (r[0] - q[0]) * k / n, q[1] + (r[1] - q[1]) * k / n]); });
-      const p = [], dig = Math.max(2, (st.mx - st.mn) * st.z * 0.01, skala * 0.002);
-      for (const [xl, zl, xd, zd] of traka(gust, w)) {
-        p.push(xl, (visinaMreze(h, nx, ny, d, xl, zl) - mn) * st.z + dig, zl, xd, (visinaMreze(h, nx, ny, d, xd, zd) - mn) * st.z + dig, zd);
+    // tačke po terenu: zgusnute na pola koraka mreže i malo podignute (da ih trouglovi terena ne „pojedu”)
+    function poTerenu(xz, zatvorena) {
+      const { nx, ny, d, h, mn } = st, korak = Math.min(d.dx, d.dy) / 2, out = [], idx = [];
+      const dig = Math.max(2, (st.mx - st.mn) * st.z * 0.01, skala * 0.0015);
+      const n = xz.length, kraj = zatvorena ? n : n - 1;
+      for (let i = 0; i < kraj; i++) {
+        const q = xz[i], r = xz[(i + 1) % n], k = Math.max(1, Math.ceil(Math.hypot(r[0] - q[0], r[1] - q[1]) / korak));
+        for (let j = 0; j < k; j++) { const x = q[0] + (r[0] - q[0]) * j / k, z = q[1] + (r[1] - q[1]) * j / k; out.push([x, (visinaMreze(h, nx, ny, d, x, z) - mn) * st.z + dig, z]); idx.push(i + (j ? 1 : 0)); }
       }
-      puni(obrub, 'aP', new Float32Array(p)); obrub.n = p.length / 3;
+      if (!zatvorena && n) { const q = xz[n - 1]; out.push([q[0], (visinaMreze(h, nx, ny, d, q[0], q[1]) - mn) * st.z + dig, q[1]]); idx.push(n - 1); }
+      return { p3: out, idx };
+    }
+    function gradiObrub() {
+      brisiL(obrubL); obrubL = null;
+      if (!st.ring || !st.h) return;
+      const pts = st.ring.slice(0, -1).map(([la, lo]) => uSvijet(la, lo));
+      if (pts.length < 3) return;
+      obrubL = linijaBaferi(linijaGeom(poTerenu(pts, true).p3, null, true));
     }
     // linije (npr. trasa puta) kao trake po terenu s bojom po tački; svjetski x/z iz lat/lon
     const uSvijet = (la, lo) => { const bb = st.bb, d = st.d; return [(lo - bb.w) / (bb.e - bb.w) * d.W - d.W / 2, (bb.n - la) / (bb.n - bb.s) * d.H - d.H / 2]; };
     function postaviLinije(l) { linije = l || []; if (st.h) gradiLinije(); }
     function gradiLinije() {
-      linMesh.forEach(m => Object.values(m.b).forEach(b => gl.deleteBuffer(b))); linMesh = [];
-      const { nx, ny, d, h, mn } = st; if (!h) return;
-      const dig = Math.max(2.5, (st.mx - st.mn) * st.z * 0.012, skala * 0.0025);
+      linMesh.forEach(m => brisiL(m.L)); linMesh = [];
+      if (!st.h) return;
+      const jedna = st.linBoja && st.linBoja !== 'nagib' ? hex(st.linBoja) : null;
       for (const lin of linije) {
         if (!lin.pts || lin.pts.length < 2) continue;
-        const korak = Math.min(d.dx, d.dy), pts = [], boje = [];
-        for (let i = 0; i < lin.pts.length; i++) { // zgusni na korak mreže
-          const q = uSvijet(lin.pts[i][0], lin.pts[i][1]), c = hex((lin.boje && lin.boje[i]) || lin.boja || '#f97316');
-          if (i) { const r = pts[pts.length - 1], k = Math.ceil(Math.hypot(q[0] - r[0], q[1] - r[1]) / korak), cp = boje[boje.length - 1];
-            for (let j = 1; j < k; j++) { pts.push([r[0] + (q[0] - r[0]) * j / k, r[1] + (q[1] - r[1]) * j / k]); boje.push(cp); } }
-          pts.push(q); boje.push(c);
-        }
-        const w = (lin.sirina || Math.max(4, skala / 110)) * (st.linW || 1);
-        const jedna = st.linBoja && st.linBoja !== 'nagib' ? hex(st.linBoja) : null;
-        const traka = (sir, boja, kat) => {
-          const p = [], c = [];
-          trakaOtvorena(pts, sir).forEach(([xl, zl, xd, zd], i) => {
-            p.push(xl, (visinaMreze(h, nx, ny, d, xl, zl) - mn) * st.z + dig, zl, xd, (visinaMreze(h, nx, ny, d, xd, zd) - mn) * st.z + dig, zd);
-            const b = boja || (lin.boje && jedna) || boje[i]; c.push(...b, ...b);
-          });
-          const m = mreza(); m.kat = kat; puni(m, 'aP', new Float32Array(p)); puni(m, 'aC', new Float32Array(c)); m.n = p.length / 3; linMesh.push(m);
-        };
-        // obris (outline): tamni vanjski pa bijeli — trasa se vidi i na svijetloj podlozi/karti; jezgro boja po nagibu
-        const ob = lin.obris === false ? 'bez' : (st.linObris || 'oba');
-        if (ob === 'oba' || ob === 'tamni') traka(w * (ob === 'oba' ? 2.5 : 1.8), [0.04, 0.07, 0.11], 'obris');
-        if (ob === 'oba' || ob === 'bijeli') traka(w * 1.75, [1, 1, 1], 'obris');
-        traka(w, null, 'jezgro');
+        const xz = lin.pts.map(([la, lo]) => uSvijet(la, lo)), { p3, idx } = poTerenu(xz, false);
+        const boje = idx.map(i => (lin.boje && jedna) || hex((lin.boje && lin.boje[i]) || lin.boja || '#f97316'));
+        linMesh.push({ L: linijaBaferi(linijaGeom(p3, boje, false)), obris: lin.obris !== false, tanka: !!lin.tanka });
       }
     }
     // ekranske koordinate (CSS px) tačke lat/lon na terenu, null iza kamere
@@ -399,19 +442,23 @@
       // bok bez teksture, ispune i izohipsi
       gl.uniform1f(U.uTx, 0); gl.uniform1f(U.uOut, 1); gl.uniform4f(U.uFill, 0, 0, 0, 0); gl.uniform1f(U.uIso, 0);
       if (bok.n) { veži(bok, { aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, bok.n); }
-      // obrub: jednobojna traka nad terenom (providnost kroz blend)
-      if (obrub.n && st.obrub[3] > 0) {
-        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8);
-        sol(st.obrub); veži(obrub, { aN: [0, 1, 0], aC: [1, 1, 1], aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, obrub.n);
-        gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL);
-      }
-      // linije: boja po tjemenu, bez sjenčenja i izohipsi
-      if (linMesh.length) {
-        sol([0, 0, 0, 0]); gl.uniform1f(U.uS, 0); gl.uniform1f(U.uTx, 0); gl.uniform1f(U.uOut, 1); gl.uniform4f(U.uFill, 0, 0, 0, 0); gl.uniform1f(U.uIso, 0);
-        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -10);
-        // obrisi bez upisa dubine (jezgro preko njih, ista visina — bez treperenja)
-        for (const lm of linMesh) { gl.depthMask(lm.kat !== 'obris'); veži(lm, { aN: [0, 1, 0], aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, lm.n); }
-        gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
+      // linije u ekranskim pikselima (obrub poligona, trase): drugi program, bez upisa dubine
+      ugasi(A);
+      if ((obrubL && st.obrub[3] > 0 && st.obrubW > 0) || linMesh.length) {
+        gl.useProgram(prL); gl.uniformMatrix4fv(UL.uM, false, m); gl.uniform2f(UL.uVp, w / 2, hh / 2);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
+        if (obrubL && st.obrub[3] > 0 && st.obrubW > 0) crtajL(obrubL, (1 + st.obrubW * 1.6) * dpr, st.obrub, 1);
+        const ob = st.linObris || 'oba', jezgro = 3 * (st.linW || 1) * dpr;
+        for (const lm of linMesh) {
+          const j = lm.tanka ? 2 * dpr : jezgro;
+          if (lm.obris && !lm.tanka) {
+            if (ob === 'oba' || ob === 'tamni') crtajL(lm.L, j + (ob === 'oba' ? 5 : 3) * dpr, [0.04, 0.07, 0.11, 0.9], 1);
+            if (ob === 'oba' || ob === 'bijeli') crtajL(lm.L, j + 2.5 * dpr, [1, 1, 1, 1], 1);
+          }
+          crtajL(lm.L, j, [1, 1, 1, 1], 0);
+        }
+        gl.depthMask(true); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS);
+        ugasi(AL); gl.useProgram(pr);
       }
       st.m = m;
       st.sjever = ugaoSjevera(m, tgt, skala * 0.2);
@@ -419,7 +466,7 @@
     }
     let raf = 0;
     const uskoro = cb => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; crtaj(); if (cb) cb(); }); };
-    return { st, der, gradi, gradiObrub, gradiLinije, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
+    return { st, der, maxTex, gradi, gradiObrub, gradiLinije, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
   }
 
   // ── Panel ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -569,7 +616,9 @@
       el.querySelector('#t3-podloga').value = iz.k;
       if (tkKljuc === iz.k && tekstura) { primijeniBoje(); crtajUskoro(); return; }
       stat.textContent = 'Učitavam podlogu…';
-      const tk = await teksturaIzSloja(iz.l, bb, p => { stat.textContent = 'Učitavam podlogu… ' + Math.round(p * 100) + ' %'; });
+      let lite = false; try { lite = typeof _LITE !== 'undefined' && !!_LITE; } catch (e) {}
+      const tk = await teksturaIzSloja(iz.l, bb, p => { stat.textContent = 'Učitavam podlogu… ' + Math.round(p * 100) + ' %'; },
+        { maxPx: Math.min(pr.maxTex || 2048, 4096), maxPl: lite ? 120 : 220, maxPov: lite ? 2048 * 2048 : 4096 * 2048 });
       if (!_otvoren || _otvoren.el !== el) return;
       if (!tk || tk.zaprljan) {
         tekstura = null; tkKljuc = ''; pr.postaviTeksturu(null);
@@ -687,5 +736,5 @@
   }
 
   root.USFTeren3D = { otvori, zatvori, prstenIz, bbox, dimMreze, uPoligonu, popuniRupe, nagibi, normale, bojaVisine, bojaNagiba, boje, indeksi,
-    mul, perspektiva, lookAt, trakaOtvorena, dvaPrsta, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs };
+    mul, perspektiva, lookAt, trakaOtvorena, linijaGeom, dvaPrsta, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs };
 })(typeof window !== 'undefined' ? window : globalThis);
