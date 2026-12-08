@@ -8227,7 +8227,8 @@ const _IdbTileLayer = L.GridLayer.extend({
   createTile(coords, done) {
     const tile = document.createElement('img');
     tile.alt = '';
-    _plCitaj(this.options.ime, coords.z, coords.x, coords.y).then(b => {
+    // .sqlitedb s obrnutim zoomom (BigPlanet): ključevi u IndexedDB su SIROVI (z u fajlu = 17 − zoom)
+    _plCitaj(this.options.ime, this.options.inv ? 17 - coords.z : coords.z, coords.x, coords.y).then(b => {
       if (!b) { done(null, tile); return; }
       const bytes = b instanceof ArrayBuffer ? new Uint8Array(b) : b;
       const url = URL.createObjectURL(new Blob([bytes], { type: _sqlMime(bytes, this.options.format) }));
@@ -8295,8 +8296,50 @@ async function _plPretvori(name, db, meta) {
 }
 function _sqlmapAddIdbLayer(rec, opts) {
   const meta = rec.meta || {};
-  const layer = new _IdbTileLayer({ ime: rec.name, format: meta.format || 'png', pane: 'offlineBasePane', ..._sqlZoomOpts(meta.minzoom, meta.maxzoom), tileSize: 256 });
+  const layer = new _IdbTileLayer({ ime: rec.name, format: meta.format || 'png', inv: !!meta.inv, pane: 'offlineBasePane', ..._sqlZoomOpts(meta.minzoom, meta.maxzoom), tileSize: 256 });
   return _sqlmapDodajRec(rec.name, null, layer, meta, Object.assign({ thumb: rec.thumb }, opts), true);
+}
+
+// ── Velike karte (računar): fajl se NE učitava u RAM — USFSqliteStream čita B-stablo iz fajla u blokovima, a pločice
+// idu direktno u IndexedDB. Zato nema granice od ~1,5 GB (sql.js traži cijeli fajl u memoriji, i to dvaput).
+let _plUvoz = 0;
+window.addEventListener('beforeunload', e => { if (_plUvoz || _plRadi.size) { e.preventDefault(); e.returnValue = ''; } });
+const _PL_STREAM_OD = 150 * 1048576;
+async function _plUvoziStream(file, setStatus) {
+  const name = file.name, S = await USFSqliteStream.otvori(file); // nepodržan format ⇒ greška s .nepodrzano
+  _plUvoz++;
+  try {
+    const stari = _sqlLayers.find(x => x.name === name);
+    if (stari) { try { map.removeLayer(stari.layer); } catch(e) {} try { if (stari.db) stari.db.close(); } catch(e) {} _sqlLayers = _sqlLayers.filter(x => x !== stari); }
+    await _plObrisi(name);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+    const idb = await _plIdb(), mb = S.sema.tip === 'mbtiles', t0 = Date.now();
+    let paket = [], bajtova = 0, n = 0, zadnji = 0;
+    const upisi = () => new Promise((res, rej) => {
+      const tx = idb.transaction(_PLST, 'readwrite'), o = tx.objectStore(_PLST);
+      paket.forEach(([k, v]) => o.put(v, k));
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('Upis u memoriju preglednika nije uspio (nema prostora?)'));
+      paket = []; bajtova = 0;
+    });
+    await S.plocice(async (z, x, y, b, ud) => {
+      paket.push([_plKljuc(name, z, x, mb ? _sqlTmsY(z, y) : y), b]); bajtova += b.length; n++;
+      if (paket.length >= 300 || bajtova > 8e6) await upisi();
+      if (Date.now() - zadnji > 300) {
+        zadnji = Date.now();
+        const sek = (Date.now() - t0) / 1000, ostalo = ud > 0.02 ? Math.round(sek / ud * (1 - ud)) : 0;
+        setStatus('⏳ ' + name + ' — ' + Math.round(ud * 100) + ' % · ' + n.toLocaleString('bs-BA') + ' pločica' + (ostalo ? ' · još ~' + (ostalo >= 90 ? Math.round(ostalo / 60) + ' min' : ostalo + ' s') : '') + ' (ne zatvaraj karticu)');
+        await new Promise(r => setTimeout(r, 0));
+      }
+    });
+    if (paket.length) await upisi();
+    if (!n) throw new Error('Karta nema nijednu pločicu');
+    const k = S.zakljuci();
+    const thumb = await new Promise(res => { try { const fr = new FileReader(); fr.onload = () => res(fr.result || _SQL_THUMB); fr.onerror = () => res(_SQL_THUMB); fr.readAsDataURL(new Blob([k.pregled], { type: _sqlMime(k.pregled, k.meta.format) })); } catch(e) { res(_SQL_THUMB); } });
+    const rec = { name, blob: null, thumb, failCount: 0, addedAt: Date.now(), plocice: n, meta: k.meta };
+    await _sqlIdbPut(rec);
+    return rec;
+  } catch(e) { try { await _plObrisi(name); } catch(_) {} throw e; }
+  finally { _plUvoz--; }
 }
 
 async function _sqlmapOpenDb(arrayBuffer) {
@@ -8338,6 +8381,22 @@ async function _sqlmapLoadFile(file) {
   const name = file.name;
   try {
     setStatus('⏳ Učitavam ' + name + '...');
+    if (!_nativeSqlmapAvailable() && window.USFSqliteStream && file.size > _PL_STREAM_OD) {
+      try {
+        const rec = await _plUvoziStream(file, setStatus);
+        const r = _sqlmapAddIdbLayer(rec, { active: false });
+        _sqlmapSetActiveName(name);
+        _sqlmapSelect(r.id, false);
+        r.brzo = true;
+        setStatus('✅ Učitano: ' + name + ' (' + rec.plocice.toLocaleString('bs-BA') + ' pločica)');
+        _sqlmapRegRender();
+        return;
+      } catch(e) {
+        if (!e.nepodrzano) throw e;
+        if (file.size > 1.4 * 1073741824) throw new Error('Ovaj format karte (' + e.message + ') je prevelik za učitavanje u memoriju. Izvezi kartu kao običan MBTiles s tabelom tiles.');
+        // manji fajl u nepodržanom formatu: stari put preko sql.js
+      }
+    }
     const buf = await file.arrayBuffer();
     const db = await _sqlmapOpenDb(buf);
     if (!_sqlReadMetadata(db)._sema) throw new Error('fajl nema tabelu pločica (MBTiles ili .sqlitedb z/x/y)');
@@ -13753,6 +13812,7 @@ window.addEventListener('load', () => {
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>
+<script src="static/js/sqlite-stream.js"></script>
 <script src="static/js/slika-karte.js"></script>
 <script src="static/js/teren3d.js"></script>
 </body>
