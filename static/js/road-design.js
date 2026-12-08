@@ -619,6 +619,37 @@ function rdZemljaniRadovi(popSeg, B, sc, sf) {
   return { iskop, nasip, zidM, usjekM };
 }
 
+// ─── Zona radova za 3D: rubovi usjeka (gornja strana) i nasipa (donja) po tački trase ───
+// Isti presjek kao rdPresjek: mješoviti profil — usjek do sc·B/2/(sc−q), nožica nasipa do sf·B/2/(sf−q);
+// puni usjek — vanjski rub na terenu (B/2), gornji rub B/2 + sc·q·B/(sc−q); zid — gornja strana ~B/2 + B.
+// Vraća dvije linije (lijevo/desno od smjera trase) [{lat, lon, boja}], boja = šta je na toj strani.
+const RD_ZONA_BOJE = { usjek: '#fb923c', nasip: '#38bdf8', zid: '#ef4444', rub: '#cbd5e1' };
+function rdZonaRadova(path, sampleElev, B, sc, sf) {
+  B = B || 4.5; sc = sc || 1.5; sf = sf || 2 / 3;
+  const lijevo = [], desno = [];
+  let ima = 0;
+  for (let i = 0; i < path.length; i++) {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], p = path[i];
+    if (a === b) continue;
+    const az = rdAzimuth(a.lat, a.lon, b.lat, b.lon);
+    const l = rdDestPoint(p.lat, p.lon, (az + 270) % 360, 20), r = rdDestPoint(p.lat, p.lon, (az + 90) % 360, 20);
+    const hl = sampleElev(l.lat, l.lon), hr = sampleElev(r.lat, r.lon);
+    let eU = B / 2, eD = B / 2, bU = RD_ZONA_BOJE.rub, bD = RD_ZONA_BOJE.rub, lijevoGore = true;
+    if (Number.isFinite(hl) && Number.isFinite(hr) && !p.ex) {
+      ima++;
+      const q = Math.abs(hl - hr) / 40, pr = rdPresjek(q, B, sc, sf);
+      lijevoGore = hl >= hr;
+      if (pr.tip === 'mjesoviti') { eU = sc * B / 2 / (sc - q); eD = sf * B / 2 / (sf - q); bU = RD_ZONA_BOJE.usjek; bD = RD_ZONA_BOJE.nasip; }
+      else if (pr.tip === 'usjek') { eU = B / 2 + sc * q * B / (sc - q); bU = RD_ZONA_BOJE.usjek; }
+      else if (pr.tip === 'zid') { eU = B / 2 + B; bU = RD_ZONA_BOJE.zid; }
+    }
+    const [eL, eR, cL, cR] = lijevoGore ? [eU, eD, bU, bD] : [eD, eU, bD, bU];
+    const pl = rdDestPoint(p.lat, p.lon, (az + 270) % 360, eL), pd = rdDestPoint(p.lat, p.lon, (az + 90) % 360, eR);
+    lijevo.push({ lat: pl.lat, lon: pl.lon, boja: cL }); desno.push({ lat: pd.lat, lon: pd.lon, boja: cR });
+  }
+  return { lijevo, desno, ima };
+}
+
 // ─── Kritične dionice: uzastopni segmenti preko nagiba ili na strmoj padini ───
 function rdKriticneDionice(path, val, pop, params, popPrag) {
   popPrag = popPrag || 50;
@@ -669,5 +700,5 @@ function rdKml(path, naziv, stacionaze, boja) {
 // Node.js test okruženje (tests/js/road-design.test.js) — browser globals se
 // ne diraju, isti obrazac kao offline-layer.js.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { RD_DEFAULT_PARAMS, rdHaversine, rdAzimuth, rdDestPoint, rdSestarKorak, rdPreview, rdFindRoute, rdFindIdeal, rdIndeksPuteva, rdPojednostavi, rdZaobli, rdValidateRoute, rdStacionaze, rdStacionazaTxt, RD_POPRECNI_KLASE, rdPoprecniNagib, rdGpx, rdKml, rdPresjek, rdZemljaniRadovi, rdKriticneDionice, rdNaTrasi };
+  module.exports = { RD_DEFAULT_PARAMS, rdHaversine, rdAzimuth, rdDestPoint, rdSestarKorak, rdPreview, rdFindRoute, rdFindIdeal, rdIndeksPuteva, rdPojednostavi, rdZaobli, rdValidateRoute, rdStacionaze, rdStacionazaTxt, RD_POPRECNI_KLASE, rdPoprecniNagib, rdGpx, rdKml, rdPresjek, rdZemljaniRadovi, rdZonaRadova, RD_ZONA_BOJE, rdKriticneDionice, rdNaTrasi };
 }

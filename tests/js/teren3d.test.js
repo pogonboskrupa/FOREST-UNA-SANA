@@ -94,3 +94,31 @@ console.log('teren3d linije px ok');
   assert(/#t3d\.t3-desk \{ display:grid/.test(H) && /html\.desk #dlg-sheet \{ top: 50%/.test(H));
 }
 console.log('teren3d v5.0.0 ok');
+// v5.0.1: sunce, bačene sjene, profil, inverz matrice, 32-bitni indeksi, Esri
+{
+  // sunce: azimut 90° (istok) na horizontu ⇒ +x; 180° (jug) ⇒ +z (z raste prema jugu)
+  const e = T.smjerSunca(90, 0), j = T.smjerSunca(180, 0), g = T.smjerSunca(0, 90);
+  assert(Math.abs(e[0] - 1) < 1e-9 && Math.abs(j[2] - 1) < 1e-9 && Math.abs(g[1] - 1) < 1e-9);
+  // sjene: zid visok 100 m u sredini, sunce sa zapada nisko ⇒ istočno od zida sjena, zapadno svjetlo
+  const nx = 21, ny = 5, hh = new Float32Array(nx * ny); for (let y = 0; y < ny; y++) hh[y * nx + 10] = 100;
+  const s = T.sjene(hh, nx, ny, 10, 10, 1, 270, 10);
+  assert(s[2 * nx + 13] < 0.6 && s[2 * nx + 5] > 0.95, 'sjena iza zida');
+  assert(T.sjene(hh, nx, ny, 10, 10, 1, 270, 89).every(v => v === 1));
+  // inverz: M · M⁻¹ = I
+  const M = T.mul(T.perspektiva(0.8, 1.5, 1, 1000), T.lookAt([10, 50, 80], [0, 0, 0], [0, 1, 0])), I = T.mul(M, T.inv4(M));
+  for (let k = 0; k < 16; k++) assert(Math.abs(I[k] - (k % 5 === 0 ? 1 : 0)) < 1e-3, 'inv4 ' + k);
+  // profil po ravnoj padini 10 %: dužina 100 m, uspon 10 m, nagib ~10 %
+  const d2 = { W: 100, H: 100, dx: 10, dy: 10 }, h2 = new Float32Array(121); for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) h2[y * 11 + x] = x * 1;
+  const P = T.profilLinije(h2, 11, 11, d2, [-50, 0], [50, 0]);
+  assert(Math.abs(P.L - 100) < 1e-6 && Math.abs(P.up - 10) < 1e-6 && P.dn === 0 && Math.abs(P.maxNag - 10) < 0.5 && Math.abs(P.srNag - 10) < 1e-6);
+  // 32-bitni indeksi preko 65 535 tjemena; dimMreze poštuje maxVert
+  assert(T.indeksi(300, 300) instanceof Uint32Array && T.indeksi(200, 200) instanceof Uint16Array);
+  const bbV = T.bbox([[44.8, 16.1], [44.8, 16.2], [44.9, 16.2], [44.9, 16.1]]), dv = T.dimMreze(bbV, 400, 250000);
+  assert(dv.nx * dv.ny <= 250000 && dv.nx * dv.ny > 64000 && T.dimMreze(bbV, 400).nx * T.dimMreze(bbV, 400).ny <= 64000);
+  assert(/^https:\/\/server\.arcgisonline\.com\/.*World_Imagery/.test(T.ESRI_URL));
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  assert(/webglcontextrestored/.test(J) && /e\.preventDefault\(\)/.test(J) && /gl\.isContextLost\(\)/.test(J), 'oporavak konteksta');
+  assert(/OES_element_index_uint/.test(J) && /teren\.tip \|\| gl\.UNSIGNED_SHORT/.test(J));
+  assert(/captureStream/.test(J) && /jeApk/.test(J), 'video samo na webu');
+}
+console.log('teren3d v5.0.1 ok');

@@ -2398,7 +2398,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-hdr { display:flex; align-items:center; gap:10px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px)); background:#10261c; border-bottom:1px solid var(--line); color:#ecfdf3; }
 .t3-naz { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#86efac; font-size:13px; }
 .t3-x { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:#14231b; color:#ecfdf3; font-size:16px; }
-.t3-scena { position:relative; flex:1; min-height:0; background:radial-gradient(120% 80% at 50% 0%, #5b8db8 0%, #2c4f6b 45%, #0f1a21 100%); }
+.t3-scena { position:relative; flex:1; min-height:0; overflow:hidden; background:radial-gradient(120% 80% at 50% 0%, #5b8db8 0%, #2c4f6b 45%, #0f1a21 100%); }
 .t3-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .t3-kompas, .t3-reset { position:absolute; right:12px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font:700 15px/1 system-ui, sans-serif; display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.4); }
 .t3-kompas { top:10px; } .t3-reset { top:64px; font-size:20px; }
@@ -2454,6 +2454,18 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-pin::after { content:''; position:absolute; left:-1px; bottom:0; width:2px; height:14px; background:#fff; box-shadow:0 0 2px #000; }
 .t3-leg2 { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:3px; padding:6px 9px; border-radius:10px; background:rgba(12,30,22,.8); color:#ecfdf3; font-size:11px; }
 .t3-leg2 span { display:inline-flex; align-items:center; gap:5px; } .t3-leg2 i { width:14px; height:5px; border-radius:3px; display:inline-block; }
+/* 3D — profil, prelet, sunce (v5.0.1) */
+.t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
+.t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
+.t3-profil { position:absolute; left:10px; right:66px; bottom:46px; z-index:3; padding:8px 10px 9px; border-radius:12px; background:rgba(10,24,18,.9); border:1px solid rgba(244,114,182,.45); color:#ecfdf3; font-size:12px; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.t3-pf-hdr { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+.t3-pf-x { width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:#14231b; color:#ecfdf3; }
+.t3-pf-svg { display:block; width:100%; height:86px; }
+.t3-pf-st { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; color:#fbcfe8; font-variant-numeric:tabular-nums; }
+#t3-prelet button.on, #t3-grupe button.on, #t3-sunp button.on { border-color:#4ade80; background:#14532d; color:#dcfce7; }
+#t3-rec.on { border-color:#f87171 !important; background:#7f1d1d !important; color:#fee2e2 !important; }
+#t3-plb { padding:9px; border-radius:10px; border:1px solid var(--line); background:#102019; color:#ecfdf3; font:inherit; }
+#t3d.t3-desk .t3-profil { max-width:720px; }
 /* 3D — računar (v5.0.0): kontrole kao desni stupac, scena lijevo; kursor grab; skupi se ne nudi */
 #t3d.t3-desk { display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-template-rows:auto minmax(0,1fr); }
 #t3d.t3-desk .t3-hdr { grid-column:1 / -1; }
@@ -11468,14 +11480,20 @@ function _rd3d(src) {
   let s = 90, n = -90, w = 180, e = -180;
   sve.forEach(([la, lo]) => { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); });
   const ring = [[s, w], [s, e], [n, e], [n, w], [s, w]], linije = [];
+  let grupe = [];
   if (path && path.length > 1) {
     linije.push({ pts: path.map(p => [p.lat, p.lon]), boje: _rd3dBoje(path, params) });
     (path._pristup || []).forEach(pr => linije.push({ pts: pr, boja: '#cbd5e1' }));
+    // ⛏ zona radova: rubovi usjeka (narandžasto) i nasipa (plavo) uz trasu — iz poprečnog nagiba DEM-a
+    try {
+      const z = rdZonaRadova(path, _rdVisina, params.sirinaPuta || RD_DEFAULT_PARAMS.sirinaPuta);
+      if (z.ima) { [z.lijevo, z.desno].forEach(s => linije.push({ pts: s.map(p => [p.lat, p.lon]), boje: s.map(p => p.boja), grupa: 'radovi', obris: false, fiksna: true })); grupe = [{ k: 'radovi', naziv: '⛏ Usjek / nasip', on: true }]; }
+    } catch (e) {}
   } else if (tacke.length > 1) linije.push({ pts: tacke.map(t => [t.la, t.lo]), boja: '#e2e8f0' }); // ravna veza tačaka (vodilja)
   let duz = 0; if (path) for (let i = 1; i < path.length; i++) duz += _msrHaversine(path[i - 1].lat, path[i - 1].lon, path[i].lat, path[i].lon);
-  const leg = path ? `<span><i style="background:${_RD_BOJE.ok}"></i>≤ ${params.nagibPreporuceni} %</span><span><i style="background:${_RD_BOJE.warn}"></i>≤ ${params.nagibMax} %</span><span><i style="background:${_RD_BOJE.bad}"></i>> ${params.nagibMax} %</span>${path.some(p => p.ex) ? `<span><i style="background:${_RD_BOJE.ex}"></i>postojeći put</span>` : ''}`
+  const leg = path ? `<span><i style="background:${_RD_BOJE.ok}"></i>≤ ${params.nagibPreporuceni} %</span><span><i style="background:${_RD_BOJE.warn}"></i>≤ ${params.nagibMax} %</span><span><i style="background:${_RD_BOJE.bad}"></i>> ${params.nagibMax} %</span>${path.some(p => p.ex) ? `<span><i style="background:${_RD_BOJE.ex}"></i>postojeći put</span>` : ''}${grupe.length ? `<span><i style="background:${RD_ZONA_BOJE.usjek}"></i>rub usjeka</span><span><i style="background:${RD_ZONA_BOJE.nasip}"></i>nožica nasipa</span><span><i style="background:${RD_ZONA_BOJE.zid}"></i>potporni zid</span>` : ''}`
     : '<span>— ravna veza tačaka (nije trasa)</span>';
-  USFTeren3D.otvori(ring, naziv + (duz ? ' · ' + _msrFmt(duz) : ''), { bezPoligona: true, linije, tacke, legenda: leg });
+  USFTeren3D.otvori(ring, naziv + (duz ? ' · ' + _msrFmt(duz) : ''), { bezPoligona: true, linije, tacke, legenda: leg, grupe, prelet: path && path.length > 1 ? path.map(p => [p.lat, p.lon]) : null });
 }
 function _rdTab(t) {
   document.querySelectorAll('#put-panel [data-rdt]').forEach(b => b.classList.toggle('on', b.dataset.rdt === t));

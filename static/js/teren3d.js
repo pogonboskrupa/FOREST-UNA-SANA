@@ -5,6 +5,7 @@
 (function (root) {
   const RAD = Math.PI / 180;
   const MAX_VERT = 64000; // Uint16 indeksi
+  const MAX_VERT32 = 250000; // uz OES_element_index_uint (računar)
 
   // ── Čista matematika ───────────────────────────────────────────────────────────────────────────────────────────
   function bbox(ring, margina = 0.15, minM = 500) {
@@ -15,12 +16,12 @@
     const dh = Math.max(h * margina, (minM - h) / 2, 0), dw = Math.max(w * margina, (minM - w) / 2, 0);
     return { s: a - dh / my, n: b + dh / my, w: c - dw / mx, e: d + dw / mx, lat0, mx, my };
   }
-  // Dimenzije mreže: najduža strana ≤ maxN ćelija, ukupno ≤ MAX_VERT tjemena, ćelija ≥ 10 m.
-  function dimMreze(bb, maxN = 150) {
+  // Dimenzije mreže: najduža strana ≤ maxN ćelija, ukupno ≤ maxVert tjemena, ćelija ≥ 10 m.
+  function dimMreze(bb, maxN = 150, maxVert = MAX_VERT) {
     const W = (bb.e - bb.w) * bb.mx, H = (bb.n - bb.s) * bb.my;
     const cel = Math.max(W, H) / maxN, korak = Math.max(10, cel);
     let nx = Math.max(2, Math.round(W / korak) + 1), ny = Math.max(2, Math.round(H / korak) + 1);
-    while (nx * ny > MAX_VERT) { nx = Math.max(2, Math.floor(nx * 0.9)); ny = Math.max(2, Math.floor(ny * 0.9)); }
+    while (nx * ny > maxVert) { nx = Math.max(2, Math.floor(nx * 0.9)); ny = Math.max(2, Math.floor(ny * 0.9)); }
     return { nx, ny, W, H, dx: W / (nx - 1), dy: H / (ny - 1) };
   }
   function uPoligonu(la, lo, ring) {
@@ -154,8 +155,9 @@
     }
     return uv;
   }
+  // > 65 535 tjemena ⇒ Uint32 (traži OES_element_index_uint)
   function indeksi(nx, ny) {
-    const idx = new Uint16Array((nx - 1) * (ny - 1) * 6);
+    const idx = nx * ny > 65535 ? new Uint32Array((nx - 1) * (ny - 1) * 6) : new Uint16Array((nx - 1) * (ny - 1) * 6);
     let k = 0;
     for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
       const a = y * nx + x, b = a + 1, c = a + nx, d = c + 1;
@@ -177,6 +179,69 @@
     const z = nrm(sub(e, c)), x = nrm(cross(up, z)), y = cross(z, x);
     return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
       -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+  }
+
+  function inv4(m) {
+    const a = m, o = new Float32Array(16);
+    const b00 = a[0] * a[5] - a[1] * a[4], b01 = a[0] * a[6] - a[2] * a[4], b02 = a[0] * a[7] - a[3] * a[4], b03 = a[1] * a[6] - a[2] * a[5];
+    const b04 = a[1] * a[7] - a[3] * a[5], b05 = a[2] * a[7] - a[3] * a[6], b06 = a[8] * a[13] - a[9] * a[12], b07 = a[8] * a[14] - a[10] * a[12];
+    const b08 = a[8] * a[15] - a[11] * a[12], b09 = a[9] * a[14] - a[10] * a[13], b10 = a[9] * a[15] - a[11] * a[13], b11 = a[10] * a[15] - a[11] * a[14];
+    let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+    if (!det) return null; det = 1 / det;
+    o[0] = (a[5] * b11 - a[6] * b10 + a[7] * b09) * det; o[1] = (a[2] * b10 - a[1] * b11 - a[3] * b09) * det;
+    o[2] = (a[13] * b05 - a[14] * b04 + a[15] * b03) * det; o[3] = (a[10] * b04 - a[9] * b05 - a[11] * b03) * det;
+    o[4] = (a[6] * b08 - a[4] * b11 - a[7] * b07) * det; o[5] = (a[0] * b11 - a[2] * b08 + a[3] * b07) * det;
+    o[6] = (a[14] * b02 - a[12] * b05 - a[15] * b01) * det; o[7] = (a[8] * b05 - a[10] * b02 + a[11] * b01) * det;
+    o[8] = (a[4] * b10 - a[5] * b08 + a[7] * b06) * det; o[9] = (a[1] * b08 - a[0] * b10 - a[3] * b06) * det;
+    o[10] = (a[12] * b04 - a[13] * b02 + a[15] * b00) * det; o[11] = (a[9] * b02 - a[8] * b04 - a[11] * b00) * det;
+    o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * det; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * det;
+    o[14] = (a[13] * b01 - a[12] * b03 - a[14] * b00) * det; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * det;
+    return o;
+  }
+  // Smjer PREMA suncu u svijetu (x istok, y gore, z jug): azimut od sjevera u smjeru kazaljke, visina iznad horizonta
+  function smjerSunca(az, alt) {
+    const a = az * RAD, h = alt * RAD;
+    return [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
+  }
+  // Bačene sjene po tjemenu (1 = osvijetljeno, 0,3 = u sjeni): zrak od tjemena prema suncu po mreži; teren koji ga
+  // presiječe (uz Z-faktor, kao na ekranu) baca sjenu. Zaglađeno 3×3 da rub nije stepenast.
+  function sjene(h, nx, ny, dx, dy, z, az, alt) {
+    const out = new Float32Array(nx * ny).fill(1);
+    if (alt >= 89) return out;
+    let mx = -Infinity; for (const v of h) if (v > mx) mx = v;
+    const korak = Math.min(dx, dy), gx = Math.sin(az * RAD) * korak / dx, gy = -Math.cos(az * RAD) * korak / dy, rast = Math.tan(Math.max(1, alt) * RAD) * korak;
+    const sir = new Float32Array(nx * ny);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      const i = y * nx + x, h0 = h[i] * z; let v = 1;
+      for (let k = 1; ; k++) {
+        const fx = Math.round(x + gx * k), fy = Math.round(y + gy * k);
+        if (fx < 0 || fy < 0 || fx >= nx || fy >= ny) break;
+        const zr = h0 + rast * k; if (zr > mx * z) break;
+        if (h[fy * nx + fx] * z > zr + 0.5) { v = 0.3; break; }
+      }
+      sir[i] = v;
+    }
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      let s = 0, n = 0;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < nx && Y < ny) { s += sir[Y * nx + X]; n++; } }
+      out[y * nx + x] = s / n;
+    }
+    return out;
+  }
+  // Profil po pravoj liniji između dvije tačke u svijetu: uzorci (≥ 2 po ćeliji mreže, ≤ 400) → dužina, visine, statistika
+  function profilLinije(h, nx, ny, d, a, b) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.min(400, Math.ceil(L / (Math.min(d.dx, d.dy) / 2)) + 1));
+    const pts = [];
+    for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push({ s: L * t, h: visinaMreze(h, nx, ny, d, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) }); }
+    let up = 0, dn = 0, mx = 0, mn = Infinity, vmx = -Infinity;
+    for (let i = 1; i < n; i++) {
+      const dh = pts[i].h - pts[i - 1].h, ds = pts[i].s - pts[i - 1].s; if (dh > 0) up += dh; else dn -= dh;
+      // nagib zaglađen preko ~30 m da jedna ćelija DEM-a ne daje skok
+      const j = Math.max(0, i - Math.max(1, Math.round(15 / (ds || 1)))), k = Math.min(n - 1, i + Math.max(0, Math.round(15 / (ds || 1)) - 1));
+      const nag = Math.abs(pts[k].h - pts[j].h) / ((pts[k].s - pts[j].s) || 1) * 100; if (nag > mx) mx = nag;
+    }
+    for (const p of pts) { if (p.h < mn) mn = p.h; if (p.h > vmx) vmx = p.h; }
+    return { pts, L, up, dn, maxNag: mx, srNag: L ? Math.abs(pts[n - 1].h - pts[0].h) / L * 100 : 0, mn, mx: vmx };
   }
 
   // ── Učitavanje visina ──────────────────────────────────────────────────────────────────────────────────────────
@@ -242,17 +307,17 @@
   }
 
   // ── WebGL prikaz ───────────────────────────────────────────────────────────────────────────────────────────────
-  const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute vec2 aT;attribute float aI;uniform mat4 uM;uniform float uZ;'
-    + 'varying vec3 vN;varying vec3 vC;varying vec2 vT;varying float vI;varying float vH;'
-    + 'void main(){vN=aN;vC=aC;vT=aT;vI=aI;vH=aP.y/uZ;gl_Position=uM*vec4(aP,1.0);}';
+  const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute vec2 aT;attribute float aI;attribute float aSh;uniform mat4 uM;uniform float uZ;'
+    + 'varying vec3 vN;varying vec3 vC;varying vec2 vT;varying float vI;varying float vH;varying float vSh;'
+    + 'void main(){vN=aN;vC=aC;vT=aT;vI=aI;vSh=aSh;vH=aP.y/uZ;gl_Position=uM*vec4(aP,1.0);}';
   function fs(der) {
     return (der ? '#extension GL_OES_standard_derivatives : enable\n' : '')
       + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
-      + 'varying vec3 vN;varying vec3 vC;varying vec2 vT;varying float vI;varying float vH;'
+      + 'varying vec3 vN;varying vec3 vC;varying vec2 vT;varying float vI;varying float vH;varying float vSh;'
       + 'uniform vec3 uL;uniform float uS;uniform sampler2D uTex;uniform float uTx;uniform float uOut;uniform vec4 uFill;uniform vec4 uSolid;uniform float uIso;uniform float uH0;'
       + 'void main(){if(uSolid.a>0.0){gl_FragColor=uSolid;return;}'
       + 'vec3 b=mix(vC,texture2D(uTex,vT).rgb,uTx);b*=mix(uOut,1.0,vI);b=mix(b,uFill.rgb,uFill.a*vI);'
-      + 'float l=max(dot(normalize(vN),uL),0.0);b*=mix(1.0,0.38+0.8*l,uS);'
+      + 'float l=max(dot(normalize(vN),uL),0.0)*vSh;b*=mix(1.0,0.38+0.8*l,uS);'
       + (der ? 'if(uIso>0.0){float f=(vH+uH0)/uIso;float w=max(fwidth(f),1e-4);float d=abs(fract(f+0.5)-0.5)/w;float ln=1.0-clamp(d-0.4,0.0,1.0);'
         + 'float mj=mod(floor(f+0.5),5.0)<0.5?0.75:0.4;b=mix(b,vec3(0.16,0.1,0.04),ln*mj);}' : '')
       + 'gl_FragColor=vec4(b,1.0);}';
@@ -289,16 +354,16 @@
   function Prikaz(canvas) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) || canvas.getContext('experimental-webgl');
     if (!gl) throw new Error('WebGL nije dostupan');
-    const der = !!gl.getExtension('OES_standard_derivatives');
+    const der = !!gl.getExtension('OES_standard_derivatives'), u32 = !!gl.getExtension('OES_element_index_uint');
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs(der))); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
     const A = {}, U = {};
-    ['aP', 'aN', 'aC', 'aT', 'aI'].forEach(k => { A[k] = gl.getAttribLocation(pr, k); });
+    ['aP', 'aN', 'aC', 'aT', 'aI', 'aSh'].forEach(k => { A[k] = gl.getAttribLocation(pr, k); });
     ['uM', 'uZ', 'uL', 'uS', 'uTex', 'uTx', 'uOut', 'uFill', 'uSolid', 'uIso', 'uH0'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
-    const VEL = { aP: 3, aN: 3, aC: 3, aT: 2, aI: 1 };
+    const VEL = { aP: 3, aN: 3, aC: 3, aT: 2, aI: 1, aSh: 1 }, DEF = { aSh: [1], aI: [1] };
     // mreža = skup bafera po atributu (+ indeksi); nedostajući atribut = konstanta (disableVertexAttribArray)
     const mreza = () => ({ b: {}, n: 0, idx: null, nIdx: 0 });
     const puni = (m, k, data) => { if (!m.b[k]) m.b[k] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.b[k]); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); };
@@ -306,7 +371,7 @@
       for (const k of Object.keys(VEL)) {
         if (A[k] < 0) continue;
         if (m.b[k]) { gl.bindBuffer(gl.ARRAY_BUFFER, m.b[k]); gl.enableVertexAttribArray(A[k]); gl.vertexAttribPointer(A[k], VEL[k], gl.FLOAT, false, 0, 0); }
-        else { gl.disableVertexAttribArray(A[k]); const v = (konst && konst[k]) || [0, 0, 0]; gl['vertexAttrib' + VEL[k] + 'f'](A[k], ...v.slice(0, VEL[k])); }
+        else { gl.disableVertexAttribArray(A[k]); const v = (konst && konst[k]) || DEF[k] || [0, 0, 0]; gl['vertexAttrib' + VEL[k] + 'f'](A[k], ...v.slice(0, VEL[k])); }
       }
     };
     const teren = mreza(), bok = mreza();
@@ -341,7 +406,7 @@
     const tex = gl.createTexture();
     const bijela = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); };
     bijela();
-    const st = { yaw: 0.6, pitch: 0.75, dist: 1, px: 0, pz: 0, sjena: 1, z: 1.5, sjever: 0, tx: 0, iso: 0, out: 0.55, fill: [0.13, 0.77, 0.37, 0], obrub: [1, 0.85, 0.1, 1], obrubW: 1 };
+    const st = { yaw: 0.6, pitch: 0.75, dist: 1, px: 0, pz: 0, sunAz: 315, sunAlt: 40, cilj: null, sjena: 1, z: 1.5, sjever: 0, tx: 0, iso: 0, out: 0.55, fill: [0.13, 0.77, 0.37, 0], obrub: [1, 0.85, 0.1, 1], obrubW: 1 };
     let tgt = [0, 0, 0], skala = 1, imaTex = false;
 
     function postaviTeksturu(tk) {
@@ -366,7 +431,8 @@
       }
       puni(teren, 'aP', p); puni(teren, 'aN', normale(h, nx, ny, d.dx, d.dy, st.z));
       if (!teren.idx) teren.idx = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, teren.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indeksi(nx, ny), gl.STATIC_DRAW); teren.nIdx = (nx - 1) * (ny - 1) * 6;
+      const ix = indeksi(nx, ny); teren.tip = ix instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, teren.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); teren.nIdx = (nx - 1) * (ny - 1) * 6;
       skala = Math.max(d.W, d.H);
       const rub = rubIndeksi(nx, ny), dno = -Math.max((mx - mn) * st.z * 0.12, skala * 0.025), sp = [], sn = [], sc = [];
       rub.concat([rub[0]]).forEach((i, k, a) => {
@@ -385,6 +451,7 @@
     const bojeTerena = c => puni(teren, 'aC', c);
     const udioTerena = u => puni(teren, 'aI', u);
     const uvTerena = uv => puni(teren, 'aT', uv);
+    const sjeneTerena = a => { if (a) puni(teren, 'aSh', a); else if (teren.b.aSh) { gl.deleteBuffer(teren.b.aSh); delete teren.b.aSh; } };
     // tačke po terenu: zgusnute na pola koraka mreže i malo podignute (da ih trouglovi terena ne „pojedu”)
     function poTerenu(xz, zatvorena) {
       const { nx, ny, d, h, mn } = st, korak = Math.min(d.dx, d.dy) / 2, out = [], idx = [];
@@ -405,6 +472,7 @@
       obrubL = linijaBaferi(linijaGeom(poTerenu(pts, true).p3, null, true));
     }
     // linije (npr. trasa puta) kao trake po terenu s bojom po tački; svjetski x/z iz lat/lon
+    const uGeo = (X, Z) => { const bb = st.bb, d = st.d; return [bb.n - (Z + d.H / 2) / d.H * (bb.n - bb.s), bb.w + (X + d.W / 2) / d.W * (bb.e - bb.w)]; };
     const uSvijet = (la, lo) => { const bb = st.bb, d = st.d; return [(lo - bb.w) / (bb.e - bb.w) * d.W - d.W / 2, (bb.n - la) / (bb.n - bb.s) * d.H - d.H / 2]; };
     function postaviLinije(l) { linije = l || []; if (st.h) gradiLinije(); }
     function gradiLinije() {
@@ -414,7 +482,7 @@
       for (const lin of linije) {
         if (!lin.pts || lin.pts.length < 2) continue;
         const xz = lin.pts.map(([la, lo]) => uSvijet(la, lo)), { p3, idx } = poTerenu(xz, false);
-        const boje = idx.map(i => (lin.boje && jedna) || hex((lin.boje && lin.boje[i]) || lin.boja || '#f97316'));
+        const boje = idx.map(i => (lin.boje && !lin.fiksna && jedna) || hex((lin.boje && lin.boje[i]) || lin.boja || '#f97316'));
         linMesh.push({ L: linijaBaferi(linijaGeom(p3, boje, false)), obris: lin.obris !== false, tanka: !!lin.tanka });
       }
     }
@@ -426,20 +494,49 @@
       const x = (m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w, y = (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w;
       return [(x + 1) / 2 * canvas.clientWidth, (1 - y) / 2 * canvas.clientHeight];
     }
+    // tačka terena pod ekranskom tačkom (CSS px) → [X, Z] u svijetu ili null: zrak iz kamere, koračanje + bisekcija
+    function naTeren(cx, cy) {
+      if (!st.m || !st.h) return null;
+      const inv = inv4(st.m); if (!inv) return null;
+      const nx = cx / canvas.clientWidth * 2 - 1, ny = 1 - cy / canvas.clientHeight * 2;
+      const un = z => { const v = [nx, ny, z, 1], o = [0, 0, 0, 0]; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[r] += inv[k * 4 + r] * v[k]; return [o[0] / o[3], o[1] / o[3], o[2] / o[3]]; };
+      const a = un(-1), b = un(1), D = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const vis = (X, Z) => (visinaMreze(st.h, st.nx, st.ny, st.d, X, Z) - st.mn) * st.z;
+      const W2 = st.d.W / 2, H2 = st.d.H / 2, Ymax = (st.mx - st.mn) * st.z + 1;
+      // presjek zraka s kutijom makete
+      let t0 = 0, t1 = 1;
+      for (const [o, dd, lo, hi] of [[a[0], D[0], -W2, W2], [a[1], D[1], -1, Ymax], [a[2], D[2], -H2, H2]]) {
+        if (Math.abs(dd) < 1e-12) { if (o < lo || o > hi) return null; continue; }
+        let u = (lo - o) / dd, v = (hi - o) / dd; if (u > v) [u, v] = [v, u];
+        t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return null;
+      }
+      const at = t => [a[0] + D[0] * t, a[1] + D[1] * t, a[2] + D[2] * t], ispod = t => { const p = at(t); return p[1] <= vis(p[0], p[2]); };
+      if (ispod(t0)) { const p = at(t0); return [p[0], p[2]]; }
+      const N = 400; let pre = t0;
+      for (let i = 1; i <= N; i++) {
+        const t = t0 + (t1 - t0) * i / N;
+        if (ispod(t)) { let lo = pre, hi = t; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (ispod(m)) hi = m; else lo = m; } const p = at(hi); return [p[0], p[2]]; }
+        pre = t;
+      }
+      return null;
+    }
+    // svjetska tačka [X, Y, Z] (Y = visina na terenu) iz lat/lon
+    const naSvijet = (la, lo) => { const [X, Z] = uSvijet(la, lo); return [X, (visinaMreze(st.h, st.nx, st.ny, st.d, X, Z) - st.mn) * st.z, Z]; };
     function crtaj() {
+      if (gl.isContextLost()) return;
       const dpr = Math.min(root.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(canvas.clientWidth * dpr)), hh = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== hh) { canvas.width = w; canvas.height = hh; }
       gl.viewport(0, 0, w, hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       // cilj kamere = sredina makete + pomak (pan mišem/tastaturom na računaru)
-      const t = [tgt[0] + (st.px || 0), tgt[1], tgt[2] + (st.pz || 0)], cp = Math.cos(st.pitch), e = [t[0] + st.dist * cp * Math.sin(st.yaw), t[1] + st.dist * Math.sin(st.pitch), t[2] + st.dist * cp * Math.cos(st.yaw)];
+      const t = st.cilj || [tgt[0] + (st.px || 0), tgt[1] + (st.py || 0), tgt[2] + (st.pz || 0)], cp = Math.cos(st.pitch), e = [t[0] + st.dist * cp * Math.sin(st.yaw), t[1] + st.dist * Math.sin(st.pitch), t[2] + st.dist * cp * Math.cos(st.yaw)];
       const m = mul(perspektiva(50 * RAD, w / hh, skala * 0.02, skala * 12), lookAt(e, t, [0, 1, 0]));
-      gl.uniformMatrix4fv(U.uM, false, m); gl.uniform3f(U.uL, -0.55, 0.62, -0.56); gl.uniform1f(U.uZ, st.z || 1); gl.uniform1f(U.uH0, st.mn || 0);
+      gl.uniformMatrix4fv(U.uM, false, m); gl.uniform3f(U.uL, ...smjerSunca(st.sunAz, st.sunAlt)); gl.uniform1f(U.uZ, st.z || 1); gl.uniform1f(U.uH0, st.mn || 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.uTex, 0);
       const sol = c => gl.uniform4f(U.uSolid, c[0], c[1], c[2], c[3]);
       // teren
       sol([0, 0, 0, 0]); gl.uniform1f(U.uS, st.sjena); gl.uniform1f(U.uTx, imaTex && st.tx ? 1 : 0); gl.uniform1f(U.uOut, st.out);
       gl.uniform4f(U.uFill, st.fill[0], st.fill[1], st.fill[2], st.fill[3]); gl.uniform1f(U.uIso, st.iso || 0);
-      veži(teren, { aT: [0, 0], aI: [1], aC: [0.6, 0.6, 0.6] }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, teren.idx); gl.drawElements(gl.TRIANGLES, teren.nIdx, gl.UNSIGNED_SHORT, 0);
+      veži(teren, { aT: [0, 0], aI: [1], aC: [0.6, 0.6, 0.6] }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, teren.idx); gl.drawElements(gl.TRIANGLES, teren.nIdx, teren.tip || gl.UNSIGNED_SHORT, 0);
       // bok bez teksture, ispune i izohipsi
       gl.uniform1f(U.uTx, 0); gl.uniform1f(U.uOut, 1); gl.uniform4f(U.uFill, 0, 0, 0, 0); gl.uniform1f(U.uIso, 0);
       if (bok.n) { veži(bok, { aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, bok.n); }
@@ -467,12 +564,12 @@
     }
     let raf = 0;
     const uskoro = cb => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; crtaj(); if (cb) cb(); }); };
-    return { st, der, maxTex, gradi, gradiObrub, gradiLinije, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
+    return { st, der, u32, maxTex, naTeren, uGeo, uSvijet, naSvijet, sjeneTerena, tgt: () => tgt, gradi, gradiObrub, gradiLinije, postaviLinije, naEkran, bojeTerena, udioTerena, uvTerena, postaviTeksturu, crtaj, uskoro, gl, skala: () => skala };
   }
 
   // ── Panel ──────────────────────────────────────────────────────────────────────────────────────────────────────
   const KLJUC = 'usf_t3d';
-  const zadano = () => ({ nacin: 'visina', podloga: '', obrubBoja: '#facc15', obrubW: 1, obrubOp: 100, ispunaBoja: '#22c55e', ispunaOp: 0, izvan: 45, iso: 'auto', z: 1.5, sjena: true, linW: 1, linObris: 'oba', linBoja: 'nagib' });
+  const zadano = () => ({ nacin: 'visina', podloga: '', obrubBoja: '#facc15', obrubW: 1, obrubOp: 100, ispunaBoja: '#22c55e', ispunaOp: 0, izvan: 45, iso: 'auto', z: 1.5, sjena: true, linW: 1, linObris: 'oba', linBoja: 'nagib', sunAz: 315, sunAlt: 40, sjene: true, brzina: 1 });
   const citaj = () => { try { return Object.assign(zadano(), JSON.parse(localStorage.getItem(KLJUC) || '{}')); } catch (e) { return zadano(); } };
   const pisi = o => { try { localStorage.setItem(KLJUC, JSON.stringify(o)); } catch (e) {} };
   const BOJE = ['#facc15', '#ef4444', '#f97316', '#22c55e', '#38bdf8', '#a855f7', '#ffffff', '#111827'];
@@ -494,8 +591,15 @@
       const sl = root.USFSlika && root.USFSlika.slojeviPodloge ? root.USFSlika.slojeviPodloge() : [];
       sl.forEach((l, i) => { if (!vidjeni.has(l)) out.push({ k: 'map:' + i, ime: '🌍 ' + ((root.USFSlika.imeSloja && root.USFSlika.imeSloja(l)) || 'Podloga s karte ' + (i + 1)), l, pok: true }); });
     } catch (e) {}
-    return out.sort((a, b) => (b.pok - a.pok));
+    // satelitski snimak (online): Esri šalje CORS zaglavlja ⇒ canvas ostaje čist; samo za pregled (Esri uvjeti)
+    try { if (root.L && L.tileLayer) out.push({ k: 'esri', ime: '🛰 Satelitski snimak (Esri, online)', l: esriSloj(), pok: true, online: true }); } catch (e) {}
+    // offline karta iznad obuhvata ima prednost (radi bez mreže), pa satelit, pa ostale podloge s karte
+    const red = x => x.pok ? (x.k.startsWith('sql:') ? 0 : x.online ? 1 : 2) : 3;
+    return out.sort((a, b) => red(a) - red(b));
   }
+  let _esri = null;
+  const ESRI_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const esriSloj = () => _esri || (_esri = L.tileLayer(ESRI_URL, { maxNativeZoom: 18, maxZoom: 19, minZoom: 1, crossOrigin: 'anonymous' }));
 
   // Računar = html.desk ili fini pokazivač (miš/touchpad) na širokom ekranu — raspored i kontrole mišem
   function jeRacunar() {
@@ -522,8 +626,7 @@
   async function otvori(ring, naziv, opc = {})  {
     if (_otvoren) zatvori();
     if (!Array.isArray(ring) || ring.length < 3) { showToast('⚠ Nema poligona za 3D'); return; }
-    // računar bez štedljivog načina: gušća mreža — ~2,8× više tjemena, i dalje ≤ MAX_VERT
-    const desk = jeRacunar(), bb = bbox(ring), d = dimMreze(bb, desk && !jeLite() ? 250 : 150), S = citaj();
+    const desk = jeRacunar(), bb = bbox(ring), S = citaj(), ring0 = ring;
     if (ring.length && (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1])) ring = ring.concat([ring[0]]);
     const el = document.createElement('div');
     el.id = 't3d'; if (desk) el.classList.add('t3-desk');
@@ -532,6 +635,8 @@
       <div class="t3-scena"><canvas class="t3-cv"></canvas>
         <button class="t3-kompas" id="t3-kompas" aria-label="Okreni prema sjeveru" title="Sjever gore"><span>N</span></button>
         <button class="t3-reset" id="t3-reset" aria-label="Početni pogled" title="Početni pogled">⟲</button>
+        <button class="t3-profb" id="t3-profb" aria-label="Profil terena" title="Profil terena: dodirni dvije tačke">📈</button>
+        <div class="t3-profil" id="t3-profil" hidden></div>
         <div class="t3-info" id="t3-info">Učitavam visine… 0 %</div>
         <div class="t3-leg" id="t3-leg" hidden></div></div>
       <div class="t3-ctl" hidden>
@@ -539,6 +644,8 @@
         <div class="t3-tab" data-t="prikaz">
           <div class="t3-red"><button data-n="visina">⛰ Visina</button><button data-n="nagib">📐 Nagib</button><button data-n="karta">🗂 Karta</button></div>
           <div class="t3-red t3-pod" hidden><select id="t3-podloga" aria-label="Podloga"></select><span id="t3-pstat" class="t3-sm"></span></div>
+          <div class="t3-lab">Prelet</div>
+          <div class="t3-red" id="t3-prelet"><button id="t3-pl">▶ Prelet</button><select id="t3-plb" aria-label="Brzina preleta"><option value="0.6">sporo</option><option value="1">normalno</option><option value="1.8">brzo</option></select><button id="t3-rec" hidden>⏺ Snimi video</button></div>
         </div>
         <div class="t3-tab" data-t="poligon" hidden>
           <div class="t3-lab">Obrub</div><div class="t3-red">${swatch('obrub')}</div>
@@ -551,11 +658,17 @@
         <div class="t3-tab" data-t="trasa" hidden>
           <label class="t3-z">Debljina trase <b id="t3-lwv"></b><input type="range" id="t3-lw" min="0.5" max="3" step="0.25"></label>
           <div class="t3-lab">Obris (outline)</div>
+          <div class="t3-red" id="t3-grupe" hidden></div>
           <div class="t3-red" id="t3-lobris"><button data-o="oba">⬛⬜ Tamni + bijeli</button><button data-o="bijeli">⬜ Bijeli</button><button data-o="tamni">⬛ Tamni</button><button data-o="bez">Bez</button></div>
           <div class="t3-lab">Boja trase</div>
           <div class="t3-red" id="t3-lboja"><button data-lb="nagib">🎚 Po nagibu</button><button class="t3-sw" data-lb="#f97316" style="--b:#f97316"></button><button class="t3-sw" data-lb="#facc15" style="--b:#facc15"></button><button class="t3-sw" data-lb="#ef4444" style="--b:#ef4444"></button><button class="t3-sw" data-lb="#38bdf8" style="--b:#38bdf8"></button><button class="t3-sw" data-lb="#ffffff" style="--b:#ffffff"></button></div>
         </div>
         <div class="t3-tab" data-t="teren" hidden>
+          <div class="t3-lab">Sunce</div>
+          <div class="t3-red" id="t3-sunp"><button data-sun="100,18">🌅 Jutro</button><button data-sun="180,55">☀ Podne</button><button data-sun="255,22">🌇 Popodne</button><button data-sun="315,40">Zadano</button></div>
+          <label class="t3-z">Smjer sunca <b id="t3-saz-v"></b><input type="range" id="t3-saz" min="0" max="355" step="5"></label>
+          <label class="t3-z">Visina sunca <b id="t3-salt-v"></b><input type="range" id="t3-salt" min="3" max="85" step="1"></label>
+          <div class="t3-red"><label><input type="checkbox" id="t3-bsjene"> Bačene sjene (jarci, sjeverne strane)</label></div>
           <label class="t3-z">Vertikalno uvećanje <b id="t3-zv"></b><input type="range" id="t3-zr" min="1" max="5" step="0.5"></label>
           <div class="t3-red"><label><input type="checkbox" id="t3-sjena"> Sjenčenje</label>
             <label>Izohipse <select id="t3-iso"><option value="0">bez</option><option value="auto">auto</option><option value="5">5 m</option><option value="10">10 m</option><option value="20">20 m</option><option value="50">50 m</option></select></label></div>
@@ -567,6 +680,15 @@
     const cv = el.querySelector('.t3-cv');
     let pr;
     try { pr = Prikaz(cv); } catch (e) { el.remove(); showToast('⚠ 3D: ' + e.message); return; }
+    // računar bez štedljivog načina: gušća mreža; uz 32-bitne indekse do MAX_VERT32 tjemena (izvor je i dalje DEM 10–30 m)
+    const gust = desk && !jeLite(), d = dimMreze(bb, gust ? (pr.u32 ? 400 : 250) : 150, gust && pr.u32 ? MAX_VERT32 : MAX_VERT);
+    // izgubljen WebGL kontekst (telefon oslobodi GPU u pozadini): spriječi crn ekran — pri vraćanju sve iznova, ista kamera
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (_otvoren && _otvoren.el === el) { try { prelet(false); } catch (er) {} info('Grafika je oslobođena — obnavljam…'); } });
+    cv.addEventListener('webglcontextrestored', () => {
+      if (!_otvoren || _otvoren.el !== el) return;
+      const k = pr.st, kamera = { yaw: k.yaw, pitch: k.pitch, dist: k.dist, px: k.px, pz: k.pz };
+      zatvori(); otvori(ring0, naziv, Object.assign({}, opc, { kamera }));
+    });
     pr.st.bb = bb; pr.st.ring = opc.bezPoligona ? null : ring;
     if (opc.bezPoligona) el.querySelector('[data-t="poligon"]').hidden = true;
     _otvoren = { el, pr };
@@ -582,8 +704,19 @@
     pr.gradi(h, d.nx, d.ny, d);
     pr.udioTerena(opc.bezPoligona ? new Float32Array(d.nx * d.ny).fill(1) : udioUnutra(bb, d.nx, d.ny, ring));
     pr.st.linW = S.linW; pr.st.linObris = S.linObris; pr.st.linBoja = S.linBoja;
+    // grupe linija (npr. ⛏ usjek/nasip) se pale/gase u tabu linija; profil je dodatna linija
+    const grupeOff = new Set((opc.grupe || []).filter(g => g.on === false).map(g => g.k));
+    let profLin = null;
+    const vidLinije = () => (opc.linije || []).filter(l => !l.grupa || !grupeOff.has(l.grupa)).concat(profLin ? [profLin] : []);
     if (opc.linije) {
-      pr.postaviLinije(opc.linije);
+      pr.postaviLinije(vidLinije());
+      if ((opc.grupe || []).length) {
+        const gr = el.querySelector('#t3-grupe'); gr.hidden = false;
+        gr.innerHTML = opc.grupe.map(g => `<button data-gr="${esc(g.k)}">${esc(g.naziv)}</button>`).join('');
+        const osvjeziGr = () => gr.querySelectorAll('[data-gr]').forEach(b => b.classList.toggle('on', !grupeOff.has(b.dataset.gr)));
+        gr.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { const k = b.dataset.gr; if (grupeOff.has(k)) grupeOff.delete(k); else grupeOff.add(k); osvjeziGr(); pr.postaviLinije(vidLinije()); pr.uskoro(); });
+        osvjeziGr();
+      }
       const tb = el.querySelector('.t3-tabs [data-t="trasa"]'); tb.hidden = false;
       if (opc.linijeNaslov) tb.textContent = opc.linijeNaslov;
       // boje imaju značenje (npr. status sjekačke linije) — izbor jedne boje se ne nudi
@@ -602,18 +735,18 @@
       setTimeout(primLin, 0);
     }
     // oznake tačaka (A, B, M1…) kao HTML iznad terena — prate kameru
-    const scena = el.querySelector('.t3-scena'), oznake = (opc.tacke || []).map(t => {
+    const scena = el.querySelector('.t3-scena'), napraviOznaku = t => {
       const o = document.createElement('div'); o.className = 't3-pin'; o.style.setProperty('--c', t.boja || '#f97316');
       o.innerHTML = '<b></b>' + (t.opis ? '<small></small>' : ''); o.querySelector('b').textContent = t.oz || '';
       if (t.opis) o.querySelector('small').textContent = t.opis;
       scena.appendChild(o); return { t, o };
-    });
+    }, oznake = (opc.tacke || []).map(napraviOznaku);
     // oznake koje bi se preklopile s već prikazanom (redom iz opc.tacke) se sakriju — npr. L1…L19 gusto uz rub
     const osvjeziOznake = () => {
       const zauzeto = [];
       oznake.forEach(({ t, o }) => {
         const p = pr.naEkran(t.la, t.lo, 0);
-        const ok = p && !preklapa(zauzeto, p, t.opis ? 30 : 22);
+        const ok = p && p[0] > -20 && p[1] > -10 && p[0] < cv.clientWidth + 20 && p[1] < cv.clientHeight + 40 && !preklapa(zauzeto, p, t.opis ? 30 : 22);
         o.hidden = !ok; if (!ok) return;
         zauzeto.push(p); o.style.transform = `translate(${p[0]}px, ${p[1]}px)`;
       });
@@ -653,10 +786,11 @@
       if (!_otvoren || _otvoren.el !== el) return;
       if (!tk || tk.zaprljan) {
         tekstura = null; tkKljuc = ''; pr.postaviTeksturu(null);
-        stat.textContent = tk && tk.zaprljan ? '⚠ Ova podloga ne dozvoljava 3D (server bez CORS-a) — izaberi offline kartu' : '⚠ Karta nema pločica za ovo područje';
+        stat.textContent = tk && tk.zaprljan ? '⚠ Ova podloga ne dozvoljava 3D (server bez CORS-a) — izaberi offline kartu'
+          : iz.online ? '⚠ Satelitski snimak nije stigao — treba internet' : '⚠ Karta nema pločica za ovo područje';
       } else {
         tekstura = tk; tkKljuc = iz.k; pr.postaviTeksturu(tk); pr.uvTerena(uvMreze(bb, d.nx, d.ny, tk));
-        stat.textContent = tk.ok < tk.uk ? `${tk.ok}/${tk.uk} pločica (z${tk.z})` : `z${tk.z} · ${tk.cv.width}×${tk.cv.height} px`;
+        stat.textContent = (tk.ok < tk.uk ? `${tk.ok}/${tk.uk} pločica (z${tk.z})` : `z${tk.z} · ${tk.cv.width}×${tk.cv.height} px`) + (iz.online ? ' · Esri, samo pregled' : '');
       }
       primijeniBoje(); crtajUskoro();
     }
@@ -675,6 +809,17 @@
       el.querySelector('#t3-visina').textContent = Math.round(pr.st.mn) + '–' + Math.round(pr.st.mx) + ' m n.v.' + (pr.st.iso ? ' · izohipse ' + pr.st.iso + ' m' : '');
     }
     const sacuvaj = () => pisi(S);
+    // sunce: smjer svjetla u shaderu odmah, bačene sjene (CPU, po tjemenu) odgođeno dok se klizač vuče
+    let sjT = 0;
+    const racunajSjene = () => { clearTimeout(sjT); sjT = setTimeout(() => { if (!_otvoren || _otvoren.el !== el) return; pr.sjeneTerena(S.sjena && S.sjene ? sjene(h, d.nx, d.ny, d.dx, d.dy, S.z, S.sunAz, S.sunAlt) : null); crtajUskoro(); }, 90); };
+    const SMJER = ['S', 'SI', 'I', 'JI', 'J', 'JZ', 'Z', 'SZ'];
+    function primijeniSunce() {
+      pr.st.sunAz = S.sunAz; pr.st.sunAlt = S.sunAlt;
+      el.querySelector('#t3-saz').value = S.sunAz; el.querySelector('#t3-salt').value = S.sunAlt; el.querySelector('#t3-bsjene').checked = !!S.sjene;
+      el.querySelector('#t3-saz-v').textContent = S.sunAz + '° ' + SMJER[Math.round(S.sunAz / 45) % 8];
+      el.querySelector('#t3-salt-v').textContent = S.sunAlt + '°';
+      el.querySelectorAll('#t3-sunp [data-sun]').forEach(b => b.classList.toggle('on', b.dataset.sun === S.sunAz + ',' + S.sunAlt));
+    }
 
     // ── kontrole ──
     const sel = el.querySelector('#t3-podloga');
@@ -696,8 +841,12 @@
     el.querySelectorAll('.t3-boja').forEach(i => i.oninput = () => { S[i.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = i.value; if (i.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
     const klizac = (id, k, gradiObrub) => { el.querySelector(id).oninput = e => { S[k] = +e.target.value; sacuvaj(); primijeniPoligon(); if (gradiObrub) pr.gradiObrub(); crtajUskoro(); }; };
     klizac('#t3-ow', 'obrubW', true); klizac('#t3-oo', 'obrubOp'); klizac('#t3-io', 'ispunaOp'); klizac('#t3-za', 'izvan');
-    el.querySelector('#t3-zr').oninput = e => { S.z = +e.target.value; pr.st.z = S.z; sacuvaj(); pr.gradi(h, d.nx, d.ny, d); primijeniTeren(); crtajUskoro(); };
-    el.querySelector('#t3-sjena').onchange = e => { S.sjena = e.target.checked; sacuvaj(); primijeniTeren(); crtajUskoro(); };
+    el.querySelector('#t3-zr').oninput = e => { S.z = +e.target.value; pr.st.z = S.z; sacuvaj(); pr.gradi(h, d.nx, d.ny, d); primijeniTeren(); racunajSjene(); crtajUskoro(); };
+    el.querySelector('#t3-sjena').onchange = e => { S.sjena = e.target.checked; sacuvaj(); primijeniTeren(); racunajSjene(); crtajUskoro(); };
+    el.querySelector('#t3-saz').oninput = e => { S.sunAz = +e.target.value; sacuvaj(); primijeniSunce(); racunajSjene(); crtajUskoro(); };
+    el.querySelector('#t3-salt').oninput = e => { S.sunAlt = +e.target.value; sacuvaj(); primijeniSunce(); racunajSjene(); crtajUskoro(); };
+    el.querySelector('#t3-bsjene').onchange = e => { S.sjene = e.target.checked; sacuvaj(); racunajSjene(); };
+    el.querySelectorAll('#t3-sunp [data-sun]').forEach(b => b.onclick = () => { const [a, v] = b.dataset.sun.split(',').map(Number); S.sunAz = a; S.sunAlt = v; sacuvaj(); primijeniSunce(); racunajSjene(); crtajUskoro(); });
     el.querySelector('#t3-iso').onchange = e => { S.iso = e.target.value; sacuvaj(); primijeniTeren(); crtajUskoro(); };
     el.querySelector('#t3-png').onclick = () => {
       pr.crtaj();
@@ -723,12 +872,13 @@
       });
     }
     el.querySelector('.t3-ctl').hidden = false;
-    primijeniPoligon(); primijeniTeren(); primijeniBoje();
+    primijeniPoligon(); primijeniTeren(); primijeniBoje(); primijeniSunce(); racunajSjene();
     if (S.nacin === 'karta') ucitajPodlogu();
     pr.crtaj(); osvjeziKompas();
 
     // ── dodir / miš ──
-    const POC = { yaw: pr.st.yaw, pitch: pr.st.pitch, dist: pr.st.dist, px: 0, pz: 0 };
+    const POC = { yaw: pr.st.yaw, pitch: pr.st.pitch, dist: pr.st.dist, px: 0, py: 0, pz: 0 };
+    if (opc.kamera) { Object.assign(pr.st, opc.kamera); crtajUskoro(); }
     const ogranici = () => {
       pr.st.pitch = Math.min(1.52, Math.max(0.06, pr.st.pitch));
       pr.st.dist = Math.min(pr.skala() * 4, Math.max(pr.skala() * 0.05, pr.st.dist));
@@ -739,12 +889,15 @@
     let zadnjiDodir = 0;
     cv.style.touchAction = 'none';
     cv.oncontextmenu = e => e.preventDefault();
+    let dole = null; // početak dodira — kratak dodir bez pomaka = „tap” (profil)
     cv.onpointerdown = e => {
+      if (pl) prelet(false);
       try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      if (!tacke.size) dole = { x: e.clientX, y: e.clientY, t: Date.now() }; else dole = null;
       // miš: desno/srednje dugme ili Shift = pomjeranje (pan)
       tacke.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.pointerType === 'mouse' && (e.button === 1 || e.button === 2 || e.shiftKey) });
       if (e.pointerType === 'mouse') cv.classList.add('vuce');
-      if (tacke.size === 1) { const t = Date.now(); if (t - zadnjiDodir < 300) { Object.assign(pr.st, POC); crtajUskoro(); } zadnjiDodir = t; }
+      if (tacke.size === 1 && !prof.on) { const t = Date.now(); if (t - zadnjiDodir < 300) { Object.assign(pr.st, POC); crtajUskoro(); } zadnjiDodir = t; }
     };
     cv.onpointermove = e => {
       const t = tacke.get(e.pointerId); if (!t) return;
@@ -758,21 +911,27 @@
       t.x = e.clientX; t.y = e.clientY;
       ogranici(); crtajUskoro();
     };
-    cv.onpointerup = cv.onpointercancel = e => { tacke.delete(e.pointerId); if (!tacke.size) cv.classList.remove('vuce'); };
+    cv.onpointerup = cv.onpointercancel = e => {
+      tacke.delete(e.pointerId); if (!tacke.size) cv.classList.remove('vuce');
+      if (e.type === 'pointerup' && dole && !tacke.size && prof.on && Date.now() - dole.t < 600 && Math.hypot(e.clientX - dole.x, e.clientY - dole.y) < 8) {
+        const r = cv.getBoundingClientRect(); profilTacka(e.clientX - r.left, e.clientY - r.top);
+      }
+      if (!tacke.size) dole = null;
+    };
     // kotačić/touchpad: zum proporcionalan pomaku (touchpad šalje sitne korake, ctrl+kotačić = pinch)
     cv.onwheel = e => {
       e.preventDefault();
       const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
       pr.st.dist *= Math.exp(Math.max(-0.5, Math.min(0.5, dy * (e.ctrlKey ? 0.01 : 0.0015)))); ogranici(); crtajUskoro();
     };
-    cv.ondblclick = () => { Object.assign(pr.st, POC); crtajUskoro(); };
+    cv.ondblclick = () => { if (!prof.on) { Object.assign(pr.st, POC); crtajUskoro(); } };
     // tastatura (računar): strelice okreću/naginju, WASD pomjera, +/− zum, R početni, N sjever, Esc zatvara
     const tipke = e => {
       if (!_otvoren || _otvoren.el !== el) return;
       const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA')) return;
       const k = e.key, st = pr.st, kor = cv.clientHeight * 0.08;
       let ok = true;
-      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); zatvori(); return; }
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (pl) prelet(false); else if (prof.on) profilIskljuci(); else zatvori(); return; }
       else if (k === 'ArrowLeft') st.yaw += 0.12; else if (k === 'ArrowRight') st.yaw -= 0.12;
       else if (k === 'ArrowUp') st.pitch += 0.08; else if (k === 'ArrowDown') st.pitch -= 0.08;
       else if (k === '+' || k === '=') st.dist *= 0.85; else if (k === '-' || k === '_') st.dist /= 0.85;
@@ -784,7 +943,155 @@
       if (ok) { e.preventDefault(); ogranici(); crtajUskoro(); }
     };
     document.addEventListener('keydown', tipke, true);
-    _otvoren.tipke = tipke;
+    _otvoren.tipke = tipke; _otvoren.stop = () => prelet(false);
+
+    // ── profil: dvije tačke dodirom na terenu → linija po terenu + grafikon ispod ──
+    const prof = { on: false, a: null, b: null, ozn: [] };
+    const profBtn = el.querySelector('#t3-profb'), profEl = el.querySelector('#t3-profil');
+    const PROF_BOJA = '#f472b6';
+    function profilOcisti() {
+      prof.a = prof.b = null; profLin = null;
+      prof.ozn.forEach(x => { x.o.remove(); const i = oznake.indexOf(x); if (i >= 0) oznake.splice(i, 1); }); prof.ozn = [];
+      profEl.hidden = true; pr.postaviLinije(vidLinije()); crtajUskoro();
+    }
+    function profilIskljuci() { prof.on = false; profBtn.classList.remove('on'); profilOcisti(); info(''); }
+    profBtn.onclick = () => {
+      if (prof.on) { profilIskljuci(); return; }
+      if (pl) prelet(false);
+      prof.on = true; profBtn.classList.add('on'); profilOcisti();
+      const i = el.querySelector('#t3-info'); i.classList.remove('blijedi'); info('📈 Profil: dodirni početnu tačku na terenu');
+    };
+    function profilTacka(x, y) {
+      const w = pr.naTeren(x, y); if (!w) { info('📈 Dodir nije na terenu — pokušaj ponovo'); return; }
+      if (prof.b) profilOcisti();
+      const [la, lo] = pr.uGeo(w[0], w[1]), vis = Math.round(visinaMreze(h, d.nx, d.ny, d, w[0], w[1]));
+      const oz = napraviOznaku({ la, lo, oz: prof.a ? 'P2' : 'P1', boja: PROF_BOJA, opis: vis + ' m' }); oznake.unshift(oz); prof.ozn.push(oz);
+      if (!prof.a) { prof.a = { w, la, lo }; info('📈 Dodirni krajnju tačku'); crtajUskoro(); return; }
+      prof.b = { w, la, lo };
+      profLin = { pts: [[prof.a.la, prof.a.lo], [la, lo]], boja: PROF_BOJA, fiksna: true };
+      pr.postaviLinije(vidLinije()); info('📈 Dodir na teren = novi profil');
+      profilPrikazi(profilLinije(h, d.nx, d.ny, d, prof.a.w, w)); crtajUskoro();
+    }
+    const fm = (v, dec = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    function profilPrikazi(P) {
+      const W = 600, H = 120, pad = 4, raspon = Math.max(5, P.mx - P.mn), x = s => pad + (W - 2 * pad) * s / (P.L || 1), y = v => H - pad - (H - 2 * pad) * (v - P.mn) / raspon;
+      const lin = P.pts.map((p, i) => (i ? 'L' : 'M') + x(p.s).toFixed(1) + ' ' + y(p.h).toFixed(1)).join(' ');
+      const duz = P.L >= 1000 ? fm(P.L / 1000, 2) + ' km' : fm(P.L) + ' m';
+      profEl.innerHTML = `<div class="t3-pf-hdr"><b>📈 Profil · ${duz}</b><button class="t3-pf-x" aria-label="Zatvori profil">✕</button></div>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="t3-pf-svg"><path d="${lin} L${x(P.L)} ${H} L${x(0)} ${H} Z" fill="rgba(244,114,182,.22)"/><path d="${lin}" fill="none" stroke="${PROF_BOJA}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        <div class="t3-pf-st"><span>▲ ${fm(P.up)} m</span><span>▼ ${fm(P.dn)} m</span><span>${fm(P.mn)}–${fm(P.mx)} m n.v.</span><span>maks. nagib ${fm(P.maxNag)} %</span><span>prosj. ${fm(P.srNag, 1)} %</span></div>`;
+      profEl.hidden = false;
+      profEl.querySelector('.t3-pf-x').onclick = () => profilOcisti();
+    }
+
+    // ── prelet: kamera ide iza tačke koja putuje duž trase / linije / granice ──
+    let pl = null;
+    const plBtn = el.querySelector('#t3-pl'), recBtn = el.querySelector('#t3-rec'), plBrz = el.querySelector('#t3-plb');
+    plBrz.value = String(S.brzina || 1); plBrz.onchange = () => { S.brzina = +plBrz.value; sacuvaj(); };
+    // putanja preleta: zadana, inače najduža linija (bez grupa i tankih), inače granica poligona
+    function putanjaPreleta() {
+      if (opc.prelet && opc.prelet.length > 1) return opc.prelet;
+      let best = null, bl = 0;
+      for (const l of opc.linije || []) {
+        if (l.grupa || l.tanka || !l.pts || l.pts.length < 2) continue;
+        let s2 = 0; for (let i = 1; i < l.pts.length; i++) s2 += Math.hypot((l.pts[i][0] - l.pts[i - 1][0]) * bb.my, (l.pts[i][1] - l.pts[i - 1][1]) * bb.mx);
+        if (s2 > bl) { bl = s2; best = l.pts; }
+      }
+      return best || (opc.bezPoligona ? null : ring0);
+    }
+    const plPut = putanjaPreleta();
+    if (!plPut) el.querySelector('#t3-prelet').previousElementSibling.hidden = el.querySelector('#t3-prelet').hidden = true;
+    // video samo u pregledniku (web/PWA): u APK-u nema smislenog spremanja .webm, a WebView MediaRecorder nije pouzdan
+    const jeApk = typeof root.AndroidDownload !== 'undefined' || typeof root.AndroidShare !== 'undefined';
+    const imaVideo = !jeApk && typeof root.MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream;
+    recBtn.hidden = !imaVideo || !plPut;
+    function prelet(start, snimaj) {
+      if (!start) {
+        if (!pl) return;
+        cancelAnimationFrame(pl.raf);
+        const t = pr.st.cilj, b = pr.tgt(); if (t) { pr.st.px = t[0] - b[0]; pr.st.py = t[1] - b[1]; pr.st.pz = t[2] - b[2]; } pr.st.cilj = null;
+        const rec = pl.rec; pl = null;
+        plBtn.textContent = '▶ Prelet'; recBtn.textContent = '⏺ Snimi video'; plBtn.classList.remove('on'); recBtn.classList.remove('on');
+        if (rec) rec.stop();
+        crtajUskoro(); return;
+      }
+      if (pl) prelet(false);
+      if (prof.on) profilIskljuci();
+      // putanja u svijetu, zgusnuta na ~pola ćelije, kumulativna dužina
+      const xz = plPut.map(([la, lo]) => pr.uSvijet(la, lo)), P = [], S2 = [0];
+      for (let i = 0; i < xz.length - 1; i++) {
+        const a = xz[i], b = xz[i + 1], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (Math.min(d.dx, d.dy) / 2)));
+        for (let j = 0; j < k; j++) P.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+      }
+      P.push(xz[xz.length - 1]);
+      for (let i = 1; i < P.length; i++) S2.push(S2[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+      const L = S2[S2.length - 1]; if (!(L > 1)) return;
+      const tacka = s => { s = Math.max(0, Math.min(L, s)); let lo = 0, hi = S2.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S2[m] <= s) lo = m; else hi = m; } const k = (s - S2[lo]) / ((S2[hi] - S2[lo]) || 1); return [P[lo][0] + (P[hi][0] - P[lo][0]) * k, P[lo][1] + (P[hi][1] - P[lo][1]) * k]; };
+      const yv = (X, Z) => (visinaMreze(h, d.nx, d.ny, d, X, Z) - pr.st.mn) * pr.st.z;
+      const T = Math.min(75, Math.max(12, 8 + L / 120)) / (S.brzina || 1) * 1000, uzmi = Math.max(30, pr.skala() * 0.03);
+      pr.st.dist = Math.max(300, pr.skala() * 0.38); pr.st.pitch = 0.58; // ptičja perspektiva: dovoljno visoko da se vidi okolina trase
+      pl = { t0: performance.now(), raf: 0, rec: null };
+      plBtn.textContent = '■ Zaustavi'; plBtn.classList.add('on');
+      let yaw = null;
+      if (snimaj) pl.rec = snimanje();
+      const korak = now => {
+        if (!pl) return;
+        const f = Math.min(1, (now - pl.t0) / T), sPos = L * (f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f)) * 0.98 + L * 0.01; // blagi start i kraj
+        const a = tacka(sPos), b = tacka(sPos + uzmi), vx = b[0] - a[0], vz = b[1] - a[1];
+        const cilj = Math.atan2(-vx, -vz);
+        if (yaw === null) yaw = cilj; else { let df = cilj - yaw; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI; yaw += df * 0.06; }
+        pr.st.yaw = yaw; pr.st.cilj = [a[0], yv(a[0], a[1]), a[1]];
+        pr.crtaj(); osvjeziKompas();
+        if (pl.rec) pl.rec.okvir();
+        if (f >= 1) { prelet(false); return; }
+        pl.raf = requestAnimationFrame(korak);
+      };
+      pl.raf = requestAnimationFrame(korak);
+    }
+    plBtn.onclick = () => prelet(!pl);
+    recBtn.onclick = () => { if (pl && pl.rec) { prelet(false); return; } prelet(true, true); if (pl && pl.rec) { recBtn.textContent = '■ Završi snimak'; recBtn.classList.add('on'); } };
+    // snimanje: svaki okvir preleta se kopira na 2D canvas (nebo + teren + oznake + naslov) → captureStream → MediaRecorder (.webm)
+    function snimanje() {
+      try {
+        const sk = Math.min(1, 1920 / cv.width), o = document.createElement('canvas');
+        o.width = Math.round(cv.width * sk) & ~1; o.height = Math.round(cv.height * sk) & ~1;
+        const g = o.getContext('2d'), str = o.captureStream(30);
+        const tip = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+        const mr = new MediaRecorder(str, tip ? { mimeType: tip, videoBitsPerSecond: 8e6 } : {}), dijelovi = [];
+        mr.ondataavailable = e => { if (e.data && e.data.size) dijelovi.push(e.data); };
+        mr.onstop = () => {
+          str.getTracks().forEach(t => t.stop());
+          if (!dijelovi.length) { showToast('⚠ Video nije snimljen'); return; }
+          const blob = new Blob(dijelovi, { type: 'video/webm' }), ime = ('3D_prelet_' + (naziv || 'teren')).replace(/[^\w\-čćžšđČĆŽŠĐ]+/g, '_').slice(0, 60) + '.webm';
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ime; document.body.appendChild(a); a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          showToast('🎬 Video sačuvan: ' + ime + ' (' + fm(blob.size / 1048576, 1) + ' MB)');
+        };
+        mr.start(500);
+        const dpr = cv.width / (cv.clientWidth || 1);
+        return {
+          stop: () => { try { mr.stop(); } catch (e) {} },
+          okvir: () => {
+            const gr = g.createLinearGradient(0, 0, 0, o.height);
+            gr.addColorStop(0, '#5b8db8'); gr.addColorStop(0.5, '#2c4f6b'); gr.addColorStop(1, '#0f1a21');
+            g.fillStyle = gr; g.fillRect(0, 0, o.width, o.height); g.drawImage(cv, 0, 0, o.width, o.height);
+            // oznake (HTML) se ne vide u canvasu — nacrtaj ih kao pilule
+            g.font = `800 ${Math.round(13 * dpr * sk)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+            oznake.forEach(({ t, o: e }) => {
+              if (e.hidden) return; const p = pr.naEkran(t.la, t.lo, 0); if (!p) return;
+              const X = p[0] * dpr * sk, Y = p[1] * dpr * sk - 22 * dpr * sk, tw = g.measureText(t.oz || '').width + 14 * dpr * sk, th = 20 * dpr * sk;
+              g.fillStyle = '#fff'; g.fillRect(X - 1, Y + th / 2, 2, 22 * dpr * sk - th / 2);
+              g.beginPath(); g.roundRect ? g.roundRect(X - tw / 2, Y - th / 2, tw, th, th / 2) : g.rect(X - tw / 2, Y - th / 2, tw, th);
+              g.fillStyle = t.boja || '#f97316'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+              g.fillStyle = '#0b1220'; g.fillText(t.oz || '', X, Y + 1);
+            });
+            g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.88)';
+            g.font = `600 ${Math.round(o.width / 40)}px system-ui, sans-serif`; g.fillText(naziv || '3D teren', o.width * 0.025, o.height * 0.06);
+          }
+        };
+      } catch (e) { showToast('⚠ Snimanje videa nije dostupno: ' + e.message); return null; }
+    }
+
     kompas.onclick = () => { pr.st.yaw = 0; crtajUskoro(); };
     el.querySelector('#t3-reset').onclick = () => { Object.assign(pr.st, POC); crtajUskoro(); };
     _otvoren.onres = () => pr.uskoro(osvjeziKompas);
@@ -794,6 +1101,7 @@
     if (!_otvoren) return;
     root.removeEventListener('resize', _otvoren.onres);
     if (_otvoren.tipke) document.removeEventListener('keydown', _otvoren.tipke, true);
+    if (_otvoren.stop) try { _otvoren.stop(); } catch (e) {}
     try { const e = _otvoren.pr && _otvoren.pr.gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } catch (e) {}
     _otvoren.el.remove(); _otvoren = null;
   }
@@ -809,5 +1117,5 @@
   }
 
   root.USFTeren3D = { otvori, zatvori, prstenIz, bbox, dimMreze, uPoligonu, popuniRupe, nagibi, normale, bojaVisine, bojaNagiba, boje, indeksi,
-    mul, perspektiva, lookAt, trakaOtvorena, linijaGeom, dvaPrsta, pomakCilja, jeRacunar, preklapa, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs };
+    mul, perspektiva, lookAt, trakaOtvorena, linijaGeom, dvaPrsta, pomakCilja, inv4, smjerSunca, sjene, profilLinije, ESRI_URL, jeRacunar, preklapa, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs };
 })(typeof window !== 'undefined' ? window : globalThis);

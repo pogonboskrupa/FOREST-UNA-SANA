@@ -195,3 +195,18 @@ t('rdZaobli: vrh ostaje ćoškast ako bi luk prešao max nagib', () => {
 });
 
 console.log('\n' + pass + ' prošlo, 0 palo — projektovanje šumskog puta');
+// v5.0.1: zona radova za 3D (rubovi usjeka/nasipa)
+{
+  const R2 = require(path.join(__dirname, '../../static/js/road-design.js'));
+  // trasa prema sjeveru po padini koja raste prema ZAPADU (lijevo): lijevo = usjek, desno = nasip
+  const put = [0, 1, 2, 3].map(i => ({ lat: 44.8 + i * 0.0005, lon: 16.1 }));
+  const nagib = q => (la, lo) => (16.1 - lo) * 78000 * q; // q = poprečni nagib (m/m)
+  const z = R2.rdZonaRadova(put, nagib(0.3), 4.5);
+  assert.strictEqual(z.ima, 4);
+  assert.strictEqual(z.lijevo[1].boja, R2.RD_ZONA_BOJE.usjek); assert.strictEqual(z.desno[1].boja, R2.RD_ZONA_BOJE.nasip);
+  const dL = R2.rdHaversine(put[1].lat, put[1].lon, z.lijevo[1].lat, z.lijevo[1].lon), dD = R2.rdHaversine(put[1].lat, put[1].lon, z.desno[1].lat, z.desno[1].lon);
+  assert.ok(Math.abs(dL - 1.5 * 2.25 / 1.2) < 0.2 && Math.abs(dD - (2 / 3) * 2.25 / (2 / 3 - 0.3)) < 0.2, dL + ' ' + dD);
+  assert.strictEqual(R2.rdZonaRadova(put, nagib(0.8), 4.5).lijevo[1].boja, R2.RD_ZONA_BOJE.zid);
+  assert.strictEqual(R2.rdZonaRadova(put, () => NaN, 4.5).ima, 0);
+  console.log('  ✔ zona radova (usjek/nasip) za 3D');
+}
