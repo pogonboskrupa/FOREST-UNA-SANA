@@ -149,3 +149,43 @@ console.log('teren3d izbor odjela ok');
   if (!(i > 0 && z > i && z < sun)) throw new Error('vertikalno uvećanje nije na vrhu taba Teren');
 }
 console.log('teren3d vertikalno na vrhu ok');
+// v5.1.1: realizam, mjerenje, voda, visine
+{
+  const nx = 9, ny = 9, ravno = new Float32Array(nx * ny).fill(100);
+  // ambijentalno: ravan teren = otvoreno (1); jama u sredini je tamnija od ruba
+  assert(T.ambijentalno(ravno, nx, ny, 10, 10, 1).every(v => Math.abs(v - 1) < 1e-6), 'ravan teren bez AO');
+  const jama = Float32Array.from(ravno); for (let y = 3; y <= 5; y++) for (let x = 3; x <= 5; x++) jama[y * nx + x] = 60;
+  const ao = T.ambijentalno(jama, nx, ny, 10, 10, 1); assert(ao[4 * nx + 4] < 0.9 && ao[0] > ao[4 * nx + 4], 'jama tamni');
+  // glađenje: šiljak se smanji, konstanta ostaje
+  const sil = Float32Array.from(ravno); sil[4 * nx + 4] = 200;
+  assert(T.glatkiReljef(sil, nx, ny, 1)[4 * nx + 4] < 200 && T.glatkiReljef(ravno, nx, ny, 2).every(v => v === 100) && T.glatkiReljef(sil, nx, ny, 0)[40] === 200);
+  // horizont: ravno gledanje = sredina ekrana, strmo = iznad ekrana; sunce samo kad je u vidu
+  assert(Math.abs(T.horizontNebo(0) - 0.5) < 1e-9 && T.horizontNebo(1.0) < 0);
+    const sn = T.sunceNaEkranu(0, 0, 20, 0.1, 1); assert(sn && Math.abs(sn[0] - 0.5) < 1e-6, 'sunce ravno ispred');
+  assert(T.sunceNaEkranu(0, 180, 20, 0.1, 1) === null, 'sunce iza kamere');
+  // mjerenje: nagnuta ravan 10 % ⇒ stvarna površina = ravna × √1,01; udaljenost po terenu duža od horizontalne
+  const d = { dx: 10, dy: 10, W: 80, H: 80 }, kos = new Float32Array(nx * ny); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) kos[y * nx + x] = x * 1; // 1 m na 10 m
+  const u = T.mjeriUdaljenost(kos, nx, ny, d, [[-30, 0], [30, 0]]);
+  assert(Math.abs(u.horiz - 60) < 1e-6 && Math.abs(u.teren - 60 * Math.sqrt(1.01)) < 0.05 && Math.abs(u.up - 6) < 1e-6 && u.dn === 0 && Math.abs(u.dh - 6) < 1e-6);
+  const pv = T.mjeriPovrsinu(kos, nx, ny, d, [[-30, -30], [30, -30], [30, 30], [-30, 30]]);
+  assert(Math.abs(pv.ravna - 3600) < 1e-6 && pv.teren > pv.ravna && Math.abs(pv.teren / pv.ravna - Math.sqrt(1.01)) < 0.03 && Math.abs(pv.nag - 10) < 0.5, JSON.stringify(pv));
+  assert(T.mjeriPovrsinu(kos, nx, ny, d, [[0, 0], [1, 1]]).ravna === 0);
+  // linije izrezane na obuhvat (segment koji izlazi se reže na rubu), voda iz Overpass odgovora
+  const obv = { s: 0, n: 1, w: 0, e: 1 };
+  assert(JSON.stringify(T.izrezi([[-1, 0.5], [2, 0.5]], obv)) === '[[[0,0.5],[1,0.5]]]' && T.izrezi([[2, 2], [3, 3]], obv).length === 0);
+  const vv = T.voda({ elements: [{ type: 'way', tags: { waterway: 'river' }, geometry: [{ lat: 0.2, lon: 0.1 }, { lat: 0.4, lon: 0.5 }] }, { type: 'way', tags: { natural: 'water' }, geometry: [{ lat: 5, lon: 5 }, { lat: 6, lon: 6 }] }, { type: 'node' }] }, obv);
+  assert(vv.length === 1 && vv[0].voda && vv[0].sir > 4 && vv[0].fiksna, 'samo rijeka unutar obuhvata');
+  assert(/waterway/.test(T.overpassUpit(obv)) && /\(0,0,1,1\)/.test(T.overpassUpit(obv)));
+  // bilinearno + Terrarium piksel
+  assert(T.bilinearno(0.5, 0.5, (x, y) => x + 2 * y) === 1.5);
+  const [px, py] = T.terPiksel(14, 0, 0); assert(Math.abs(px - (256 * 2 ** 14 / 2 - 0.5)) < 1e-6 && Math.abs(py - (256 * 2 ** 14 / 2 - 0.5)) < 1e-6);
+}
+console.log('teren3d realizam i mjerenje ok');
+// v5.1.1: shader ima maglu, šumu i AO; kontrole i pinovi tačaka postoje
+{
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  for (const t of ['uFogK', 'uSuma', 'vAO', 'ucitajVisine2', 'mjeriPovrsinu', 'tkPins', 'id="t3-mjb"', 'id="t3-dem"', 'overpass-api.de', 'ucitajVlastitiDem', 'neboCss', 'id="t3-tkcb"', 'id="t3-gl"', 'id="t3-mg"'])
+    if (!J.includes(t)) throw new Error('nema: ' + t);
+  if (!/nacin: 'karta'/.test(J) || !/nacinIzbor/.test(J)) throw new Error('zadano nije satelit/karta');
+}
+console.log('teren3d v5.1.1 ok');

@@ -244,7 +244,7 @@ if (typeof window !== 'undefined') {
   window._terrainOpacity=value=>{opacity=Number(value)/100;klizaci().forEach(i=>{if(Number(i.value)!==Number(value))i.value=value;});Object.values(layers).forEach(l=>l.setOpacity(opacity));persist();};
   for(const mode of ['shade','slope','aspect'])if(saved[mode])window._terrainToggle(mode,true);
   legend();
-  // Protomaps je uklonjen (v5.1.0): sačuvani ključ i izbor podloge se čiste pri pokretanju (index.html).
+  // Protomaps je uklonjen (v5.1.1): sačuvani ključ i izbor podloge se čiste pri pokretanju (index.html).
 }
 
 // Oznaka verzije u Postavkama i meniju. Veže se poslije glavnog runtime-a.
@@ -256,13 +256,13 @@ if (typeof window !== 'undefined') {
     const wrappedSettings = function() {
       oldSettings.apply(this, arguments);
       const label = document.getElementById('set-ver-txt');
-      if (label) label.textContent = 'v5.1.0';
+      if (label) label.textContent = 'v5.1.1';
     };
     wrappedSettings.__usfVersionFix = true;
     window._renderPostavke = wrappedSettings;
   }
   const badge = document.getElementById('meni-ver-badge');
-  if (badge) badge.textContent = 'Grmeč Navigator v5.1.0';
+  if (badge) badge.textContent = 'Grmeč Navigator v5.1.1';
 })();
 
 

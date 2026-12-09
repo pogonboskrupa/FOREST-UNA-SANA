@@ -2408,6 +2408,21 @@ body.t3-izbor #map { cursor:crosshair; }
 .t3p-red .tx { flex:1; min-width:0; } .t3p-red .tx b { display:block; color:#ecfdf3; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .t3p-red .tx span { color:#9fb8c8; font-size:11.5px; }
 .t3p-red button { flex:none; padding:8px 12px; border-radius:12px; border:0; background:#0ea5e9; color:#041018; font-weight:700; font-size:13px; }
 .t3p-prazno { padding:12px; border-radius:14px; border:1px dashed var(--line); color:#9fb8c8; font-size:12.5px; }
+/* 3D — realizam, tačke i mjerenje (v5.1.1) */
+.t3-mjb { top:172px; } .t3-mjb.on { background:#92400e; border-color:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.35); }
+.t3-mjer { border-color:rgba(251,191,36,.5); }
+.t3-mj-n { display:flex; gap:6px; margin:6px 0; } .t3-mj-n button.on { background:#92400e; border-color:#fbbf24; color:#fef3c7; }
+.t3-mj-v { font-size:22px; font-weight:800; color:#fde68a; font-variant-numeric:tabular-nums; } .t3-mj-v small { font-size:11px; font-weight:600; color:#a7b8ad; }
+.t3-pin-tk { z-index:3; } .t3-pin-tk::after { display:none; }
+.t3-tk { pointer-events:auto; position:absolute; left:0; bottom:0; transform:translate(-50%, 0); width:34px; height:34px; border-radius:50% 50% 50% 4px; rotate:-45deg; border:2px solid #fff; background:var(--c); box-shadow:0 2px 7px rgba(0,0,0,.55); padding:0; display:grid; place-items:center; }
+.t3-tk > span { rotate:45deg; font-size:16px; line-height:1; } .t3-tk > i { rotate:45deg; position:absolute; right:-9px; top:-11px; font-style:normal; font-size:10px; font-weight:800; background:#0b1220; color:#fff; border-radius:8px; padding:1px 4px; border:1px solid #fff; }
+.t3-tkk { position:absolute; left:10px; top:10px; z-index:4; width:min(320px, calc(100% - 76px)); max-height:60%; overflow:auto; padding:8px 10px 10px; border-radius:12px; background:rgba(10,24,18,.94); border:1px solid rgba(148,163,184,.5); color:#ecfdf3; font-size:12px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+.t3-tk-m { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; } .t3-tk-m span { padding:2px 8px; border-radius:999px; background:var(--c); color:#0b1220; font-weight:700; } .t3-tk-m small { color:#a7b8ad; }
+.t3-tk-o { margin:4px 0 6px; color:#dcfce7; line-height:1.4; }
+.t3-tk-f { display:flex; flex-wrap:wrap; gap:6px; } .t3-tk-f img { width:74px; height:74px; object-fit:cover; border-radius:9px; border:1px solid rgba(255,255,255,.3); cursor:pointer; background:#0b1220; }
+.t3-lb { position:absolute; inset:0; z-index:9; background:rgba(0,0,0,.92); display:grid; place-items:center; } .t3-lb img { max-width:96%; max-height:92%; object-fit:contain; } .t3-lb button { position:absolute; right:12px; top:12px; width:42px; height:42px; border-radius:50%; border:0; background:#fff; color:#0b1220; font-size:18px; }
+.t3-opc { flex-wrap:wrap; } .t3-opc label { display:inline-flex; align-items:center; gap:5px; }
+#t3-dem { max-width:100%; padding:9px; border-radius:10px; border:1px solid var(--line); background:#102019; color:#ecfdf3; font:inherit; font-size:12px; }
 /* ── 3D teren (v4.10.0) ── */
 #t3d { position:fixed; inset:0; z-index:1500; background:#0f1a21; display:flex; flex-direction:column; }
 .t3-hdr { display:flex; align-items:center; gap:10px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px)); background:#10261c; border-bottom:1px solid var(--line); color:#ecfdf3; }
