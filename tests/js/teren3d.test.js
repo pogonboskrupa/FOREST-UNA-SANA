@@ -127,8 +127,18 @@ console.log('teren3d v5.0.1 ok');
   const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
   const i = H.indexOf('id="mc-sjekacke"'), j = H.indexOf('id="mc-teren3d"'), k = H.indexOf('<h3>Planiranje</h3>');
   if (!(i > 0 && j > i && j < k)) throw new Error('kartica 3D teren nije ispod Sjekačkih linija');
-  for (const t of ['id="teren3d-panel"', "'sjekacke-panel','teren3d-panel'", 'function openTeren3dSection', 'function _teren3dOkoMene', 'function _t3pOdjeli', 'function _t3dNedavnoDodaj', 'id="t3p-trazi"', "_t3dOtvori(ring, typeof _odjelOznaka"])
+  for (const t of ['id="teren3d-panel"', "'sjekacke-panel','teren3d-panel'", 'function openTeren3dSection', 'function _teren3dOkoMene', 'function _t3pGranice', 'function _t3pIzaberiOdjel', 'function _t3pOdjelNaTacki', 'function _t3dNedavnoDodaj', 'id="t3p-gran"', "_t3dOtvori(ring, typeof _odjelOznaka"])
     if (!H.includes(t)) throw new Error('nema: ' + t);
   if (H.includes('<section class="karta-hub-card t3-hub">')) throw new Error('stara kartica u Karte → Teren nije uklonjena');
 }
 console.log('teren3d sekcija ok');
+// v5.0.9: bez liste odjela — izbor dodirom na karti iz „Granice taksacije”
+{
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  if (H.includes('t3p-odjeli') || H.includes('function _t3pOdjeli(')) throw new Error('lista odjela nije uklonjena');
+  const f = H.slice(H.indexOf('function _t3pTackaUPrstenu'), H.indexOf('// Najmanji poligon odjela'));
+  const T = new Function(f + '; return _t3pTackaUPrstenu;')();
+  const r = [[0, 0], [0, 2], [2, 2], [2, 0]];
+  if (!T(1, 1, r) || T(3, 1, r) || T(1, -1, r)) throw new Error('tačka u prstenu');
+}
+console.log('teren3d izbor odjela ok');

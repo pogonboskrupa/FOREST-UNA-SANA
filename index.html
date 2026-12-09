@@ -2399,7 +2399,11 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3p-akc { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .t3p-akc button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 6px; border-radius:16px; border:1px solid rgba(56,189,248,.3); background:rgba(56,189,248,.08); color:#e0f2fe; text-align:center; }
 .t3p-akc button:active { background:rgba(56,189,248,.2); } .t3p-akc i { font-style:normal; font-size:22px; } .t3p-akc b { font-size:13px; } .t3p-akc span { font-size:10.5px; color:#9fb8c8; line-height:1.25; }
-.t3p-trazi { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:#ecfdf3; font-size:14px; margin-bottom:8px; }
+.t3p-izb { width:100%; display:flex; align-items:center; gap:12px; padding:14px; border-radius:16px; border:1px solid rgba(56,189,248,.45); background:linear-gradient(145deg,rgba(56,189,248,.22),rgba(14,165,233,.08)); color:#e0f2fe; text-align:left; }
+.t3p-izb i { font-style:normal; font-size:26px; } .t3p-izb b { display:block; font-size:14.5px; } .t3p-izb small { display:block; color:#9fb8c8; font-size:11.5px; margin-top:2px; line-height:1.3; } .t3p-izb:active { background:rgba(56,189,248,.3); }
+#t3-izb { position:fixed; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top,0px)); z-index:1400; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; border-radius:24px; background:rgba(8,28,40,.92); border:1px solid rgba(56,189,248,.6); color:#e0f2fe; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.4); max-width:calc(100vw - 24px); }
+#t3-izb button { border:0; border-radius:16px; padding:7px 12px; background:#0ea5e9; color:#041018; font-weight:700; font-size:12.5px; }
+body.t3-izbor #map { cursor:crosshair; }
 .t3p-lista { display:grid; gap:6px; } .t3p-red { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03); }
 .t3p-red .tx { flex:1; min-width:0; } .t3p-red .tx b { display:block; color:#ecfdf3; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .t3p-red .tx span { color:#9fb8c8; font-size:11.5px; }
 .t3p-red button { flex:none; padding:8px 12px; border-radius:12px; border:0; background:#0ea5e9; color:#041018; font-weight:700; font-size:13px; }
@@ -3409,9 +3413,8 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <button onclick="_teren3dOkoMene()"><i>📍</i><b>Oko mene</b><span>kvadrat 1 × 1 km</span></button>
     </div>
     <div id="t3p-nedavno"></div>
-    <h4 class="t3p-h">Odjel / odsjek <small id="t3p-odj-br"></small></h4>
-    <input id="t3p-trazi" class="t3p-trazi" type="search" placeholder="Traži odjel ili odsjek…" oninput="_t3pOdjeli()" autocomplete="off">
-    <div id="t3p-odjeli" class="t3p-lista"></div>
+    <h4 class="t3p-h">Odjel / odsjek</h4>
+    <div id="t3p-gran"></div>
     <h4 class="t3p-h">Sačuvane površine (Mjerenja) <small id="t3p-msr-br"></small></h4>
     <div id="t3p-msr" class="t3p-lista"></div>
     <p class="uk-izvor">Poligon odjela se uzima iz sloja „Granice taksacije” (čak i kad je skriven). Trasu šumskog puta u 3D otvaraš iz Projektovanja puta, linije iz projekta Sjekačkih linija.</p>
@@ -7768,25 +7771,65 @@ function _teren3dOkoMene() {
   _t3dOtvori([[c.la - dy, c.lo - dx], [c.la - dy, c.lo + dx], [c.la + dy, c.lo + dx], [c.la + dy, c.lo - dx], [c.la - dy, c.lo - dx]], 'Oko mene');
 }
 function openTeren3dSection() { _openStubPanel('teren3d-panel', 'meni'); _t3pRender(); }
-function _t3pBez(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
 const _t3pNaziv = x => 'Odjel ' + (x.odjel || x.naziv || '?') + (x.odsjek ? ' · ' + x.odsjek : '');
-function _t3pOdjeli() {
-  const el = document.getElementById('t3p-odjeli'); if (!el) return;
-  const q = _t3pBez(document.getElementById('t3p-trazi')?.value).trim();
-  let l = []; try { l = _kmlPoligoniOdabir(); } catch (e) {}
-  const br = document.getElementById('t3p-odj-br'); if (br) br.textContent = l.length ? '(' + l.length + ')' : '';
-  if (!l.length) { el.innerHTML = '<div class="t3p-prazno">Nema poligona odjela. Preuzmi „Granice taksacije” u Karte → Sa servera ili učitaj KML.</div>'; return; }
-  const f = l.map(x => ({ x, t: _t3pNaziv(x) })).filter(({ x, t }) => !q || _t3pBez(t + ' ' + x.naziv + ' ' + x.sloj).includes(q));
-  const MAX = 40;
-  el.innerHTML = f.slice(0, MAX).map(({ x, t }) => {
-    const ha = _t3dHa(x.ring);
-    return `<div class="t3p-red"><div class="tx"><b>${_escHtml(t)}</b><span>${ha ? ha.toFixed(1) + ' ha · ' : ''}${_escHtml(x.sloj)}</span></div><button onclick="_t3pOdjel('${_escHtml(x.kljuc)}')">🏔 3D</button></div>`;
-  }).join('') + (f.length > MAX ? `<div class="t3p-prazno">Prikazano ${MAX} od ${f.length} — suzi pretragu.</div>` : '') + (!f.length ? '<div class="t3p-prazno">Nema rezultata.</div>' : '');
+// Kartica „Izaberi odjel”: poligoni dolaze iz sloja „Granice taksacije” (server); nema sloja ⇒ ponudi preuzimanje
+function _t3pGranice() {
+  const el = document.getElementById('t3p-gran'); if (!el) return;
+  let n = 0; try { n = _kmlPoligoniOdabir().length; } catch (e) {}
+  const z = typeof _khGranicaZapis === 'function' ? _khGranicaZapis() : null;
+  if (n) {
+    el.innerHTML = `<button class="t3p-izb" onclick="_t3pIzaberiOdjel()"><i>🎯</i><span><b>Izaberi odjel na karti</b><small>Granice taksacije · ${n} poligona (server) — dodirni odjel/odsjek</small></span></button>`;
+  } else {
+    el.innerHTML = `<div class="t3p-prazno">Sloj „Granice taksacije” još nije na telefonu.</div><button class="t3p-izb" onclick="${z ? `_khSrvAkcija('${_escHtml(z.id)}')` : 'openUcitajKmlSection()'}"><i>☁</i><span><b>${z ? (typeof _dkKljuc === 'function' && _dkKljuc() ? 'Preuzmi granice odjela sa servera' : '🔒 Otključaj i preuzmi granice odjela') : 'Učitaj granice odjela'}</b><small>poslije preuzimanja vrati se ovdje i izaberi odjel</small></span></button>`;
+  }
 }
-function _t3pOdjel(kljuc) {
-  let x = null; try { x = _kmlPoligoniOdabir().find(o => o.kljuc === kljuc); } catch (e) {}
-  if (!x) { showToast('⚠ Poligon nije nađen'); return; }
-  _t3dOtvori(x.ring, _t3pNaziv(x));
+let _t3pIzbor = null;
+function _t3pTackaUPrstenu(la, lo, r) {
+  let u = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [yi, xi] = r[i], [yj, xj] = r[j];
+    if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) u = !u;
+  }
+  return u;
+}
+// Najmanji poligon odjela/odsjeka koji sadrži tačku (odsjek ima prednost nad odjelom)
+function _t3pOdjelNaTacki(la, lo) {
+  let naj = null, ha0 = Infinity;
+  try { _kmlPoligoniOdabir().forEach(x => { if (_t3pTackaUPrstenu(la, lo, x.ring)) { const h = _t3dHa(x.ring) || 1e9; if (h < ha0) { ha0 = h; naj = x; } } }); } catch (e) {}
+  return naj;
+}
+function _t3pIzbirKraj() {
+  const st = _t3pIzbor; if (!st) return; _t3pIzbor = null;
+  st.kont.removeEventListener('pointerdown', st.dn, true); st.kont.removeEventListener('click', st.klik, true);
+  document.getElementById('t3-izb')?.remove(); document.body.classList.remove('t3-izbor');
+  if (st.vratiSkriveno) { try { _kmlSamoOdabir(st.kid, true); } catch (e) {} }
+}
+function _t3pIzaberiOdjel() {
+  if (!window.USFTeren3D) return;
+  const k = kmlLs.find(x => _kmlJePoligonski(x.name));
+  if (!k) { showToast('⚠ Prvo preuzmi „Granice taksacije”'); return; }
+  _t3pIzbirKraj();
+  const vratiSkriveno = !!k.samoOdabir;
+  if (vratiSkriveno) _kmlSamoOdabir(k.id, false);
+  switchMainTab('karta');
+  try { map.closePopup(); } catch (e) {}
+  const kont = map.getContainer(); let dn = null;
+  const bar = document.createElement('div'); bar.id = 't3-izb';
+  bar.innerHTML = '<span>🎯 Dodirni odjel / odsjek za 3D</span><button type="button">✕ Odustani</button>';
+  bar.querySelector('button').onclick = _t3pIzbirKraj;
+  document.body.appendChild(bar); document.body.classList.add('t3-izbor');
+  const kd = e => { dn = { x: e.clientX, y: e.clientY }; };
+  const klik = e => {
+    if (e.target.closest && e.target.closest('.leaflet-control, #t3-izb')) return;
+    e.stopPropagation(); e.preventDefault();
+    if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 10) return; // povlačenje karte, ne dodir
+    const ll = map.mouseEventToLatLng(e), x = _t3pOdjelNaTacki(ll.lat, ll.lng);
+    if (!x) { showToast('Nema odjela na tom mjestu — dodirni unutar granice'); return; }
+    _t3pIzbirKraj();
+    _t3dOtvori(x.ring, _t3pNaziv(x));
+  };
+  kont.addEventListener('pointerdown', kd, true); kont.addEventListener('click', klik, true);
+  _t3pIzbor = { kont, dn: kd, klik, kid: k.id, vratiSkriveno };
 }
 function _t3pRender() {
   const ned = document.getElementById('t3p-nedavno');
@@ -7794,7 +7837,7 @@ function _t3pRender() {
     const l = _t3dNedavno();
     ned.innerHTML = l.length ? '<h4 class="t3p-h">Nedavno otvoreno</h4><div class="t3p-lista">' + l.map((x, i) => `<div class="t3p-red"><div class="tx"><b>${_escHtml(x.naziv)}</b><span>${x.ha ? x.ha + ' ha · ' : ''}${new Date(x.t).toLocaleDateString('bs-BA')}</span></div><button onclick="_teren3dNedavno(${i})">🏔 3D</button></div>`).join('') + '</div>' : '';
   }
-  _t3pOdjeli();
+  _t3pGranice();
   const m = document.getElementById('t3p-msr');
   if (m) {
     const l = (typeof _msrRegistry !== 'undefined' ? _msrRegistry : []).filter(x => (x.mode || 'dist') === 'area' && x.pts && x.pts.length >= 3);
