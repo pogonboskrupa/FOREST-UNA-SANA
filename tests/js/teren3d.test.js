@@ -204,3 +204,13 @@ console.log('teren3d više poligona ok');
   if (!H.includes('let _t3pNedOtv = false') || !H.includes('<details class="t3p-ned"') || !H.includes('</div></details>')) throw new Error('Nedavno nije sklopljivo');
 }
 console.log('teren3d nedavno sklopljeno ok');
+// v5.1.4: način „Realno” — nezasićeni prirodni tonovi, bez ispune/zatamnjenja
+{
+  const a = T.bojaRealno(0.5, 5), b = T.bojaRealno(0.5, 60), sat = c => Math.max(...c) - Math.min(...c);
+  if (!(sat(a) < 0.12 && sat(b) < 0.12)) throw new Error('realna paleta je previše zasićena');
+  if (!(b[0] > a[0])) throw new Error('strmo treba biti više stijena');
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  for (const t of ['data-n="real"', "S.nacin === 'real'", 'id="t3-real-nap"', 'real ? 0 : S.ispunaOp', 'real ? 1 : 1 - S.izvan'])
+    if (!J.includes(t)) throw new Error('nema: ' + t);
+}
+console.log('teren3d realno ok');

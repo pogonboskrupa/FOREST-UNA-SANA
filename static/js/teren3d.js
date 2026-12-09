@@ -76,12 +76,17 @@
   const bojaNagiba = p => (KLASE.find(k => p < k[0]) || KLASE[KLASE.length - 1])[1];
 
   // Osnovna boja tjemena (bez zatamnjenja — ono ide u shader preko udjela unutra)
+  // Prirodni, nezasićeni tonovi (nema zelene rampe/klasa): ravno = sivkasto-maslinasto, strmo = stijena; blaga varijacija po visini
+  function bojaRealno(t, nagib) {
+    const k = Math.min(1, Math.max(0, (nagib - 15) / 45)), v = 0.9 + 0.2 * t;
+    return [(0.47 + 0.14 * k) * v, (0.49 + 0.07 * k) * v, (0.40 + 0.10 * k) * v];
+  }
   function boje(h, nag, nx, ny, nacin) {
     let mn = Infinity, mx = -Infinity;
     for (const v of h) { if (v < mn) mn = v; if (v > mx) mx = v; }
     const c = new Float32Array(nx * ny * 3), sir = mx - mn || 1;
     for (let i = 0; i < nx * ny; i++) {
-      const rgb = nacin === 'nagib' ? bojaNagiba(nag[i]) : nacin === 'karta' ? [0.55, 0.55, 0.55] : bojaVisine((h[i] - mn) / sir);
+      const rgb = nacin === 'nagib' ? bojaNagiba(nag[i]) : nacin === 'karta' ? [0.55, 0.55, 0.55] : nacin === 'real' ? bojaRealno((h[i] - mn) / sir, nag[i]) : bojaVisine((h[i] - mn) / sir);
       c[i * 3] = rgb[0]; c[i * 3 + 1] = rgb[1]; c[i * 3 + 2] = rgb[2];
     }
     return { c, mn, mx };
@@ -887,7 +892,8 @@
       <div class="t3-ctl" hidden>
         <div class="t3-tabs" role="tablist"><button data-t="prikaz" class="on">🗺 Prikaz</button><button data-t="poligon">▱ Poligon</button><button data-t="trasa" hidden>🛣 Trasa</button><button data-t="teren">⛰ Teren</button><button data-t="skupi" class="t3-skupi" aria-label="Skupi">▾</button></div>
         <div class="t3-tab" data-t="prikaz">
-          <div class="t3-red"><button data-n="visina">⛰ Visina</button><button data-n="nagib">📐 Nagib</button><button data-n="karta">🗂 Karta</button></div>
+          <div class="t3-red"><button data-n="visina">⛰ Visina</button><button data-n="nagib">📐 Nagib</button><button data-n="karta">🗂 Karta</button><button data-n="real">📷 Realno</button></div>
+          <div class="t3-sm" id="t3-real-nap" hidden>Realno: podloga bez obojenja — bez zelene ispune i zatamnjenja izvan poligona, tanak obrub; sjene, magla i šuma ostaju.</div>
           <div class="t3-red t3-pod" hidden><select id="t3-podloga" aria-label="Podloga"></select><span id="t3-pstat" class="t3-sm"></span></div>
           <div class="t3-red t3-opc"><label><input type="checkbox" id="t3-suma"> 🌲 Šuma (zrnatost)</label><label><input type="checkbox" id="t3-voda"> 💧 Vode (OSM)</label><label id="t3-tkl" hidden><input type="checkbox" id="t3-tkcb"> 📍 Tačke i foto (<span id="t3-tkn">0</span>)</label></div>
           <div class="t3-sm" id="t3-vstat"></div>
@@ -1083,10 +1089,12 @@
       else lg.hidden = true;
     }
     function primijeniBoje() {
+      const stvarna = S.nacin === 'karta' || S.nacin === 'real';
       const { c } = boje(h, nag, d.nx, d.ny, S.nacin === 'karta' && !tekstura ? 'visina' : S.nacin);
-      pr.bojeTerena(c); pr.st.tx = S.nacin === 'karta' && tekstura ? 1 : 0;
+      pr.bojeTerena(c); pr.st.tx = stvarna && tekstura ? 1 : 0;
+      primijeniPoligon();
       el.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', b.dataset.n === S.nacin));
-      el.querySelector('.t3-pod').hidden = S.nacin !== 'karta';
+      el.querySelector('.t3-pod').hidden = !stvarna; el.querySelector('#t3-real-nap').hidden = S.nacin !== 'real';
       legenda();
     }
     async function ucitajPodlogu() {
@@ -1111,8 +1119,9 @@
       primijeniBoje(); crtajUskoro();
     }
     function primijeniPoligon() {
-      pr.st.obrub = rgba(S.obrubBoja, S.obrubW > 0 ? S.obrubOp : 0); pr.st.obrubW = S.obrubW;
-      pr.st.fill = rgba(S.ispunaBoja, S.ispunaOp); pr.st.out = 1 - S.izvan / 100;
+      const real = S.nacin === 'real'; // „Realno”: bez obojene ispune i zatamnjenja izvan poligona, tanak obrub
+      pr.st.obrub = rgba(S.obrubBoja, S.obrubW > 0 ? (real ? Math.min(S.obrubOp, 75) : S.obrubOp) : 0); pr.st.obrubW = real ? Math.min(S.obrubW, 0.5) : S.obrubW;
+      pr.st.fill = rgba(S.ispunaBoja, real ? 0 : S.ispunaOp); pr.st.out = real ? 1 : 1 - S.izvan / 100;
       el.querySelector('#t3-owv').textContent = S.obrubW ? String(S.obrubW).replace('.', ',') + '×' : 'bez';
       el.querySelector('#t3-oov').textContent = S.obrubOp + ' %'; el.querySelector('#t3-iov').textContent = S.ispunaOp + ' %'; el.querySelector('#t3-zav').textContent = S.izvan + ' %';
       el.querySelectorAll('.t3-sw[data-g]').forEach(b => b.classList.toggle('on', b.dataset.b === (b.dataset.g === 'obrub' ? S.obrubBoja : S.ispunaBoja)));
@@ -1172,7 +1181,7 @@
       el.querySelectorAll('.t3-tab').forEach(x => { x.hidden = x.dataset.t !== t; });
       requestAnimationFrame(() => pr.uskoro(osvjeziKompas));
     });
-    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nacin = b.dataset.n; S.nacinIzbor = true; sacuvaj(); if (S.nacin === 'karta') ucitajPodlogu(); else { primijeniBoje(); crtajUskoro(); } });
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nacin = b.dataset.n; S.nacinIzbor = true; sacuvaj(); if (S.nacin === 'karta' || S.nacin === 'real') ucitajPodlogu(); else { primijeniBoje(); crtajUskoro(); } });
     sel.onchange = () => { S.podloga = sel.value; sacuvaj(); ucitajPodlogu(); };
     el.querySelectorAll('.t3-sw[data-g]').forEach(b => b.onclick = () => { S[b.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = b.dataset.b; if (b.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
     el.querySelectorAll('.t3-boja').forEach(i => i.oninput = () => { S[i.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = i.value; if (i.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
@@ -1224,7 +1233,7 @@
     }
     el.querySelector('.t3-ctl').hidden = false;
     primijeniPoligon(); primijeniTeren(); primijeniBoje(); primijeniSunce(); racunajSjene();
-    if (S.nacin === 'karta') ucitajPodlogu();
+    if (S.nacin === 'karta' || S.nacin === 'real') ucitajPodlogu();
     pr.crtaj(); osvjeziKompas(); demStatus();
 
     // ── dodir / miš ──
@@ -1549,5 +1558,5 @@
   }
 
   root.USFTeren3D = { otvori, zatvori, prstenIz, bbox, dimMreze, uPoligonu, popuniRupe, nagibi, normale, bojaVisine, bojaNagiba, boje, indeksi,
-    mul, perspektiva, lookAt, trakaOtvorena, linijaGeom, dvaPrsta, pomakCilja, inv4, smjerSunca, sjene, profilLinije, ESRI_URL, jeRacunar, preklapa, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs, ambijentalno, glatkiReljef, horizontNebo, sunceNaEkranu, mjeriUdaljenost, mjeriPovrsinu, izrezi, voda, overpassUpit, bilinearno, terPiksel };
+    mul, perspektiva, lookAt, trakaOtvorena, linijaGeom, dvaPrsta, pomakCilja, inv4, smjerSunca, sjene, profilLinije, ESRI_URL, jeRacunar, preklapa, rubIndeksi, ugaoSjevera, udioUnutra, visinaMreze, traka, intervalIzohipsi, merkator, zoomTeksture, uvMreze, fs, ambijentalno, bojaRealno, glatkiReljef, horizontNebo, sunceNaEkranu, mjeriUdaljenost, mjeriPovrsinu, izrezi, voda, overpassUpit, bilinearno, terPiksel };
 })(typeof window !== 'undefined' ? window : globalThis);
