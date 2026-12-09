@@ -2407,6 +2407,7 @@ body.t3-izbor #map { cursor:crosshair; }
 .t3p-lista { display:grid; gap:6px; } .t3p-red { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03); }
 .t3p-red .tx { flex:1; min-width:0; } .t3p-red .tx b { display:block; color:#ecfdf3; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .t3p-red .tx span { color:#9fb8c8; font-size:11.5px; }
 .t3p-red button { flex:none; padding:8px 12px; border-radius:12px; border:0; background:#0ea5e9; color:#041018; font-weight:700; font-size:13px; }
+.t3p-ned > summary { cursor:pointer; list-style:none; } .t3p-ned > summary::-webkit-details-marker { display:none; } .t3p-ned > summary::before { content:'▸'; display:inline-block; transition:transform .15s; } .t3p-ned[open] > summary::before { transform:rotate(90deg); }
 .t3p-prazno { padding:12px; border-radius:14px; border:1px dashed var(--line); color:#9fb8c8; font-size:12.5px; }
 /* 3D — realizam, tačke i mjerenje (v5.1.1) */
 .t3-mjb { top:172px; } .t3-mjb.on { background:#92400e; border-color:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.35); }
@@ -7870,11 +7871,12 @@ function _t3pIzaberiOdjel() {
   _t3pIzbor = { kont, dn: kd, klik, kid: k.id, vratiSkriveno, sloj };
   osvjezi();
 }
+let _t3pNedOtv = false; // „Nedavno otvoreno” je zadano sklopljeno (pamti se samo u sesiji)
 function _t3pRender() {
   const ned = document.getElementById('t3p-nedavno');
   if (ned) {
     const l = _t3dNedavno();
-    ned.innerHTML = l.length ? '<h4 class="t3p-h">Nedavno otvoreno</h4><div class="t3p-lista">' + l.map((x, i) => `<div class="t3p-red"><div class="tx"><b>${_escHtml(x.naziv)}</b><span>${x.ha ? x.ha + ' ha · ' : ''}${new Date(x.t).toLocaleDateString('bs-BA')}</span></div><button onclick="_teren3dNedavno(${i})">🏔 3D</button></div>`).join('') + '</div>' : '';
+    ned.innerHTML = l.length ? `<details class="t3p-ned" ${_t3pNedOtv ? 'open' : ''} ontoggle="_t3pNedOtv=this.open"><summary class="t3p-h">Nedavno otvoreno <small>(${l.length})</small></summary><div class="t3p-lista">` + l.map((x, i) => `<div class="t3p-red"><div class="tx"><b>${_escHtml(x.naziv)}</b><span>${x.ha ? x.ha + ' ha · ' : ''}${new Date(x.t).toLocaleDateString('bs-BA')}</span></div><button onclick="_teren3dNedavno(${i})">🏔 3D</button></div>`).join('') + '</div></details>' : '';
   }
   _t3pGranice();
   const m = document.getElementById('t3p-msr');

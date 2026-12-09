@@ -198,3 +198,9 @@ console.log('teren3d v5.1.1 ok');
     if (!J.includes(t)) throw new Error('nema u teren3d.js: ' + t);
 }
 console.log('teren3d više poligona ok');
+// v5.1.3: „Nedavno otvoreno” zadano sklopljeno
+{
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  if (!H.includes('let _t3pNedOtv = false') || !H.includes('<details class="t3p-ned"') || !H.includes('</div></details>')) throw new Error('Nedavno nije sklopljivo');
+}
+console.log('teren3d nedavno sklopljeno ok');
