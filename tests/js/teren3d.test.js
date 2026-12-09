@@ -88,7 +88,7 @@ console.log('teren3d linije px ok');
   const [x2, z2] = T.pomakCilja(0, 100, 100, 0, 10); assert(Math.abs(x2) < 1e-9 && z2 < 0);
   // oznake: preklop unutar ~42 px širine
   assert(T.preklapa([[100, 100]], [120, 110], 22) && !T.preklapa([[100, 100]], [150, 100], 22));
-  assert(/data-a="3d"/.test(S) && /function teren3d\(p\)/.test(S) && /'slika-sac', '3d'\]\.includes\(a\)/.test(S), 'sjekačke 3D dugme');
+  assert(/tipka\('3d'/.test(S) && /function teren3d\(p\)/.test(S) && /'slika-sac', '3d', 'lf'\]\.includes\(a\)/.test(S), 'sjekačke 3D dugme');
   assert(/USFTeren3D\.otvori\(p\.ring, p\.naziv, \{ linije, tacke, legenda, linijeNaslov/.test(S));
   assert(/bojeFiksne/.test(J) && /linijeNaslov/.test(J) && /document\.removeEventListener\('keydown', _otvoren\.tipke, true\)/.test(J));
   assert(/#t3d\.t3-desk \{ display:grid/.test(H) && /html\.desk #dlg-sheet \{ top: 50%/.test(H));

@@ -110,7 +110,7 @@ t('poligoni se prikazuju na karti pri pravljenju projekta; liste su sklopive (za
   assert.ok(pr.includes('data-a="izb-karta"') && pr.includes('data-a="izb-zoom"') && pr.includes('izbGotovo()') && pr.includes('izbLista()'), 'odabir na karti, zumiranje na odjel, povratak na listu');
   assert.ok(pr.includes('const det = (k, naslov, sadrzaj, klasa)') && /<details class="pr-det"[^`]*\$\{otvoreno\.has\(k\) \? ' open' : ''\}/.test(pr), 'Primka: <details> zadano sklopljen');
   assert.ok(pr.includes("det(p.id + ':pol'") && pr.includes('<details class="pr-dio"') && pr.includes("otvoreno.add(pid + ':d:' + did)"), 'dijelovi i poligoni odjela sklopivi');
-  assert.ok(sj.includes('<details class="sl-det" data-det="lin:${p.id}"') && sj.includes("otvoreno.has('lin:' + p.id) ? ' open' : ''"), 'Sjekačke: lista linija sklopiva, zadano sklopljena');
+  assert.ok(sj.includes('<details class="sl-det sl-det-lin" data-det="lin:${p.id}"') && sj.includes("jeOtv('lin:' + p.id, true) ? ' open' : ''"), 'Sjekačke: lista linija sklopiva (od v5.0.6 zadano otvorena), stanje se pamti');
   assert.ok(/addEventListener\('toggle'/.test(pr) && /addEventListener\('toggle'/.test(sj), 'otvoreno stanje se pamti između iscrtavanja');
 });
 
