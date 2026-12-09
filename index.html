@@ -25,7 +25,6 @@
 <script>var _libErrNames = []; function _libErr(n) { _libErrNames.push(n); }</script>
 <link rel="stylesheet" href="static/libs/leaflet.min.css">
 <script src="static/libs/leaflet.min.js" onerror="_libErr('Leaflet')"></script>
-<script src="static/libs/protomaps-leaflet.js"></script>
 <script src="static/libs/proj4.js" onerror="_libErr('proj4')"></script>
 <script src="static/libs/turf.min.js" onerror="_libErr('Turf')"></script>
 <script src="static/libs/sql-wasm.js"></script>
@@ -2839,19 +2838,17 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
   <div class="up-hdr"><h2>🗺 Karte i slojevi</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
     <nav class="set-nav" aria-label="Skok na sekciju">
-      <button onclick="_khSkok('kh-gran')">▱ Granice</button><button onclick="_khSkok('kh-g-podloga')">🌍 Podloga</button><button onclick="_khSkok('kh-g-offline')">🗂 Offline</button><button onclick="_khSkok('kh-g-server')">☁ Server</button><button onclick="_khSkok('kh-g-podaci')">📁 Moji</button><button onclick="_khSkok('kh-g-teren')">⛰ Teren</button>
+      <button onclick="_khSkok('kh-gran')">▱ Granice</button><button onclick="_khSkok('kh-g-offline')">🗂 Offline</button><button onclick="_khSkok('kh-g-podloga')">🌍 Podloga</button><button onclick="_khSkok('kh-g-server')">☁ Server</button><button onclick="_khSkok('kh-g-podaci')">📁 Moji</button><button onclick="_khSkok('kh-g-teren')">⛰ Teren</button><button onclick="_khSkok('kh-razmjera')">🔭 Razmjera</button>
     </nav>
     <div class="karta-hub-grid">
       <section class="karta-hub-card kh-gran" id="kh-gran"></section>
-      <section class="karta-hub-card" id="kh-razmjera"></section>
-      <details class="kh-sek" id="kh-g-podloga" open><summary>Podloga</summary><div class="kh-sek-b">
+      <details class="kh-sek" id="kh-g-offline" open><summary>Offline karte</summary><div class="kh-sek-b">
+      <section class="karta-hub-card kh-off" id="kh-offline-kartica"></section>
+      </div></details>      <details class="kh-sek" id="kh-g-podloga" open><summary>Podloga</summary><div class="kh-sek-b">
       <section class="karta-hub-card">
         <h3>🌍 Bazna karta</h3>
         <div id="karta-base-list"></div>
-        <p id="protomaps-status">Protomaps ključ podešava se u Postavkama.</p>
       </section>
-      </div></details><details class="kh-sek" id="kh-g-offline" open><summary>Offline karte</summary><div class="kh-sek-b">
-      <section class="karta-hub-card kh-off" id="kh-offline-kartica"></section>
       </div></details><details class="kh-sek srv" id="kh-g-server"><summary>☁ Sa servera</summary><div class="kh-sek-b">
       <section class="karta-hub-card kh-srv" id="kh-server"></section>
       </div></details><details class="kh-sek moj" id="kh-g-podaci" open><summary>📁 Moji podaci</summary><div class="kh-sek-b">
@@ -2894,6 +2891,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <p id="terrain-status" role="status">DEM prikaz; pregledane visinske pločice dostupne su i offline. Nagib do 5 % je ravan teren — bez ekspozicije i bez boje.</p>
       </section>
       </div></details>
+      <section class="karta-hub-card" id="kh-razmjera"></section>
     </div>
   </div>
 </div>
@@ -3014,11 +3012,6 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <div class="set-mem"><div class="set-mem-bar"><i id="set-mem-fill"></i></div><small id="set-mem-txt">Računam zauzeće…</small></div>
       <div class="set-red"><div><b>Pločice karata</b><small id="set-kes-plocice">Topo / Satelit / Karta pregledane online</small></div><button onclick="clearTileCache()">Očisti</button></div>
       <div class="set-red"><div><b>Visinske pločice</b><small id="set-kes-teren">Nagib, sjenčenje, profil van 5 općina</small></div><button onclick="_setOcistiTeren()">Očisti</button></div>
-      <details class="set-det"><summary>Protomaps API ključ</summary>
-        <p class="set-nap">Omogućava Protomaps online podlogu u izboru karata.</p>
-        <input id="protomaps-key" type="password" autocomplete="off" placeholder="Unesi svoj Protomaps ključ" class="set-input">
-        <button class="set-dugme" onclick="_terrainProtomapsSave()">Sačuvaj i koristi Protomaps</button>
-      </details>
       </div>
     </details>
     <h4 class="set-grp" id="set-g-napredno">Napredno<small>za administratora</small></h4>
@@ -3864,12 +3857,24 @@ map.getPane('sumarstvoPane').style.pointerEvents = 'none';
 map.createPane('sumarstvoProjPane'); map.getPane('sumarstvoProjPane').style.zIndex = 425;
 
 const _BASE_CHOICE_KEY = 'usf_base_choice_v1';
+// Protomaps je uklonjen (v5.0.7): stari izbor podloge i API ključ se čiste (izbor ⇒ ⛰ Topo)
+const _PROTO_UKLONJEN = '🌐 Protomaps';
+try { localStorage.removeItem('usf_protomaps_key'); } catch(e) {}
+function _baseOcisti(c) {
+  if (c && c.name === _PROTO_UKLONJEN) c.name = '⛰ Topo';
+  if (c && c.lastOnline === _PROTO_UKLONJEN) c.lastOnline = '⛰ Topo';
+  return c;
+}
 function _baseChoiceRead() {
   try {
     const parsed = JSON.parse(localStorage.getItem(_BASE_CHOICE_KEY) || 'null');
-    if (parsed && (parsed.type === 'online' || parsed.type === 'offline') && parsed.name) return parsed;
+    if (parsed && (parsed.type === 'online' || parsed.type === 'offline') && parsed.name) {
+      const staro = JSON.stringify(parsed); _baseOcisti(parsed);
+      if (JSON.stringify(parsed) !== staro) { try { localStorage.setItem(_BASE_CHOICE_KEY, JSON.stringify(parsed)); localStorage.setItem('usf_base_layer', parsed.lastOnline || '⛰ Topo'); } catch(e) {} }
+      return parsed;
+    }
     const legacyOffline = localStorage.getItem('usf_sqlmap_active') || '';
-    const legacyOnline = localStorage.getItem('usf_base_layer') || '⛰ Topo';
+    const legacyOnline = _baseOcisti({ name: localStorage.getItem('usf_base_layer') || '⛰ Topo' }).name;
     const migrated = legacyOffline
       ? { type:'offline', name:legacyOffline, lastOnline:legacyOnline }
       : { type:'online', name:legacyOnline, lastOnline:legacyOnline };

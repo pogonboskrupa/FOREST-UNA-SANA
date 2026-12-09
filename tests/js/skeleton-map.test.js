@@ -125,11 +125,14 @@ t('SQLite/MBTiles je bazna karta, teren i požari su slojevi iznad nje', () => {
   assert.ok(HTML.includes('Object.values(TL).forEach(layer =>'));
   assert.ok(HTML.includes("pane:'pozariHeatPane'"));
 });
-t('Protomaps API ključ nalazi se u Postavkama, ne u kartama', () => {
-  const karte = HTML.match(/<div id="karte-panel"[\s\S]*?<div id="postavke-panel"/)?.[0] || '';
-  const postavke = HTML.match(/<div id="postavke-panel"[\s\S]*?<div id="pozari-panel"/)?.[0] || '';
-  assert.ok(!karte.includes('id="protomaps-key"'));
-  assert.ok(postavke.includes('id="protomaps-key"'));
+t('Protomaps je uklonjen (v5.0.7): nema ključa, skripte ni podloge; stari izbor se čisti', () => {
+  assert.ok(!/protomaps-key|protomaps-status|protomaps-leaflet/i.test(HTML) && !HTML.includes("id=\"protomaps"));
+  assert.ok(HTML.includes("localStorage.removeItem('usf_protomaps_key')") && HTML.includes('function _baseOcisti('));
+});
+t('Karte tab: Granice → Offline karte → Podloga → … → Razmjera na dnu', () => {
+  const k = HTML.match(/<div id="karte-panel"[\s\S]*?<div id="postavke-panel"/)?.[0] || '';
+  const i = id => k.indexOf('id="' + id + '"');
+  assert.ok(i('kh-gran') > 0 && i('kh-gran') < i('kh-g-offline') && i('kh-g-offline') < i('kh-g-podloga') && i('kh-g-podloga') < i('kh-g-server') && i('kh-g-server') < i('kh-g-teren') && i('kh-g-teren') < i('kh-razmjera'));
 });
 t('legenda ima checkbox, zatvaranje i pomjeranje dodirom', () => {
   assert.ok(HTML.includes('id="poz-legend-check"'));

@@ -64,19 +64,19 @@ t('jedinstveni izbor bazne karte migrira stare online/offline postavke', () => {
     return { data, getItem:k => Object.prototype.hasOwnProperty.call(data,k) ? data[k] : null,
       setItem:(k,v) => { data[k]=String(v); }, removeItem:k => { delete data[k]; } };
   };
-  const src = "const _BASE_CHOICE_KEY='usf_base_choice_v1';\n" + extractFn('_baseChoiceRead') + '\n' + extractFn('_baseChoiceWrite') + '\nreturn {_baseChoiceRead,_baseChoiceWrite};';
+  const src = "const _BASE_CHOICE_KEY='usf_base_choice_v1', _PROTO_UKLONJEN='🌐 Protomaps';\n" + extractFn('_baseOcisti') + '\n' + extractFn('_baseChoiceRead') + '\n' + extractFn('_baseChoiceWrite') + '\nreturn {_baseChoiceRead,_baseChoiceWrite};';
   let storage = makeStorage({ usf_base_layer:'🌐 Protomaps' });
   let api = new Function('localStorage', src)(storage);
-  assert.deepStrictEqual(api._baseChoiceRead(), { type:'online', name:'🌐 Protomaps', lastOnline:'🌐 Protomaps' });
+  assert.deepStrictEqual(api._baseChoiceRead(), { type:'online', name:'⛰ Topo', lastOnline:'⛰ Topo' }); // Protomaps uklonjen (v5.0.7)
   storage = makeStorage({ usf_base_layer:'🌐 Protomaps', usf_sqlmap_active:'teren.mbtiles' });
   api = new Function('localStorage', src)(storage);
-  assert.deepStrictEqual(api._baseChoiceRead(), { type:'offline', name:'teren.mbtiles', lastOnline:'🌐 Protomaps' });
+  assert.deepStrictEqual(api._baseChoiceRead(), { type:'offline', name:'teren.mbtiles', lastOnline:'⛰ Topo' });
 });
 
 t('offline izbor čuva posljednju online podlogu za siguran fallback', () => {
   const data = { usf_base_choice_v1:JSON.stringify({type:'online',name:'🛰 Satelit',lastOnline:'🛰 Satelit'}) };
   const storage = { getItem:k => data[k] ?? null, setItem:(k,v) => { data[k]=String(v); }, removeItem:k => { delete data[k]; } };
-  const src = "const _BASE_CHOICE_KEY='usf_base_choice_v1';\n" + extractFn('_baseChoiceRead') + '\n' + extractFn('_baseChoiceWrite') + '\nreturn {_baseChoiceRead,_baseChoiceWrite};';
+  const src = "const _BASE_CHOICE_KEY='usf_base_choice_v1', _PROTO_UKLONJEN='🌐 Protomaps';\n" + extractFn('_baseOcisti') + '\n' + extractFn('_baseChoiceRead') + '\n' + extractFn('_baseChoiceWrite') + '\nreturn {_baseChoiceRead,_baseChoiceWrite};';
   const api = new Function('localStorage', src)(storage);
   assert.deepStrictEqual(api._baseChoiceWrite('offline','teren.mbtiles'), {type:'offline',name:'teren.mbtiles',lastOnline:'🛰 Satelit'});
 });

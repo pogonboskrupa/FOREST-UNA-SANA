@@ -2,14 +2,13 @@
 // Service Worker — Grmeč Navigator
 // Promijeni APP_VERSION pri svakom deploymentu → okida update
 // =====================================================================
-const APP_VERSION = '5.0.6';
+const APP_VERSION = '5.0.7';
 const APP_CACHE   = 'usf-app-v' + APP_VERSION;
 const TILE_CACHE  = 'usf-tiles-v1';
 const LIB_CACHE   = 'usf-lib-v1';
 
 // App shell koji se uvijek precachira
 const APP_SHELL = [
-  './static/libs/protomaps-leaflet.js',
   './static/js/terrain-layers.js',
   './',
   './index.html',

@@ -244,23 +244,7 @@ if (typeof window !== 'undefined') {
   window._terrainOpacity=value=>{opacity=Number(value)/100;klizaci().forEach(i=>{if(Number(i.value)!==Number(value))i.value=value;});Object.values(layers).forEach(l=>l.setOpacity(opacity));persist();};
   for(const mode of ['shade','slope','aspect'])if(saved[mode])window._terrainToggle(mode,true);
   legend();
-  const protoName='🌐 Protomaps';
-  function setup(key) {
-    if(!key || typeof protomapsL==='undefined')return;
-    if(TL[protoName] && map.hasLayer(TL[protoName]))map.removeLayer(TL[protoName]);
-    TL[protoName]=protomapsL.leafletLayer({pane:'tilePane',url:'https://api.protomaps.com/tiles/v4/{z}/{x}/{y}.mvt?key='+encodeURIComponent(key),flavor:'light',lang:'bs',attribution:'© Protomaps © OpenStreetMap contributors'});
-    _renderKartaBaseList();
-    if(!document.querySelector('#layer-switch [data-layer="'+protoName+'"]')) {
-      const button=document.createElement('button');button.dataset.layer=protoName;button.textContent=protoName;
-      button.onclick=()=>{_closeLayerSwitch();_selectBaseLayer(protoName);};document.getElementById('layer-switch').appendChild(button);
-    }
-    document.getElementById('protomaps-status').textContent='Protomaps je spreman za izbor podloge.';
-  }
-  const key=localStorage.getItem('usf_protomaps_key')||'';
-  document.getElementById('protomaps-key').value=key;setup(key);
-  window._terrainProtomapsSave=()=>{const k=document.getElementById('protomaps-key').value.trim();if(!k){showToast('Unesi Protomaps API ključ');return;}localStorage.setItem('usf_protomaps_key',k);setup(k);if(_currentBaseName===protoName)_currentBaseName='';_selectBaseLayer(protoName);};
-  const startupChoice=typeof _baseChoiceRead==='function'?_baseChoiceRead():null;
-  if(key && startupChoice?.type==='online' && startupChoice.name===protoName)_selectBaseLayer(protoName);
+  // Protomaps je uklonjen (v5.0.7): sačuvani ključ i izbor podloge se čiste pri pokretanju (index.html).
 }
 
 // Oznaka verzije u Postavkama i meniju. Veže se poslije glavnog runtime-a.
@@ -272,13 +256,13 @@ if (typeof window !== 'undefined') {
     const wrappedSettings = function() {
       oldSettings.apply(this, arguments);
       const label = document.getElementById('set-ver-txt');
-      if (label) label.textContent = 'v5.0.6';
+      if (label) label.textContent = 'v5.0.7';
     };
     wrappedSettings.__usfVersionFix = true;
     window._renderPostavke = wrappedSettings;
   }
   const badge = document.getElementById('meni-ver-badge');
-  if (badge) badge.textContent = 'Grmeč Navigator v5.0.6';
+  if (badge) badge.textContent = 'Grmeč Navigator v5.0.7';
 })();
 
 
