@@ -2454,6 +2454,29 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-pin::after { content:''; position:absolute; left:-1px; bottom:0; width:2px; height:14px; background:#fff; box-shadow:0 0 2px #000; }
 .t3-leg2 { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:3px; padding:6px 9px; border-radius:10px; background:rgba(12,30,22,.8); color:#ecfdf3; font-size:11px; }
 .t3-leg2 span { display:inline-flex; align-items:center; gap:5px; } .t3-leg2 i { width:14px; height:5px; border-radius:3px; display:inline-block; }
+/* Postavke — redizajn (v5.0.4): pločice za skok, sekcije s ikonom i opisom, korisnik na dnu */
+#postavke-panel .set-app { position:relative; padding:18px 16px; gap:14px; border-radius:22px; background:radial-gradient(120% 140% at 0% 0%, rgba(74,222,128,.22), transparent 55%), linear-gradient(135deg,#1c3a2b,#0f2217 75%); }
+#postavke-panel .set-app .set-ikona { width:62px; height:62px; }
+#postavke-panel .set-app h3 { font-size:19px; letter-spacing:.01em; }
+#postavke-panel .set-app small { display:inline-flex; align-items:center; gap:6px; margin-top:4px; padding:2px 10px; border-radius:999px; background:rgba(0,0,0,.28); border:1px solid rgba(134,239,172,.25); font-size:11.5px; }
+.set-pl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 4px; }
+.set-pl button { display:flex; align-items:center; gap:10px; min-height:60px; padding:8px 10px; border-radius:16px; text-align:left; font:inherit; color:#e8f5ee; cursor:pointer; border:1px solid color-mix(in srgb,var(--c) 30%,#1f3b2d); background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,#10201a),#0d1a14 80%); box-shadow:0 3px 10px rgba(0,0,0,.22); }
+.set-pl button:active { transform:scale(.97); border-color:var(--c); }
+.set-pl .ik { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:12px; font-size:19px; background:color-mix(in srgb,var(--c) 24%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent); }
+.set-pl .tx { min-width:0; } .set-pl b { display:block; font-size:13.5px; font-weight:800; } .set-pl small { display:block; font-size:10.5px; color:#80958a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (min-width:700px) { html:not(.desk) .set-pl { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+#postavke-panel .set-acc > summary { gap:12px; }
+.set-ik { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:13px; font-size:20px; background:color-mix(in srgb,var(--acc) 20%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 38%,transparent); }
+.set-st { min-width:0; display:flex; flex-direction:column; gap:1px; }
+.set-st b { font-size:15.5px; font-weight:800; color:#f0fdf4; line-height:1.2; }
+.set-st small { font-size:11px; font-weight:500; color:#80958a; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.set-kor-kartica { margin:26px 0 10px; padding:16px 16px 14px; border-radius:22px; background:radial-gradient(130% 120% at 50% 0%, rgba(74,222,128,.16), transparent 60%), linear-gradient(160deg,#143826,#0c1f16 80%); border:1px solid rgba(74,222,128,.3); box-shadow:0 10px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
+.set-kor-nasl { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; color:#86efac; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.set-kor-kartica .set-hero { margin:0; padding:2px 0; background:none; border:0; box-shadow:none; }
+.set-kor-kartica .set-hero.ime { padding:6px 0 10px; }
+.set-kor-kartica .set-hero.prazno { padding:0; }
+.set-kor-dno { margin-top:4px; padding-top:12px; border-top:1px solid rgba(74,222,128,.2); }
+.set-kor-dno[hidden] { display:none; }
 /* 3D — profil, prelet, sunce (v5.0.1) */
 .t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
 .t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
@@ -2818,9 +2841,15 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <div class="set-app-txt"><h3>Grmeč Navigator</h3><small>Verzija <b id="set-ver-txt"></b></small></div>
       <span id="set-mreza-txt" class="set-veza" role="status"></span>
     </section>
-    <div id="set-profil"></div>
-    <nav class="set-nav" aria-label="Skok na sekciju">
-      <button onclick="_setSkok('set-update-card')">⇩ Ažuriranje</button><button onclick="_setSkok('set-g-karta')">🔭 Razmjera</button><button onclick="_setSkok('set-s-ui')">🎛 Dugmad</button><button onclick="_setSkok('set-s-trag')">🥾 Trag</button><button onclick="_setSkok('set-s-gps')">📍 GPS</button><button onclick="_setSkok('set-s-podaci')">💾 Podaci</button><button onclick="_setSkok('set-s-karte')">🗂 Memorija</button>
+    <nav class="set-pl" aria-label="Skok na sekciju">
+      <button style="--c:#4ade80" onclick="_setSkok('set-update-card')"><span class="ik">⇩</span><span class="tx"><b>Ažuriranje</b><small>Provjeri i preuzmi</small></span></button>
+      <button style="--c:#38bdf8" onclick="_setSkok('set-s-razmjera')"><span class="ik">🔭</span><span class="tx"><b>Razmjera</b><small>Kada se slojevi kriju</small></span></button>
+      <button style="--c:#a78bfa" onclick="_setSkok('set-s-ui')"><span class="ik">🎛</span><span class="tx"><b>Dugmad</b><small>Koordinate, izgled</small></span></button>
+      <button style="--c:#22d3ee" onclick="_setSkok('set-s-prikaz')"><span class="ik">🖥</span><span class="tx"><b>Prikaz</b><small>Računar / štednja</small></span></button>
+      <button style="--c:#fb923c" onclick="_setSkok('set-s-trag')"><span class="ik">🥾</span><span class="tx"><b>Trag</b><small>Linija i tačnost</small></span></button>
+      <button style="--c:#f472b6" onclick="_setSkok('set-s-gps')"><span class="ik">📍</span><span class="tx"><b>GPS</b><small>Baterija, pozadina</small></span></button>
+      <button style="--c:#facc15" onclick="_setSkok('set-s-podaci')"><span class="ik">💾</span><span class="tx"><b>Podaci</b><small>Kopija i vraćanje</small></span></button>
+      <button style="--c:#34d399" onclick="_setSkok('set-s-karte')"><span class="ik">🗺</span><span class="tx"><b>Memorija</b><small>Keš karata</small></span></button>
     </nav>
     <h4 class="set-grp" id="set-g-app">Aplikacija<small>verzija i ažuriranje</small></h4>
     <section class="update-card" id="set-update-card" data-phase="idle">
@@ -2835,9 +2864,9 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <div class="update-progress-meta"><span id="set-update-size"></span><span id="set-update-percent"></span></div>
       </div>
     </section>
-    <h4 class="set-grp" id="set-g-karta">Prikaz na karti<small>razmjera, koordinate, dugmad, trag</small></h4>
+    <h4 class="set-grp" id="set-g-karta">Izgled i prikaz<small>razmjera, koordinate, dugmad, štednja</small></h4>
     <details class="ng-card set-acc" id="set-s-razmjera" style="--acc:#38bdf8">
-      <summary>🔭 Prikaz po razmjeri</summary>
+      <summary><span class="set-ik">🔭</span><span class="set-st"><b>Prikaz po razmjeri</b><small>Kada se slike, tragovi i KML sakriju</small></span></summary>
       <div class="set-acc-body">
       <p class="set-nap" style="margin-top:0">Sloj se sakrije kad zumiraš dalje od odabrane razmjere (npr. 1:50 000 = sitnija od toga). Izbor se pamti.</p>
       <div id="set-razmjera"></div>
@@ -2845,7 +2874,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       </div>
     </details>
     <details class="ng-card set-acc" id="set-s-ui" style="--acc:#a78bfa">
-      <summary>🎛 Koordinate i dugmad</summary>
+      <summary><span class="set-ik">🎛</span><span class="set-st"><b>Koordinate i dugmad</b><small>Izgled, šabloni, koordinatni sistem</small></span></summary>
       <div class="set-acc-body">
       <div class="ui-pregled-okv"><div id="ui-pregled" class="ui-pregled"></div><span id="ui-sab-stanje" class="ui-sab-stanje"></span></div>
       <div class="set-red"><div><b>Tema podloge</b><small>Tamna, svijetla ili grafit podloga (tekst, akcenti i ikone se prilagode).</small></div></div>
@@ -2871,8 +2900,20 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       </div>
     </details>
 
+    <details class="ng-card set-acc" id="set-s-prikaz" style="--acc:#22d3ee">
+      <summary><span class="set-ik">🖥</span><span class="set-st"><b>Prikaz aplikacije</b><small>Računar / telefon, štedljivi način</small></span></summary>
+      <div class="set-acc-body">
+      <div class="set-seg" id="set-prikaz"><button data-v="auto" onclick="_prikazPostavi('auto')">Automatski</button><button data-v="desktop" onclick="_prikazPostavi('desktop')">Računar</button><button data-v="mobilni" onclick="_prikazPostavi('mobilni')">Telefon</button></div>
+      <small class="set-nap" id="set-prikaz-txt"></small>
+      <h4 style="margin:14px 0 0;font-size:13px;color:#cbd5d1">⚡ Štedljivi način (slabiji telefoni)</h4>
+      <div class="set-seg" id="set-perf"><button data-v="auto" onclick="_perfPostavi('auto')">Automatski</button><button data-v="on" onclick="_perfPostavi('on')">Uključen</button><button data-v="off" onclick="_perfPostavi('off')">Isključen</button></div>
+      <small class="set-nap">Isključuje animacije, sjenke i zamućenje i animaciju zuma karte. Automatski se uključuje na uređajima s ≤ 3 GB RAM-a ili ≤ 4 jezgre. Promjena ponovo učitava aplikaciju.</small>
+      </div>
+    </details>
+
+    <h4 class="set-grp" id="set-g-snimanje">Snimanje<small>trag, GPS i baterija</small></h4>
     <details class="ng-card set-acc" id="set-s-trag" style="--acc:#fb923c">
-      <summary>🥾 Snimanje traga i linije</summary>
+      <summary><span class="set-ik">🥾</span><span class="set-st"><b>Snimanje traga</b><small>Debljina, boja i GPS tačnost</small></span></summary>
       <div class="set-acc-body">
       <svg id="set-trag-pregled" class="set-pregled" viewBox="0 0 320 64" aria-hidden="true"><path d="M8 48 C60 8 110 60 160 30 S260 8 312 40" fill="none" stroke-linecap="round"/></svg>
       <label class="set-klizac"><span>Debljina <b id="set-trag-w-v"></b></span><input type="range" id="set-trag-w" min="1" max="10" step="1" oninput="_setTragStil()"></label>
@@ -2883,17 +2924,16 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <button class="set-dugme" style="margin-top:10px" onclick="_setTragZadano()">↺ Vrati zadano</button>
       </div>
     </details>
-    <h4 class="set-grp" id="set-g-snimanje">GPS<small>baterija i pozadinski rad</small></h4>
     <details class="ng-card set-acc" id="set-s-gps" style="--acc:#f472b6">
-      <summary>📍 GPS i baterija</summary>
+      <summary><span class="set-ik">📍</span><span class="set-st"><b>GPS i baterija</b><small>Rad u pozadini i zaključan ekran</small></span></summary>
       <div class="set-acc-body">
       <div class="set-red"><div><b>Rad bez ograničenja baterije</b><small id="set-bat-txt">Da poziv ili druga aplikacija ne prekine GPS snimanje u pozadini.</small></div><button id="set-bat-btn" onclick="_setBaterija()">Podesi</button></div>
       <div class="set-red" id="set-autostart" hidden><div><b>Autostart (Xiaomi/Redmi)</b><small>Uključi Autostart za Grmeč Navigator — inače HyperOS može ugasiti snimanje traga dok je ekran zaključan.</small></div><button onclick="AndroidGps.otvoriAutostart()">Otvori</button></div>
       </div>
     </details>
-    <h4 class="set-grp" id="set-g-podaci">Podaci<small>rezervna kopija</small></h4>
+    <h4 class="set-grp" id="set-g-podaci">Podaci i memorija<small>kopija, keš karata</small></h4>
     <details class="ng-card set-acc" id="set-s-podaci" style="--acc:#facc15">
-      <summary>💾 Podaci na uređaju</summary>
+      <summary><span class="set-ik">💾</span><span class="set-st"><b>Podaci na uređaju</b><small>Rezervna kopija i vraćanje</small></span></summary>
       <div class="set-acc-body">
       <div class="set-grid" id="set-podaci"></div>
       <div class="rd-akc"><button class="glavno" onclick="_setBackup()">⤓ Rezervna kopija</button><button onclick="document.getElementById('set-restore-input').click()">⤒ Vrati iz kopije</button></div>
@@ -2902,9 +2942,8 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <p class="set-nap">Kopija (.json) sadrži tragove, mjerenja, KML slojeve, trase, mjerenja nagiba, postavke i API ključeve — ne dijeli je. Offline karte (.mbtiles) nisu u kopiji; to su već fajlovi na telefonu. Korisno pri prelasku na novi telefon.</p>
       </div>
     </details>
-    <h4 class="set-grp" id="set-g-izgled">Memorija i uređaj<small>keš karata, prikaz, napredno</small></h4>
     <details class="ng-card set-acc" id="set-s-karte" style="--acc:#4ade80">
-      <summary>🗺 Karte i memorija</summary>
+      <summary><span class="set-ik">🗺</span><span class="set-st"><b>Karte i memorija</b><small>Zauzeće i čišćenje keša</small></span></summary>
       <div class="set-acc-body">
       <div class="set-mem"><div class="set-mem-bar"><i id="set-mem-fill"></i></div><small id="set-mem-txt">Računam zauzeće…</small></div>
       <div class="set-red"><div><b>Pločice karata</b><small id="set-kes-plocice">Topo / Satelit / Karta pregledane online</small></div><button onclick="clearTileCache()">Očisti</button></div>
@@ -2916,25 +2955,18 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       </details>
       </div>
     </details>
-    <details class="ng-card set-acc" id="set-s-prikaz" style="--acc:#22d3ee">
-      <summary>🖥 Prikaz</summary>
+    <h4 class="set-grp" id="set-g-napredno">Napredno<small>za administratora</small></h4>
+    <details class="ng-card set-acc" id="set-s-napredno" style="--acc:#94a3b8">
+      <summary><span class="set-ik">🛠</span><span class="set-st"><b>Napredno</b><small>Uređaj ID za dijeljene ključeve</small></span></summary>
       <div class="set-acc-body">
-      <div class="set-seg" id="set-prikaz"><button data-v="auto" onclick="_prikazPostavi('auto')">Automatski</button><button data-v="desktop" onclick="_prikazPostavi('desktop')">Računar</button><button data-v="mobilni" onclick="_prikazPostavi('mobilni')">Telefon</button></div>
-      <small class="set-nap" id="set-prikaz-txt"></small>
-      <h4 style="margin:14px 0 0;font-size:13px;color:#cbd5d1">⚡ Štedljivi način (slabiji telefoni)</h4>
-      <div class="set-seg" id="set-perf"><button data-v="auto" onclick="_perfPostavi('auto')">Automatski</button><button data-v="on" onclick="_perfPostavi('on')">Uključen</button><button data-v="off" onclick="_perfPostavi('off')">Isključen</button></div>
-      <small class="set-nap">Isključuje animacije, sjenke i zamućenje i animaciju zuma karte. Automatski se uključuje na uređajima s ≤ 3 GB RAM-a ili ≤ 4 jezgre. Promjena ponovo učitava aplikaciju.</small>
+        <p class="set-nap" style="margin-top:0">Uređaj ID — pošalji administratoru za pristup dijeljenim ključevima.</p>
+        <div class="set-uid"><code id="set-uid-txt">nema interneta / Firebase nije podešen</code><button onclick="_copyUid()">Kopiraj</button></div>
       </div>
     </details>
-    <section class="ng-card">
-      <details class="set-det"><summary>🛠 Napredno</summary>
-        <p class="set-nap">Uređaj ID — pošalji administratoru za pristup dijeljenim ključevima.</p>
-        <div class="set-uid"><code id="set-uid-txt">nema interneta / Firebase nije podešen</code><button onclick="_copyUid()">Kopiraj</button></div>
-      </details>
-    </section>
-    <section class="ng-card" id="set-korisnik-dno" hidden>
-      <h3>👤 Korisnik aplikacije</h3>
-      <div id="set-korisnik-box"></div>
+    <section class="set-kor-kartica" id="set-kor-kartica" aria-label="Korisnik aplikacije">
+      <div class="set-kor-nasl"><span>👤</span> Korisnik aplikacije</div>
+      <div id="set-profil"></div>
+      <div id="set-korisnik-dno" class="set-kor-dno" hidden><div id="set-korisnik-box"></div></div>
     </section>
   </div>
 </div>
