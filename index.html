@@ -3536,6 +3536,9 @@ function makeCachedTileLayer(cacheName) {
       img.alt = '';
       const url = this.getTileUrl(coords);
       img._ctls = new Set();
+      // done() Leaflet-u smije proći samo jednom — privremena (uvećana) pločica ga zove prva, prava pločica poslije samo mijenja sliku
+      let zavrseno = false;
+      const kraj = (e, i) => { if (!zavrseno) { zavrseno = true; done(e, i); } };
 
       const jeSlika = (r) => {
         try {
@@ -3568,7 +3571,7 @@ function makeCachedTileLayer(cacheName) {
         fetch(u, { mode: 'cors', signal: ctl.signal }).then(finish).catch(() => finish(null));
       });
 
-      const parentFallback = async () => {
+      const parentFallback = async (privremeno) => {
         if (!('caches' in window)) return false;
         try {
           const c = await caches.open(cacheName);
@@ -3579,7 +3582,9 @@ function makeCachedTileLayer(cacheName) {
             const scale = 1 << dz;
             const px = Math.floor(coords.x / scale), py = Math.floor(coords.y / scale);
             let purl;
-            try { purl = this.getTileUrl({ x: px, y: py, z: pz }); } catch(e) { continue; }
+            // getTileUrl čita zoom iz this._tileZoom (ne iz koordinata) — privremeno ga postavi na nivo roditelja
+            const stariZ = this._tileZoom;
+            try { this._tileZoom = pz; purl = this.getTileUrl({ x: px, y: py, z: pz }); } catch(e) { continue; } finally { this._tileZoom = stariZ; }
             const m = await c.match(purl);
             if (!m) continue;
             const bmp = await createImageBitmap(await m.blob());
@@ -3592,10 +3597,11 @@ function makeCachedTileLayer(cacheName) {
             if (typeof bmp.close === 'function') bmp.close();
             const blob = await new Promise(res => cv.toBlob(res));
             if (!blob) continue;
+            if (privremeno && img._real) return true; // prava pločica je u međuvremenu stigla
             const u = URL.createObjectURL(blob);
-            img.onload = () => done(null, img);
-            img.onerror = () => done(null, img);
-            img._empty = true;
+            img.onload = () => kraj(null, img);
+            img.onerror = () => kraj(null, img);
+            if (!privremeno) img._empty = true;
             setSrc(u);
             return true;
           }
@@ -3604,7 +3610,10 @@ function makeCachedTileLayer(cacheName) {
       };
 
       const fromNet = async (isRetry) => {
+        // dok mreža odgovara (> 120 ms) prikaži uvećan isječak pločice višeg nivoa iz keša — umjesto sive pozadine pri pomjeranju
+        const ph = (isRetry || document.documentElement.classList.contains('lite')) ? 0 : setTimeout(() => { if (!img._real) parentFallback(true); }, 120);
         let r = await fetchTile(url, 8000);
+        if (ph) clearTimeout(ph);
         if (!r || !r.ok) {
           await new Promise(rs => setTimeout(rs, 1200));
           r = await fetchTile(url, 8000);
@@ -3612,15 +3621,16 @@ function makeCachedTileLayer(cacheName) {
         if (r && r.ok && jeSlika(r)) {
           try { const c = await caches.open(cacheName); c.put(url, r.clone()); } catch(e) {}
           const u = URL.createObjectURL(await r.blob());
-          img.onload = () => { img._empty = false; if (!isRetry) done(null, img); };
-          img.onerror = () => { if (!isRetry) done(null, img); };
+          img._real = true;
+          img.onload = () => { img._empty = false; if (!isRetry) kraj(null, img); };
+          img.onerror = () => { if (!isRetry) kraj(null, img); };
           setSrc(u);
           return;
         }
         if (isRetry) return;
         if (await parentFallback()) return;
         img._empty = true;
-        done(null, img);
+        kraj(null, img);
       };
 
       const load = async (isRetry) => {
@@ -3631,7 +3641,8 @@ function makeCachedTileLayer(cacheName) {
             if (m && !jeSlika(m)) { try { await c.delete(url); } catch(e) {} }
             else if (m) {
               const u = URL.createObjectURL(await m.blob());
-              img.onload = () => { img._empty = false; if (!isRetry) done(null, img); };
+              img._real = true;
+              img.onload = () => { img._empty = false; if (!isRetry) kraj(null, img); };
               img.onerror = () => { try { c.delete(url); } catch(e) {} fromNet(isRetry); };
               setSrc(u);
               return;
@@ -3643,6 +3654,14 @@ function makeCachedTileLayer(cacheName) {
       img._load = load;
       load(false);
       return img;
+    },
+
+    // učitavanje unaprijed: obuhvat se proširi za `pad` pločica sa svake strane (štedljivi način pola), pa pločice na rubu
+    // već stoje kad se karta povuče — bez sivih rubova
+    _getTiledPixelBounds(center) {
+      const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, center);
+      const pad = (this.options.pad != null ? this.options.pad : 1) * (document.documentElement.classList.contains('lite') ? 0.5 : 1) * this.getTileSize().x;
+      return L.bounds(b.min.subtract([pad, pad]), b.max.add([pad, pad]));
     },
 
     _retryEmpty() {
@@ -3680,10 +3699,10 @@ const CachedSat  = makeCachedTileLayer();
 // ── Bazne podloge — samo osnovne (Topo/Satelit/Karta/Google), bez
 // Wayback/Sentinel-2/WorldCover/Konture za sada. ─────────────────────
 const TL = {
-  '⛰ Topo':    new CachedTopo('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:22,subdomains:['a','b','c'],keepBuffer:6,updateWhenZooming:false,updateWhenIdle:true,updateInterval:150}),
-  '🛰 Satelit': new CachedSat('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,keepBuffer:6,updateWhenZooming:false,updateWhenIdle:true,updateInterval:150}),
-  '🗺 Karta':   new CachedOsm('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:22,keepBuffer:6,updateWhenZooming:false,updateWhenIdle:true,updateInterval:150}),
-  '📡 Google':  new CachedSat('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{maxNativeZoom:20,maxZoom:22,subdomains:['0','1','2','3'],keepBuffer:6,updateWhenZooming:false,updateWhenIdle:true,updateInterval:150})
+  '⛰ Topo':    new CachedTopo('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:22,subdomains:['a','b','c'],keepBuffer:8,updateWhenZooming:false,updateWhenIdle:false,updateInterval:100,pad:1}),
+  '🛰 Satelit': new CachedSat('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,keepBuffer:8,updateWhenZooming:false,updateWhenIdle:false,updateInterval:100,pad:1}),
+  '🗺 Karta':   new CachedOsm('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:22,keepBuffer:8,updateWhenZooming:false,updateWhenIdle:false,updateInterval:100,pad:1}),
+  '📡 Google':  new CachedSat('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{maxNativeZoom:20,maxZoom:22,subdomains:['0','1','2','3'],keepBuffer:8,updateWhenZooming:false,updateWhenIdle:false,updateInterval:100,pad:1})
 };
 
 // ── Podrazumijevani prikaz: Una-Sana kanton (MGI Zone 6, ista šema kao
@@ -3806,6 +3825,12 @@ else if (_baseStartupChoice.type === 'offline') {
 function _layerIcon(name) { return name ? name.split(' ')[0] : '⌛'; }
 let _currentBaseName = _baseStartupChoice.type === 'online' ? _baseStartupChoice.name : null;
 function _onlineBaseActive(name) { return !!(TL[name] && name === _currentBaseName && map.hasLayer(TL[name])); }
+// pozadina iza pločica: uz satelit tamna (umjesto svijetlosive #ddd koja bijesti pri pomjeranju)
+function _mapPozadina(name) {
+  const c = document.getElementById('map'); if (!c) return;
+  c.style.background = /Satelit|Google/.test(name || '') ? '#26332b' : '';
+}
+_mapPozadina(_currentBaseName);
 function _selectBaseLayer(name) {
   if (!TL[name]) return;
   if (_onlineBaseActive(name) && !(typeof _sqlmapHasActive === 'function' && _sqlmapHasActive())) return;
@@ -3813,6 +3838,7 @@ function _selectBaseLayer(name) {
   Object.values(TL).forEach(layer => { try { if (map.hasLayer(layer)) map.removeLayer(layer); } catch(e) {} });
   TL[name].addTo(map);
   _currentBaseName = name;
+  _mapPozadina(name);
   _baseChoiceWrite('online', name);
   try { localStorage.setItem('usf_base_layer', name); } catch(e) {}
   document.querySelectorAll('#layer-switch button').forEach(b => b.classList.toggle('active', b.dataset.layer === name));
@@ -8521,7 +8547,7 @@ function _sqlmapSelect(id, zoom) {
     if (x.id !== id) { try { if (map.hasLayer(x.layer)) map.removeLayer(x.layer); } catch(e) {} }
   });
   _sqlmapSetActiveName(r.name);
-  _currentBaseName = null;
+  _currentBaseName = null; _mapPozadina('');
   r.vis = true;
   if (!map.hasLayer(r.layer)) r.layer.addTo(map);
   document.querySelectorAll('#layer-switch button').forEach(b => b.classList.toggle('active', b.dataset.sqlmap === id));
