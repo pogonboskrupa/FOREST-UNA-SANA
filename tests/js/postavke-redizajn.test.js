@@ -2,7 +2,7 @@
 // v5.0.4: Postavke — pločice za skok, sekcije s ikonom, korisnik (ime i prezime) na dnu
 const assert = require('assert'), fs = require('fs');
 const H = fs.readFileSync(__dirname + '/../../index.html', 'utf8');
-const P = H.match(/<div id="postavke-panel"[\s\S]*?<!-- Požari sekcija/)[0];
+const P = H.match(/<div id="postavke-panel"[\s\S]*?(?=<!-- Požari sekcija)/)[0];
 assert(!/class="set-nav"/.test(P), 'chip traka zamijenjena pločicama');
 const ciljevi = [...P.matchAll(/class="set-pl"[\s\S]*?<\/nav>/g)][0][0].match(/_setSkok\('([^']+)'\)/g).map(x => x.slice(10, -2));
 assert(ciljevi.length === 8);
