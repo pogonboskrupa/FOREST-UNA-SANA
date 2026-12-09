@@ -593,7 +593,7 @@
       }
     };
     const teren = mreza(), bok = mreza();
-    let linije = [], linMesh = [], obrubL = null;
+    let linije = [], linMesh = [], obrubL = [];
     // program za linije u ekranskim pikselima
     const prL = gl.createProgram();
     gl.attachShader(prL, sh(gl.VERTEX_SHADER, VSL)); gl.attachShader(prL, sh(gl.FRAGMENT_SHADER, FSL)); gl.linkProgram(prL);
@@ -684,11 +684,13 @@
       return { p3: out, idx };
     }
     function gradiObrub() {
-      brisiL(obrubL); obrubL = null;
+      obrubL.forEach(brisiL); obrubL = [];
       if (!st.ring || !st.h) return;
-      const pts = st.ring.slice(0, -1).map(([la, lo]) => uSvijet(la, lo));
-      if (pts.length < 3) return;
-      obrubL = linijaBaferi(linijaGeom(poTerenu(pts, true).p3, null, true));
+      // više poligona (npr. odabrani odsjeci): svaki ima svoj obrub
+      for (const r of st.prstenovi || [st.ring]) {
+        const pts = r.slice(0, -1).map(([la, lo]) => uSvijet(la, lo));
+        if (pts.length >= 3) obrubL.push(linijaBaferi(linijaGeom(poTerenu(pts, true).p3, null, true)));
+      }
     }
     // linije (npr. trasa puta) kao trake po terenu s bojom po tački; svjetski x/z iz lat/lon
     const uGeo = (X, Z) => { const bb = st.bb, d = st.d; return [bb.n - (Z + d.H / 2) / d.H * (bb.n - bb.s), bb.w + (X + d.W / 2) / d.W * (bb.e - bb.w)]; };
@@ -763,10 +765,10 @@
       if (bok.n) { veži(bok, { aT: [0, 0], aI: [1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, bok.n); }
       // linije u ekranskim pikselima (obrub poligona, trase): drugi program, bez upisa dubine
       ugasi(A);
-      if ((obrubL && st.obrub[3] > 0 && st.obrubW > 0) || linMesh.length) {
+      if ((obrubL.length && st.obrub[3] > 0 && st.obrubW > 0) || linMesh.length) {
         gl.useProgram(prL); gl.uniformMatrix4fv(UL.uM, false, m); gl.uniform2f(UL.uVp, w / 2, hh / 2);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
-        if (obrubL && st.obrub[3] > 0 && st.obrubW > 0) crtajL(obrubL, (1 + st.obrubW * 1.6) * dpr, st.obrub, 1);
+        if (st.obrub[3] > 0 && st.obrubW > 0) obrubL.forEach(o => crtajL(o, (1 + st.obrubW * 1.6) * dpr, st.obrub, 1));
         const ob = st.linObris || 'oba', jezgro = 3 * (st.linW || 1) * dpr;
         for (const lm of linMesh) {
           const j = lm.sir ? lm.sir * dpr : lm.tanka ? 2 * dpr : jezgro;
@@ -863,7 +865,9 @@
   async function otvori(ring, naziv, opc = {})  {
     if (_otvoren) zatvori();
     if (!Array.isArray(ring) || ring.length < 3) { showToast('⚠ Nema poligona za 3D'); return; }
-    const desk = jeRacunar(), bb = bbox(ring), S = citaj(), ring0 = ring;
+    const zatv = r => (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1])) ? r.concat([r[0]]) : r;
+    const dodatni = (opc.dodatni || []).filter(r => Array.isArray(r) && r.length >= 3).map(zatv);
+    const desk = jeRacunar(), bb = bbox([].concat(ring, ...dodatni)), S = citaj(), ring0 = ring;
     if (!S.nacinIzbor) S.nacin = 'karta'; // nikad ručno biran način ⇒ zadano je stvarna podloga (ako je ima)
     if (ring.length && (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1])) ring = ring.concat([ring[0]]);
     const el = document.createElement('div');
@@ -938,7 +942,7 @@
       const k = pr.st, kamera = { yaw: k.yaw, pitch: k.pitch, dist: k.dist, px: k.px, pz: k.pz };
       zatvori(); otvori(ring0, naziv, Object.assign({}, opc, { kamera }));
     });
-    pr.st.bb = bb; pr.st.ring = opc.bezPoligona ? null : ring;
+    pr.st.bb = bb; pr.st.ring = opc.bezPoligona ? null : ring; pr.st.prstenovi = [ring].concat(dodatni);
     if (opc.bezPoligona) el.querySelector('[data-t="poligon"]').hidden = true;
     _otvoren = { el, pr };
     el.querySelector('.t3-x').onclick = () => zatvori();
@@ -960,7 +964,7 @@
     nag = nagibi(h, d.nx, d.ny, d.dx, d.dy);
     pr.st.z = S.z; pr.st.sjena = S.sjena ? 1 : 0;
     pr.gradi(h, d.nx, d.ny, d);
-    pr.udioTerena(opc.bezPoligona ? new Float32Array(d.nx * d.ny).fill(1) : udioUnutra(bb, d.nx, d.ny, ring));
+    pr.udioTerena(opc.bezPoligona ? new Float32Array(d.nx * d.ny).fill(1) : [ring].concat(dodatni).map(r => udioUnutra(bb, d.nx, d.ny, r)).reduce((a, u) => { for (let i = 0; i < a.length; i++) if (u[i] > a[i]) a[i] = u[i]; return a; }));
     pr.st.linW = S.linW; pr.st.linObris = S.linObris; pr.st.linBoja = S.linBoja;
     // grupe linija (npr. ⛏ usjek/nasip) se pale/gase u tabu linija; profil je dodatna linija
     const grupeOff = new Set((opc.grupe || []).filter(g => g.on === false).map(g => g.k));

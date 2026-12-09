@@ -189,3 +189,12 @@ console.log('teren3d realizam i mjerenje ok');
   if (!/nacin: 'karta'/.test(J) || !/nacinIzbor/.test(J)) throw new Error('zadano nije satelit/karta');
 }
 console.log('teren3d v5.1.1 ok');
+// v5.1.2: izbor više odsjeka / poligona odjednom
+{
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8'), J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  for (const t of ['function _t3pNazivSkupa', 'data-a="cijeli"', 'odabrano.has(x.kljuc)', 'dodatni: l.slice(1)', 'dod: dd'])
+    if (!H.includes(t)) throw new Error('nema u index.html: ' + t);
+  for (const t of ['opc.dodatni', 'st.prstenovi', 'obrubL.forEach'])
+    if (!J.includes(t)) throw new Error('nema u teren3d.js: ' + t);
+}
+console.log('teren3d više poligona ok');

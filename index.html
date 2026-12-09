@@ -2402,7 +2402,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3p-izb { width:100%; display:flex; align-items:center; gap:12px; padding:14px; border-radius:16px; border:1px solid rgba(56,189,248,.45); background:linear-gradient(145deg,rgba(56,189,248,.22),rgba(14,165,233,.08)); color:#e0f2fe; text-align:left; }
 .t3p-izb i { font-style:normal; font-size:26px; } .t3p-izb b { display:block; font-size:14.5px; } .t3p-izb small { display:block; color:#9fb8c8; font-size:11.5px; margin-top:2px; line-height:1.3; } .t3p-izb:active { background:rgba(56,189,248,.3); }
 #t3-izb { position:fixed; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top,0px)); z-index:1400; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; border-radius:24px; background:rgba(8,28,40,.92); border:1px solid rgba(56,189,248,.6); color:#e0f2fe; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.4); max-width:calc(100vw - 24px); }
-#t3-izb button { border:0; border-radius:16px; padding:7px 12px; background:#0ea5e9; color:#041018; font-weight:700; font-size:12.5px; }
+#t3-izb button { border:0; border-radius:16px; padding:7px 11px; background:#334155; color:#e2e8f0; font-weight:700; font-size:12.5px; } #t3-izb button.ok { background:#0ea5e9; color:#041018; } #t3-izb button:disabled { opacity:.4; }
 body.t3-izbor #map { cursor:crosshair; }
 .t3p-lista { display:grid; gap:6px; } .t3p-red { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03); }
 .t3p-red .tx { flex:1; min-width:0; } .t3p-red .tx b { display:block; color:#ecfdf3; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .t3p-red .tx span { color:#9fb8c8; font-size:11.5px; }
@@ -7760,24 +7760,25 @@ function _t3dPrsten(pts) {
 }
 function _t3dHa(ring) { try { return turf.area(turf.polygon([ring.map(([la, lo]) => [lo, la])])) / 1e4; } catch (e) { return 0; } }
 function _t3dOtvori(ring, naziv, opc) {
-  const ha = _t3dHa(ring);
+  const dod = (opc && opc.dodatni) || [];
+  const ha = _t3dHa(ring) + dod.reduce((z, r) => z + _t3dHa(r), 0);
   if (ha > _T3D_MAX_HA && !confirm('Područje ima ' + Math.round(ha).toLocaleString('bs-BA') + ' ha — 3D će biti grub (mreža ' + Math.round(Math.sqrt(ha * 1e4) / 150) + ' m).\nNastaviti?')) return;
-  _t3dNedavnoDodaj(ring, naziv, ha);
+  _t3dNedavnoDodaj(ring, naziv, ha, dod);
   USFTeren3D.otvori(ring, naziv + (ha ? ' · ' + (ha < 100 ? ha.toFixed(1) : Math.round(ha)).toLocaleString('bs-BA') + ' ha' : ''), opc);
 }
 // Nedavna područja (≤ 5, prsten rijeđen na ≤ 120 tačaka) — brzo ponovno otvaranje iz sekcije 3D teren
 const _T3D_NED_KEY = 'usf_t3_nedavno';
 function _t3dNedavno() { try { const l = JSON.parse(localStorage.getItem(_T3D_NED_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-function _t3dNedavnoDodaj(ring, naziv, ha) {
+function _t3dNedavnoDodaj(ring, naziv, ha, dod) {
   try {
-    const korak = Math.max(1, Math.ceil(ring.length / 120));
-    const r = ring.filter((_, i) => i % korak === 0 || i === ring.length - 1).map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]);
+    const tanji = (g, n) => { const k = Math.max(1, Math.ceil(g.length / n)); return g.filter((_, i) => i % k === 0 || i === g.length - 1).map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]); };
+    const r = tanji(ring, 120), dd = (dod || []).slice(0, 12).map(g => tanji(g, 60));
     const kljuc = naziv + '|' + r.length + '|' + r[0].join(',');
-    const l = [{ k: kljuc, naziv, ha: Math.round(ha * 10) / 10, ring: r, t: Date.now() }, ..._t3dNedavno().filter(x => x.k !== kljuc)].slice(0, 5);
+    const l = [{ k: kljuc, naziv, ha: Math.round(ha * 10) / 10, ring: r, dod: dd, t: Date.now() }, ..._t3dNedavno().filter(x => x.k !== kljuc)].slice(0, 5);
     localStorage.setItem(_T3D_NED_KEY, JSON.stringify(l));
   } catch (e) {}
 }
-function _teren3dNedavno(i) { const x = _t3dNedavno()[i]; if (x) _t3dOtvori(x.ring, x.naziv); }
+function _teren3dNedavno(i) { const x = _t3dNedavno()[i]; if (x) _t3dOtvori(x.ring, x.naziv, x.dod && x.dod.length ? { dodatni: x.dod } : undefined); }
 function _teren3dOkoMene() {
   if (!window.USFTeren3D) return;
   if (typeof lastP === 'undefined' || !lastP) { showToast('⚠ GPS nema položaj — uključi „Moja lokacija” ili koristi „Pogled karte”'); return; }
@@ -7816,8 +7817,15 @@ function _t3pOdjelNaTacki(la, lo) {
 function _t3pIzbirKraj() {
   const st = _t3pIzbor; if (!st) return; _t3pIzbor = null;
   st.kont.removeEventListener('pointerdown', st.dn, true); st.kont.removeEventListener('click', st.klik, true);
+  try { st.sloj.remove(); } catch (e) {}
   document.getElementById('t3-izb')?.remove(); document.body.classList.remove('t3-izbor');
   if (st.vratiSkriveno) { try { _kmlSamoOdabir(st.kid, true); } catch (e) {} }
+}
+// Naziv skupa odabranih poligona: isti odjel ⇒ „Odjel 12 · a, b, c”, inače „N odsjeka”
+function _t3pNazivSkupa(l) {
+  if (l.length === 1) return _t3pNaziv(l[0]);
+  const odj = [...new Set(l.map(x => x.odjel || x.naziv || '?'))];
+  return odj.length === 1 ? 'Odjel ' + odj[0] + ' · ' + l.map(x => x.odsjek || '—').join(', ') : l.length + ' odsjeka (odjeli ' + odj.join(', ') + ')';
 }
 function _t3pIzaberiOdjel() {
   if (!window.USFTeren3D) return;
@@ -7829,10 +7837,25 @@ function _t3pIzaberiOdjel() {
   switchMainTab('karta');
   try { map.closePopup(); } catch (e) {}
   const kont = map.getContainer(); let dn = null;
+  const odabrano = new Map(), sloj = L.layerGroup().addTo(map); let zadnji = null;
   const bar = document.createElement('div'); bar.id = 't3-izb';
-  bar.innerHTML = '<span>🎯 Dodirni odjel / odsjek za 3D</span><button type="button">✕ Odustani</button>';
-  bar.querySelector('button').onclick = _t3pIzbirKraj;
+  bar.innerHTML = '<span id="t3-izb-t"></span><button type="button" data-a="cijeli" title="Označi sve odsjeke istog odjela">☑ Cijeli odjel</button><button type="button" data-a="ok" class="ok">✓ 3D</button><button type="button" data-a="x">✕</button>';
   document.body.appendChild(bar); document.body.classList.add('t3-izbor');
+  const osvjezi = () => {
+    sloj.clearLayers();
+    odabrano.forEach(x => sloj.addLayer(L.polygon(x.ring, { color: '#38bdf8', weight: 3, fillColor: '#38bdf8', fillOpacity: 0.28, interactive: false })));
+    bar.querySelector('#t3-izb-t').textContent = odabrano.size ? '🎯 Odabrano: ' + odabrano.size + ' · dodirni još ili ✓ 3D' : '🎯 Dodirni odjel / odsjeke (više njih)';
+    bar.querySelector('[data-a="ok"]').disabled = !odabrano.size; bar.querySelector('[data-a="cijeli"]').disabled = !zadnji;
+  };
+  bar.onclick = e => {
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    if (a === 'x') { _t3pIzbirKraj(); return; }
+    if (a === 'cijeli' && zadnji) { try { _kmlPoligoniOdabir().filter(x => x.kid === zadnji.kid && (x.odjel || x.naziv) === (zadnji.odjel || zadnji.naziv)).forEach(x => odabrano.set(x.kljuc, x)); } catch (er) {} osvjezi(); return; }
+    if (a === 'ok' && odabrano.size) {
+      const l = [...odabrano.values()]; _t3pIzbirKraj();
+      _t3dOtvori(l[0].ring, _t3pNazivSkupa(l), l.length > 1 ? { dodatni: l.slice(1).map(x => x.ring) } : undefined);
+    }
+  };
   const kd = e => { dn = { x: e.clientX, y: e.clientY }; };
   const klik = e => {
     if (e.target.closest && e.target.closest('.leaflet-control, #t3-izb')) return;
@@ -7840,11 +7863,12 @@ function _t3pIzaberiOdjel() {
     if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 10) return; // povlačenje karte, ne dodir
     const ll = map.mouseEventToLatLng(e), x = _t3pOdjelNaTacki(ll.lat, ll.lng);
     if (!x) { showToast('Nema odjela na tom mjestu — dodirni unutar granice'); return; }
-    _t3pIzbirKraj();
-    _t3dOtvori(x.ring, _t3pNaziv(x));
+    if (odabrano.has(x.kljuc)) odabrano.delete(x.kljuc); else { odabrano.set(x.kljuc, x); zadnji = x; } // ponovni dodir skida izbor
+    osvjezi();
   };
   kont.addEventListener('pointerdown', kd, true); kont.addEventListener('click', klik, true);
-  _t3pIzbor = { kont, dn: kd, klik, kid: k.id, vratiSkriveno };
+  _t3pIzbor = { kont, dn: kd, klik, kid: k.id, vratiSkriveno, sloj };
+  osvjezi();
 }
 function _t3pRender() {
   const ned = document.getElementById('t3p-nedavno');
