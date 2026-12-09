@@ -2392,6 +2392,18 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .kh-sek[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .kh-sek-b { display:grid; gap:10px; padding:4px 10px 12px; }
 .kh-sek-b > .karta-hub-card { margin:0; }
+/* ── 3D teren — sekcija u Meniju (v5.1.0) ── */
+.t3p-hero { display:flex; gap:12px; align-items:center; padding:14px; border-radius:18px; background:linear-gradient(145deg,rgba(56,189,248,.18),rgba(0,0,0,.22)); border:1px solid rgba(56,189,248,.32); margin-bottom:4px; }
+.t3p-hero svg { width:92px; flex:none; } .t3p-hero b { display:block; color:#e0f2fe; font-size:15px; } .t3p-hero span { color:#9fb8c8; font-size:12px; line-height:1.4; }
+.t3p-h { margin:16px 2px 8px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#7dd3fc; display:flex; align-items:center; gap:8px; } .t3p-h small { color:#9fb8c8; text-transform:none; letter-spacing:0; font-weight:500; }
+.t3p-akc { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.t3p-akc button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 6px; border-radius:16px; border:1px solid rgba(56,189,248,.3); background:rgba(56,189,248,.08); color:#e0f2fe; text-align:center; }
+.t3p-akc button:active { background:rgba(56,189,248,.2); } .t3p-akc i { font-style:normal; font-size:22px; } .t3p-akc b { font-size:13px; } .t3p-akc span { font-size:10.5px; color:#9fb8c8; line-height:1.25; }
+.t3p-trazi { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:#ecfdf3; font-size:14px; margin-bottom:8px; }
+.t3p-lista { display:grid; gap:6px; } .t3p-red { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03); }
+.t3p-red .tx { flex:1; min-width:0; } .t3p-red .tx b { display:block; color:#ecfdf3; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .t3p-red .tx span { color:#9fb8c8; font-size:11.5px; }
+.t3p-red button { flex:none; padding:8px 12px; border-radius:12px; border:0; background:#0ea5e9; color:#041018; font-weight:700; font-size:13px; }
+.t3p-prazno { padding:12px; border-radius:14px; border:1px dashed var(--line); color:#9fb8c8; font-size:12.5px; }
 /* ── 3D teren (v4.10.0) ── */
 #t3d { position:fixed; inset:0; z-index:1500; background:#0f1a21; display:flex; flex-direction:column; }
 .t3-hdr { display:flex; align-items:center; gap:10px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px)); background:#10261c; border-bottom:1px solid var(--line); color:#ecfdf3; }
@@ -2767,6 +2779,12 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <span class="mc-stat" id="mc-stat-sjekacke"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <button type="button" class="meni-card" id="mc-teren3d" onclick="openTeren3dSection()" style="--mc:#38bdf8">
+        <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5.5-9 4 6 2.5-3.5L21 18z"/><path d="M3 21h18"/></svg></span>
+        <span class="mc-txt"><b>3D teren</b><span>Maketa terena: odjel, nacrtano područje, pogled karte</span></span>
+        <span class="mc-stat" id="mc-stat-teren3d"></span>
+        <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
     </section>
     <section class="meni-grp">
       <h3>Planiranje</h3>
@@ -2870,11 +2888,6 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
         <button class="karta-hub-action" onclick="openTematskaSection()">Otvori tematske karte</button>
       </section>
       </div></details><details class="kh-sek" id="kh-g-teren"><summary>Teren</summary><div class="kh-sek-b">
-      <section class="karta-hub-card t3-hub">
-        <h3>🏔 3D teren</h3>
-        <p>Maketa terena iz DEM-a s offline kartom, izohipsama i nagibom. Nacrtaj područje ili uzmi ono što je sada na ekranu — odjel i površinu iz mjerenja otvaraš iz njihove kartice.</p>
-        <div class="t3-hub-akc"><button class="karta-hub-action" onclick="_teren3dNacrtaj()">✏ Nacrtaj područje</button><button class="karta-hub-action t3-sek" onclick="_teren3dPogled()">▭ Trenutni pogled</button></div>
-      </section>
       <section class="karta-hub-card ng-hub">
         <h3>📐 Nagib terena</h3>
         <p>Karta nagiba po rasponima i mjerenje nagiba poligona linijama niz padinu.</p>
@@ -3382,6 +3395,26 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
       <p class="uk-izvor">Odjel/odsjek biraš dodirom na karti (sloj „Granice taksacije”). Dok je projekat aktivan, svaki označeni dio pripada njemu. Bez aktivnog odjela dio se veže uz odjel ispod njega ili ide u „Bez odjela”.</p>
     </section>
     <div id="pr-lista"></div>
+  </div>
+</div>
+<div id="teren3d-panel" class="usf-panel">
+  <div class="up-hdr"><h2>🏔 3D teren</h2><button class="up-close" onclick="switchMainTab('meni')">✕</button></div>
+  <div class="up-body">
+    <div class="t3p-hero"><svg viewBox="0 0 120 56" aria-hidden="true"><path d="M0 56 22 24l14 18 18-30 24 34 12-14 30 24z" fill="rgba(56,189,248,.22)" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round"/><path d="M54 12 46 26l8 6 8-6z" fill="#e0f2fe" opacity=".85"/></svg>
+      <div><b>Maketa terena iz DEM-a</b><span>Offline karta ili satelit kao tekstura, izohipse, nagib, sunce i sjene, profil presjeka, prelet</span></div></div>
+    <h4 class="t3p-h">Novo područje</h4>
+    <div class="t3p-akc">
+      <button onclick="_teren3dNacrtaj()"><i>✏</i><b>Nacrtaj</b><span>dodirom oko područja</span></button>
+      <button onclick="_teren3dPogled()"><i>▭</i><b>Pogled karte</b><span>ono što je na ekranu</span></button>
+      <button onclick="_teren3dOkoMene()"><i>📍</i><b>Oko mene</b><span>kvadrat 1 × 1 km</span></button>
+    </div>
+    <div id="t3p-nedavno"></div>
+    <h4 class="t3p-h">Odjel / odsjek <small id="t3p-odj-br"></small></h4>
+    <input id="t3p-trazi" class="t3p-trazi" type="search" placeholder="Traži odjel ili odsjek…" oninput="_t3pOdjeli()" autocomplete="off">
+    <div id="t3p-odjeli" class="t3p-lista"></div>
+    <h4 class="t3p-h">Sačuvane površine (Mjerenja) <small id="t3p-msr-br"></small></h4>
+    <div id="t3p-msr" class="t3p-lista"></div>
+    <p class="uk-izvor">Poligon odjela se uzima iz sloja „Granice taksacije” (čak i kad je skriven). Trasu šumskog puta u 3D otvaraš iz Projektovanja puta, linije iz projekta Sjekačkih linija.</p>
   </div>
 </div>
 <div id="sjekacke-panel" class="usf-panel">
@@ -7708,10 +7741,67 @@ function _t3dPrsten(pts) {
   return r;
 }
 function _t3dHa(ring) { try { return turf.area(turf.polygon([ring.map(([la, lo]) => [lo, la])])) / 1e4; } catch (e) { return 0; } }
-function _t3dOtvori(ring, naziv) {
+function _t3dOtvori(ring, naziv, opc) {
   const ha = _t3dHa(ring);
   if (ha > _T3D_MAX_HA && !confirm('Područje ima ' + Math.round(ha).toLocaleString('bs-BA') + ' ha — 3D će biti grub (mreža ' + Math.round(Math.sqrt(ha * 1e4) / 150) + ' m).\nNastaviti?')) return;
-  USFTeren3D.otvori(ring, naziv + (ha ? ' · ' + (ha < 100 ? ha.toFixed(1) : Math.round(ha)).toLocaleString('bs-BA') + ' ha' : ''));
+  _t3dNedavnoDodaj(ring, naziv, ha);
+  USFTeren3D.otvori(ring, naziv + (ha ? ' · ' + (ha < 100 ? ha.toFixed(1) : Math.round(ha)).toLocaleString('bs-BA') + ' ha' : ''), opc);
+}
+// Nedavna područja (≤ 5, prsten rijeđen na ≤ 120 tačaka) — brzo ponovno otvaranje iz sekcije 3D teren
+const _T3D_NED_KEY = 'usf_t3_nedavno';
+function _t3dNedavno() { try { const l = JSON.parse(localStorage.getItem(_T3D_NED_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function _t3dNedavnoDodaj(ring, naziv, ha) {
+  try {
+    const korak = Math.max(1, Math.ceil(ring.length / 120));
+    const r = ring.filter((_, i) => i % korak === 0 || i === ring.length - 1).map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]);
+    const kljuc = naziv + '|' + r.length + '|' + r[0].join(',');
+    const l = [{ k: kljuc, naziv, ha: Math.round(ha * 10) / 10, ring: r, t: Date.now() }, ..._t3dNedavno().filter(x => x.k !== kljuc)].slice(0, 5);
+    localStorage.setItem(_T3D_NED_KEY, JSON.stringify(l));
+  } catch (e) {}
+}
+function _teren3dNedavno(i) { const x = _t3dNedavno()[i]; if (x) _t3dOtvori(x.ring, x.naziv); }
+function _teren3dOkoMene() {
+  if (!window.USFTeren3D) return;
+  if (typeof lastP === 'undefined' || !lastP) { showToast('⚠ GPS nema položaj — uključi „Moja lokacija” ili koristi „Pogled karte”'); return; }
+  const c = { la: lastP.la, lo: lastP.lo }, d = 500, dy = d / 111320, dx = d / (111320 * Math.cos(c.la * Math.PI / 180));
+  switchMainTab('karta');
+  _t3dOtvori([[c.la - dy, c.lo - dx], [c.la - dy, c.lo + dx], [c.la + dy, c.lo + dx], [c.la + dy, c.lo - dx], [c.la - dy, c.lo - dx]], 'Oko mene');
+}
+function openTeren3dSection() { _openStubPanel('teren3d-panel', 'meni'); _t3pRender(); }
+function _t3pBez(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+const _t3pNaziv = x => 'Odjel ' + (x.odjel || x.naziv || '?') + (x.odsjek ? ' · ' + x.odsjek : '');
+function _t3pOdjeli() {
+  const el = document.getElementById('t3p-odjeli'); if (!el) return;
+  const q = _t3pBez(document.getElementById('t3p-trazi')?.value).trim();
+  let l = []; try { l = _kmlPoligoniOdabir(); } catch (e) {}
+  const br = document.getElementById('t3p-odj-br'); if (br) br.textContent = l.length ? '(' + l.length + ')' : '';
+  if (!l.length) { el.innerHTML = '<div class="t3p-prazno">Nema poligona odjela. Preuzmi „Granice taksacije” u Karte → Sa servera ili učitaj KML.</div>'; return; }
+  const f = l.map(x => ({ x, t: _t3pNaziv(x) })).filter(({ x, t }) => !q || _t3pBez(t + ' ' + x.naziv + ' ' + x.sloj).includes(q));
+  const MAX = 40;
+  el.innerHTML = f.slice(0, MAX).map(({ x, t }) => {
+    const ha = _t3dHa(x.ring);
+    return `<div class="t3p-red"><div class="tx"><b>${_escHtml(t)}</b><span>${ha ? ha.toFixed(1) + ' ha · ' : ''}${_escHtml(x.sloj)}</span></div><button onclick="_t3pOdjel('${_escHtml(x.kljuc)}')">🏔 3D</button></div>`;
+  }).join('') + (f.length > MAX ? `<div class="t3p-prazno">Prikazano ${MAX} od ${f.length} — suzi pretragu.</div>` : '') + (!f.length ? '<div class="t3p-prazno">Nema rezultata.</div>' : '');
+}
+function _t3pOdjel(kljuc) {
+  let x = null; try { x = _kmlPoligoniOdabir().find(o => o.kljuc === kljuc); } catch (e) {}
+  if (!x) { showToast('⚠ Poligon nije nađen'); return; }
+  _t3dOtvori(x.ring, _t3pNaziv(x));
+}
+function _t3pRender() {
+  const ned = document.getElementById('t3p-nedavno');
+  if (ned) {
+    const l = _t3dNedavno();
+    ned.innerHTML = l.length ? '<h4 class="t3p-h">Nedavno otvoreno</h4><div class="t3p-lista">' + l.map((x, i) => `<div class="t3p-red"><div class="tx"><b>${_escHtml(x.naziv)}</b><span>${x.ha ? x.ha + ' ha · ' : ''}${new Date(x.t).toLocaleDateString('bs-BA')}</span></div><button onclick="_teren3dNedavno(${i})">🏔 3D</button></div>`).join('') + '</div>' : '';
+  }
+  _t3pOdjeli();
+  const m = document.getElementById('t3p-msr');
+  if (m) {
+    const l = (typeof _msrRegistry !== 'undefined' ? _msrRegistry : []).filter(x => (x.mode || 'dist') === 'area' && x.pts && x.pts.length >= 3);
+    const br = document.getElementById('t3p-msr-br'); if (br) br.textContent = l.length ? '(' + l.length + ')' : '';
+    m.innerHTML = l.length ? l.map(x => `<div class="t3p-red"><div class="tx"><b>${_escHtml(x.name || 'Površina')}</b><span>${(_msrPoligonPovrsina(x.pts) / 1e4).toFixed(2)} ha</span></div><button onclick="_teren3dMsr('${_escHtml(x.id)}')">🏔 3D</button></div>`).join('') : '<div class="t3p-prazno">Nema sačuvanih površina. Izmjeri poligon u 📏 Mjerenjima.</div>';
+  }
+  const st = document.getElementById('mc-stat-teren3d'); if (st) { const n = _t3dNedavno().length; st.textContent = n ? String(n) : ''; }
 }
 async function _teren3dNacrtaj() {
   if (!window.USFPrimka || !USFPrimka.nacrtaj || !window.USFTeren3D) { showToast('⚠ Crtanje nije dostupno'); return; }
@@ -7742,7 +7832,7 @@ function _teren3dKml(id) {
   const ring = USFTeren3D.prstenIz(gj);
   if (!ring) { showToast('⚠ Nema poligona'); return; }
   try { map.closePopup(); } catch (e) {}
-  USFTeren3D.otvori(ring, typeof _odjelOznaka === 'function' ? _odjelOznaka(l, l._kmlName || 'Odjel') : (l._kmlName || 'Odjel'));
+  _t3dOtvori(ring, typeof _odjelOznaka === 'function' ? _odjelOznaka(l, l._kmlName || 'Odjel') : (l._kmlName || 'Odjel'));
 }
 function _khSkok(id) { const e = document.getElementById(id); if (e && e.tagName === 'DETAILS') e.open = true; e?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 // Kartica „Prikaz po razmjeri”: trenutna razmjera i šta je zbog nje sada sakriveno; dugme vodi u Postavke
@@ -13498,7 +13588,7 @@ _temRestore();
 // GLAVNA NAVIGACIJA — Mapa / Karte / Meni / Postavke
 // =====================================================================
 let _activeMainTab = 'karta';
-const _ALL_PANELS = ['nagib-panel','karte-panel','meni-panel','postavke-panel','pozari-panel','sumarstvo-panel','vitalnost-panel','susenje-panel','put-panel','tematska-panel','ucitajkartu-panel','ucitajkml-panel','mjerenja-panel','tacke-panel','sjekacke-panel','primka-panel','inventura-panel'];
+const _ALL_PANELS = ['nagib-panel','karte-panel','meni-panel','postavke-panel','pozari-panel','sumarstvo-panel','vitalnost-panel','susenje-panel','put-panel','tematska-panel','ucitajkartu-panel','ucitajkml-panel','mjerenja-panel','tacke-panel','sjekacke-panel','teren3d-panel','primka-panel','inventura-panel'];
 function switchMainTab(tab) {
   _activeMainTab = tab;
   document.querySelectorAll('#main-tabs .mtab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));

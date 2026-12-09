@@ -122,3 +122,13 @@ console.log('teren3d v5.0.0 ok');
   assert(/captureStream/.test(J) && /jeApk/.test(J), 'video samo na webu');
 }
 console.log('teren3d v5.0.1 ok');
+// v5.1.0: 3D teren je posebna sekcija u Meniju, odmah ispod Sjekačkih linija
+{
+  const H = require('fs').readFileSync(__dirname + '/../../index.html', 'utf8');
+  const i = H.indexOf('id="mc-sjekacke"'), j = H.indexOf('id="mc-teren3d"'), k = H.indexOf('<h3>Planiranje</h3>');
+  if (!(i > 0 && j > i && j < k)) throw new Error('kartica 3D teren nije ispod Sjekačkih linija');
+  for (const t of ['id="teren3d-panel"', "'sjekacke-panel','teren3d-panel'", 'function openTeren3dSection', 'function _teren3dOkoMene', 'function _t3pOdjeli', 'function _t3dNedavnoDodaj', 'id="t3p-trazi"', "_t3dOtvori(ring, typeof _odjelOznaka"])
+    if (!H.includes(t)) throw new Error('nema: ' + t);
+  if (H.includes('<section class="karta-hub-card t3-hub">')) throw new Error('stara kartica u Karte → Teren nije uklonjena');
+}
+console.log('teren3d sekcija ok');
