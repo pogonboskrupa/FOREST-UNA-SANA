@@ -1449,21 +1449,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
     s.innerHTML = '<option value="">— izaberi poligon —</option>' + lista.map(x => `<option value="${esc(x.k)}">${esc(x.t)}</option>`).join('');
   }
   // Sklopive liste (<details>): zadano SKLOPLJENE; otvorene se pamte u memoriji jer se panel iznova crta pri svakoj izmjeni.
-  const otvoreno = new Set();
+  const otvoreno = new Set(), zatvoreno = new Set(), filtL = {};
+  const jeOtv = (k, def) => otvoreno.has(k) ? true : zatvoreno.has(k) ? false : def;
+  let novInit = false;
   function render() {
     izvoriUi();
     const el = document.getElementById('sl-lista'); if (!el) return;
     const l = citaj();
     const st = document.getElementById('mc-stat-sjekacke'); if (st) st.textContent = l.length ? String(l.length) : '';
-    if (!l.length) { el.innerHTML = '<div class="treg-empty">Nema projekata. Izaberi poligon iznad.</div>'; return; }
+    const nov = document.getElementById('sl-nov');
+    if (nov && !novInit) { novInit = true; nov.open = !l.length; } // prvi put: sklopljeno kad već ima projekata
+    if (nov && !l.length) nov.open = true;
+    if (!l.length) { el.innerHTML = '<div class="sl-prazno"><div class="sl-prazno-ik">' + ik('pila', 34) + '</div><b>Još nema projekata</b><span>Nacrtaj granicu odjela ili izaberi poligon iznad — linije se prave same, uz padinu.</span></div>'; return; }
     // zajedničke radnje nad svim projektima: Sakrij/Prikaži sve (lična postavka prikaza), Obriši sve
     const sviSkriveni = l.every(x => x.vidljiv === false);
     const traka = `<div class="sl-dug sl-sve"><button data-a="sve-vid">${sviSkriveni ? ik('oko', 19) + ' Prikaži sve' : ik('oko-off', 19) + ' Sakrij sve'}</button><button data-a="sve-brisi" class="opasno">${ik('smece')} Obriši sve (${l.length})</button></div>`;
+    const tipka = (a, id, ikona, txt, kl = '') => `<button data-a="${a}" data-id="${id}"${kl ? ` class="${kl}"` : ''}>${ikona}<span>${txt}</span></button>`;
     el.innerHTML = traka + l.map(p => {
       const otv = p.id === aktivni, gotovo = p.linije.filter(x => x.status === 'gotovo').length;
       const dos = p.dosljednost != null && p.dosljednost < 0.6 ? `<div class="sl-upoz">${ik('upozorenje', 16)} Pad u poligonu nije jednoličan (${Math.round(p.dosljednost * 100)} %) — greben ili vrtača; Alternativni prikaz ispod dijeli ga na padine.</div>` : '';
       const tijelo = !otv ? '' : `
         <label class="sl-naziv">Odjel / odsjek <input type="text" value="${esc(p.naziv)}" maxlength="60" placeholder="npr. Odjel 68 · 2" data-a="naziv" data-id="${p.id}"></label>
+        ${altAktivan(p) ? '' : dos}${izoHtml(p)}
+        <div class="sl-akc">
+          <div class="sl-akc-nasl">Slika, 3D i dijeljenje</div>
+          <div class="sl-akc-mreza">
+            ${tipka('slika-sac', p.id, ik('preuzmi', 22), 'Sačuvaj sliku')}${tipka('3d', p.id, ik('planina', 22), '3D teren')}${tipka('kml', p.id, ik('salji', 22), 'Podijeli projekat')}${p.linije.some(x => slIma(x.stvarna)) ? tipka('kml-gotove', p.id, '<span class="sl-akc-t">⤓</span>', 'KML ofarbane') : ''}${tipka('vid', p.id, p.vidljiv !== false ? ik('oko-off', 22) : ik('oko', 22), p.vidljiv !== false ? 'Sakrij na karti' : 'Prikaži na karti')}${brojIzbrisanih(p) ? tipka('vrati', p.id, ik('ponisti', 22), 'Vrati obrisane (' + brojIzbrisanih(p) + ')') : ''}
+          </div>
+        </div>
+        <details class="sl-det sl-det-lin" data-det="lin:${p.id}"${jeOtv('lin:' + p.id, true) ? ' open' : ''}><summary>${ik('pila', 17)} Linije <b>${p.linije.filter(x => !x.dio).length}</b><small>ofarbano ${gotovo}</small></summary>
+          <div class="sl-filt">${[['sve', 'Sve'], ['ne', 'Nije'], ['rad', 'U radu'], ['gotovo', 'Ofarbano']].map(([k, t]) => `<button data-a="lf" data-v="${k}" data-id="${p.id}" class="${(filtL[p.id] || 'sve') === k ? 'on' : ''}">${t}${k === 'sve' ? '' : ' ' + p.linije.filter(x => (x.status || 'ne') === k).length}</button>`).join('')}</div>
+          <div class="sl-lin">${p.linije.filter(x => (filtL[p.id] || 'sve') === 'sve' || (x.status || 'ne') === filtL[p.id]).map(lin => { const s = STATUS[lin.status] || STATUS.ne; return `<div class="sl-lin-red">
+          <b style="--c:${s.c}">${oznaka(lin)}${lin.izo ? ' <i title="ide po izohipsi">' + ik('upozorenje', 14) + '</i>' : ''}</b><span>${lin.ha != null ? '<b class="sl-ha">' + fmt(lin.ha, 2) + ' ha</b> · ' : ''}${fmt(lin.duz)} m${slIma(lin.stvarna) ? ' <i class="sl-gps">GPS</i>' : ''}</span>
+          <button class="sl-st" data-a="st" data-id="${p.id}" data-l="${lin.id}" style="--c:${s.c}">${s.t}</button>
+          <button class="sl-vodi" data-a="vodi" data-id="${p.id}" data-l="${lin.id}" aria-label="Vodi me">${ik('vodi')}</button>
+          <input placeholder="radnik" value="${esc(lin.radnik)}" data-a="radnik" data-id="${p.id}" data-l="${lin.id}" maxlength="24"></div>`; }).join('') || '<div class="sl-lin-prazno">Nema linija s ovim statusom.</div>'}</div></details>
+        <details class="sl-det" data-det="par:${p.id}"${jeOtv('par:' + p.id, false) ? ' open' : ''}><summary>${ik('lom', 17)} Raspored linija<small>${p.razmak} m · ${altAktivan(p) ? 'po padinama' : 'pad ' + p.az + '°'} · ${p.plan === 'teren' ? 'lepeza' : 'paralelne'}</small></summary>
+          <div class="sl-det-b">
         <div class="sl-param">
           <label>Širina sjekačke linije <span><input type="number" min="10" max="200" step="5" value="${p.razmak}" data-a="razmak" data-id="${p.id}"> m</span><small>pojas jedne sjekačke partije ≈ 2 visine stabla</small></label>
           <div class="sl-cipovi">${[40, 50, 60, 70, 80].map(v => `<button data-a="raz" data-v="${v}" data-id="${p.id}" class="${v === p.razmak ? 'on' : ''}">${v} m</button>`).join('')}</div>
@@ -1471,16 +1493,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
           <label>Brojanje <select data-a="brojanje" data-id="${p.id}"><option value="L"${p.brojanje !== 'D' ? ' selected' : ''}>s lijeva nadesno (gledano uzbrdo)</option><option value="D"${p.brojanje === 'D' ? ' selected' : ''}>s desna nalijevo (gledano uzbrdo)</option></select></label>
           <label class="sl-chk"><input type="checkbox" data-a="opt" data-id="${p.id}"${p.opt !== false ? ' checked' : ''}> Bez malih linija <small>rubne partije i zadnja partija prilagođene obliku poligona</small></label>
           ${altAktivan(p) ? '' : `<label>Smjer pada <span><button data-a="az-" data-id="${p.id}">−5°</button><input type="number" min="0" max="359" value="${p.az}" data-a="az" data-id="${p.id}">°<button data-a="az+" data-id="${p.id}">+5°</button></span><small>${p.azDem != null ? 'DEM: ' + p.azDem + '° (' + strana(p.azDem) + '), nagib ~' + Math.round(p.nagibSt) + '°' : 'bez DEM-a'}</small></label>`}
-        </div>${altAktivan(p) ? '' : dos}${padineHtml(p)}${izoHtml(p)}${ploheHtml(p)}${optHtml(p.optInfo)}
-        ${altAktivan(p) ? '' : zonaHtml(p)}
-        <div class="sl-sazetak">Partija linije: od ${p.brojanje === 'D' ? 'desne' : 'lijeve'} granice do L1, od L1 do L2 …${p.ostatakHa != null && p.linije.length ? ` · <b>zadnja partija</b> od L${zadnjiBr(p)} do granice <b>${fmt(p.ostatakHa, 2)} ha</b>` : ''}</div>
-        <details class="sl-det" data-det="lin:${p.id}"${otvoreno.has('lin:' + p.id) ? ' open' : ''}><summary>Linije <b>${p.linije.filter(x => !x.dio).length}</b> · ofarbano ${p.linije.filter(x => x.status === 'gotovo').length}</summary><div class="sl-lin">${p.linije.map(lin => { const s = STATUS[lin.status] || STATUS.ne; return `<div class="sl-lin-red">
-          <b style="--c:${s.c}">${oznaka(lin)}${lin.izo ? ' <i title="ide po izohipsi">' + ik('upozorenje', 14) + '</i>' : ''}</b><span>${lin.ha != null ? '<b class="sl-ha">' + fmt(lin.ha, 2) + ' ha</b> · ' : ''}${fmt(lin.duz)} m${slIma(lin.stvarna) ? ' <i class="sl-gps">GPS</i>' : ''}</span>
-          <input placeholder="radnik" value="${esc(lin.radnik)}" data-a="radnik" data-id="${p.id}" data-l="${lin.id}" maxlength="24">
-          <button data-a="st" data-id="${p.id}" data-l="${lin.id}" style="--c:${s.c}">${s.t}</button>
-          <button data-a="vodi" data-id="${p.id}" data-l="${lin.id}">${ik('vodi')}</button></div>`; }).join('')}</div></details>
-        <div class="sl-dug">${brojIzbrisanih(p) ? `<button data-a="vrati" data-id="${p.id}">${ik('ponisti')} Vrati obrisane (${brojIzbrisanih(p)})</button>` : ''}<button data-a="kml" data-id="${p.id}">${ik('salji')} Podijeli projekat</button><button data-a="linije-brisi" data-id="${p.id}" class="opasno">${ik('smece')} Izbriši</button><button data-a="slika-sac" data-id="${p.id}">${ik('preuzmi')} Sačuvaj sliku</button><button data-a="3d" data-id="${p.id}">${ik('planina')} 3D teren</button>${p.linije.some(x => slIma(x.stvarna)) ? `<button data-a="kml-gotove" data-id="${p.id}">⤓ KML ofarbane</button>` : ''}<button data-a="vid" data-id="${p.id}">${p.vidljiv !== false ? ik('oko-off', 19) + ' Sakrij' : ik('oko', 19) + ' Prikaži'}</button><button data-a="brisi" data-id="${p.id}" class="opasno" title="Obriši cijeli projekat">${ik('smece')}</button></div>`;
-      return `<div class="sl-proj${otv ? ' otv' : ''}"><div class="sl-proj-zag" data-a="otvori" data-id="${p.id}"><b>${ik('pila', 19)} ${esc(p.naziv)}</b><small>${fmt(p.ha || 0, 2)} ha · ${p.linije.length} linija · ${p.razmak} m · ofarbano ${gotovo}/${p.linije.length}</small></div>${tijelo}</div>`;
+        </div></div></details>
+        <details class="sl-det" data-det="ter:${p.id}"${jeOtv('ter:' + p.id, false) ? ' open' : ''}><summary>${ik('planina', 17)} Teren i padine<small>${altAktivan(p) ? 'alternativni prikaz' : p.padine ? 'osnovni prikaz' : 'padine nisu čitane'}</small></summary>
+          <div class="sl-det-b">${padineHtml(p)}${ploheHtml(p)}${altAktivan(p) ? '' : zonaHtml(p)}${optHtml(p.optInfo)}
+        <div class="sl-sazetak">Partija linije: od ${p.brojanje === 'D' ? 'desne' : 'lijeve'} granice do L1, od L1 do L2 …${p.ostatakHa != null && p.linije.length ? ` · <b>zadnja partija</b> od L${zadnjiBr(p)} do granice <b>${fmt(p.ostatakHa, 2)} ha</b>` : ''}</div></div></details>
+        <div class="sl-akc sl-akc-dno">
+          <div class="sl-akc-opasno">${tipka('linije-brisi', p.id, ik('smece', 18), 'Izbriši linije', 'opasno')}${tipka('brisi', p.id, ik('smece', 18), 'Obriši projekat', 'opasno')}</div>
+        </div>`;
+      const uk = p.linije.length || 1, rad = p.linije.filter(x => x.status === 'rad').length, ne = p.linije.length - gotovo - rad, pct = Math.round(gotovo / uk * 100);
+      return `<div class="sl-proj${otv ? ' otv' : ''}${p.vidljiv === false ? ' skriven' : ''}"><div class="sl-proj-zag" data-a="otvori" data-id="${p.id}">
+        <div class="sl-zag-red"><b>${ik('pila', 19)} <span>${esc(p.naziv)}</span></b><em class="sl-pct" style="--p:${pct}">${pct} %</em><i class="sl-strel-zag${otv ? ' o' : ''}"></i></div>
+        <div class="sl-chips"><span>${fmt(p.ha || 0, 2)} ha</span><span>${p.linije.length} linija</span><span>${p.razmak} m</span>${p.vidljiv === false ? '<span class="skr">skriveno na karti</span>' : ''}</div>
+        <div class="sl-traka" role="img" aria-label="Ofarbano ${gotovo} od ${p.linije.length}"><i class="g" style="width:${gotovo / uk * 100}%"></i><i class="r" style="width:${rad / uk * 100}%"></i></div>
+        <div class="sl-brojke"><span style="--c:${STATUS.gotovo.c}">${gotovo} ofarbano</span><span style="--c:${STATUS.rad.c}">${rad} u radu</span><span style="--c:${STATUS.ne.c}">${ne} nije</span></div></div>${tijelo}</div>`;
     }).join('');
   }
   function zonaHtml(p) {
@@ -1579,7 +1604,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
       return;
     }
     const p = nadji(el.dataset.id); if (!p) return;
-    if (!['otvori', 'st', 'vodi', 'kml', 'kml-gotove', 'vid', 'brisi', 'slika-sac', '3d'].includes(a)) planIzmjena(p);
+    if (!['otvori', 'st', 'vodi', 'kml', 'kml-gotove', 'vid', 'brisi', 'slika-sac', '3d', 'lf'].includes(a)) planIzmjena(p);
+    if (a === 'lf') { filtL[p.id] = el.dataset.v; render(); return; }
     if (a === 'otvori') { aktivni = aktivni === p.id ? null : p.id; crtaj(); render(); if (aktivni) zoom(p.id); return; }
     if (a === 'az-' || a === 'az+') { p.az = (p.az + (a === 'az+' ? 5 : -5) + 360) % 360; p.izbrisane = []; await generisi(p); }
     else if (a === 'raz') { p.razmak = Number(el.dataset.v); ocistiIzbrisane(p); await generisi(p); }
@@ -1793,7 +1819,7 @@ ${folderi}
   if (panel) {
     panel.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && el.tagName !== 'INPUT' && el.tagName !== 'SELECT') akcija(el); });
     panel.addEventListener('change', e => { const el = e.target.closest('[data-a]'); if (el) promjena(el); });
-    panel.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.det) { if (d.open) otvoreno.add(d.dataset.det); else otvoreno.delete(d.dataset.det); } }, true);
+    panel.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.det) { if (d.open) { otvoreno.add(d.dataset.det); zatvoreno.delete(d.dataset.det); } else { otvoreno.delete(d.dataset.det); zatvoreno.add(d.dataset.det); } } }, true);
   }
   crtaj(); render();
   // Android je ubio app usred vodiča → nastavi; tačke iz native bafera nakon zadnjeg snimka idu u liniju

@@ -2454,6 +2454,72 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 .t3-pin::after { content:''; position:absolute; left:-1px; bottom:0; width:2px; height:14px; background:#fff; box-shadow:0 0 2px #000; }
 .t3-leg2 { position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:3px; padding:6px 9px; border-radius:10px; background:rgba(12,30,22,.8); color:#ecfdf3; font-size:11px; }
 .t3-leg2 span { display:inline-flex; align-items:center; gap:5px; } .t3-leg2 i { width:14px; height:5px; border-radius:3px; display:inline-block; }
+/* Sjekačke linije — redizajn (v5.0.6): prelamanje radnji (ništa van ekrana), zaglavlje s napretkom, sklopive sekcije */
+.sl-dug { flex-wrap: wrap; }
+.sl-dug button.opasno { flex: 0 0 auto; min-width: 48px; padding: 0 14px; }
+.sl-sve { margin: 2px 0 12px; }
+.sl-sve button { flex: 1 1 0; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.sl-sve button.opasno { flex: 0 0 auto; }
+.sl-nov { margin-bottom: 12px; border-radius: 18px; border: 1px solid rgba(245,158,11,.35); background: radial-gradient(120% 140% at 0% 0%, rgba(245,158,11,.14), transparent 60%), #0f1d16; overflow: hidden; }
+.sl-nov > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; }
+.sl-nov > summary::-webkit-details-marker { display: none; }
+.sl-nov > summary::after { content: '›'; margin-left: auto; font-size: 24px; color: #f59e0b; transition: transform .2s; }
+.sl-nov[open] > summary::after { transform: rotate(90deg); }
+.sl-nov-ik { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; font-size: 24px; font-weight: 700; color: #1c1917; background: linear-gradient(145deg,#fbbf24,#f59e0b); }
+.sl-nov-t b { display: block; color: #fffbeb; font-size: 15.5px; } .sl-nov-t small { color: #a8a29e; font-size: 11px; }
+.sl-nov-b { padding: 0 14px 14px; }
+.sl-ili { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; color: #78716c; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+.sl-ili::before, .sl-ili::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.08); }
+.sl-prazno { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 34px 22px; border: 1px dashed rgba(245,158,11,.35); border-radius: 18px; color: #a8a29e; font-size: 13px; line-height: 1.5; }
+.sl-prazno b { color: #fde68a; font-size: 16px; } .sl-prazno-ik { color: #f59e0b; }
+.sl-proj { border-radius: 18px; border: 1px solid rgba(148,163,184,.18); background: linear-gradient(160deg,#12241b,#0e1b15 75%); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.sl-proj.otv { border-color: rgba(245,158,11,.7); box-shadow: 0 10px 26px rgba(0,0,0,.35), 0 0 0 1px rgba(245,158,11,.25); }
+.sl-proj.skriven .sl-zag-red b { opacity: .6; }
+.sl-proj-zag { padding: 14px 14px 12px; display: grid; gap: 9px; }
+.sl-zag-red { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sl-zag-red b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; color: #f8fafc; }
+.sl-zag-red b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-pct { flex: none; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #bbf7d0; background: linear-gradient(90deg, rgba(34,197,94,.35) calc(var(--p) * 1%), rgba(255,255,255,.06) calc(var(--p) * 1%)); border: 1px solid rgba(34,197,94,.4); }
+.sl-strel-zag { flex: none; width: 10px; height: 10px; border-right: 2.5px solid #f59e0b; border-bottom: 2.5px solid #f59e0b; transform: rotate(-45deg); transition: transform .2s; margin: 0 4px 0 2px; }
+.sl-strel-zag.o { transform: rotate(45deg); }
+.sl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-chips span { padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: #cbd5e1; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sl-chips span.skr { background: rgba(148,163,184,.15); color: #94a3b8; }
+.sl-traka { display: flex; height: 8px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.08); }
+.sl-traka i { display: block; height: 100%; } .sl-traka .g { background: #22c55e; } .sl-traka .r { background: #38bdf8; }
+.sl-brojke { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: #94a3b8; }
+.sl-brojke span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+.sl-proj .sl-naziv { margin-top: 0; }
+.sl-det { border-radius: 14px; background: rgba(255,255,255,.03); }
+.sl-det > summary { min-height: 46px; padding: 0 12px; gap: 8px; }
+.sl-det > summary .ik { color: #f59e0b; }
+.sl-det > summary b { background: rgba(245,158,11,.16); color: #fcd34d; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+.sl-det-b { padding: 0 12px 12px; }
+.sl-det-b > :first-child { margin-top: 0; }
+.sl-filt { display: flex; gap: 6px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+.sl-filt button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--pn-line); background: rgba(255,255,255,.04); color: var(--pn-txt); font: inherit; font-size: 12px; font-weight: 700; }
+.sl-filt button.on { background: #f59e0b; border-color: #f59e0b; color: #1c1917; }
+.sl-lin-red { grid-template-columns: 46px 1fr auto 44px; gap: 4px 8px; padding: 7px 0; }
+.sl-lin-red > b { display: grid; place-items: center; height: 34px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.sl-lin-red > span { font-size: 12.5px; min-width: 0; }
+.sl-lin-red .sl-st { min-width: 84px; min-height: 36px; border-radius: 18px; background: color-mix(in srgb, var(--c) 16%, transparent); }
+.sl-lin-red .sl-vodi { min-height: 36px; width: 44px; display: grid; place-items: center; padding: 0; border-color: #334155; color: #e2e8f0; }
+.sl-lin-red input { grid-column: 2 / -1; min-height: 32px; padding: 5px 10px; font-size: 12.5px; }
+.sl-lin-prazno { padding: 14px; text-align: center; color: #94a3b8; font-size: 12.5px; }
+.sl-akc { margin: 10px 12px 12px !important; }
+.sl-akc-dno { margin-top: 6px !important; }
+.sl-akc-dno .sl-akc-opasno { margin-top: 0; padding-top: 12px; }
+.sl-akc-nasl { margin: 0 2px 8px; color: #fcd34d; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sl-akc-mreza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sl-akc-mreza button, .sl-akc-opasno button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(148,163,184,.22); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); color: #e8f0ec; font: inherit; font-size: 13px; font-weight: 700; text-align: left; line-height: 1.2; cursor: pointer; }
+.sl-akc-mreza button:active, .sl-akc-opasno button:active { transform: scale(.97); }
+.sl-akc-mreza .ik { flex: none; color: #fbbf24; }
+.sl-akc-t { flex: none; width: 22px; text-align: center; font-size: 20px; color: #fbbf24; }
+.sl-akc-mreza button span, .sl-akc-opasno button span { min-width: 0; overflow-wrap: anywhere; }
+.sl-akc-opasno { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(239,68,68,.35); }
+.sl-akc-opasno button { min-height: 44px; border-color: rgba(239,68,68,.45); background: rgba(127,29,29,.18); color: #fca5a5; }
+.sl-akc-opasno .ik { flex: none; }
+@media (max-width: 340px) { .sl-akc-mreza, .sl-akc-opasno { grid-template-columns: 1fr; } }
 /* Postavke — redizajn (v5.0.4): pločice za skok, sekcije s ikonom i opisom, korisnik na dnu */
 #postavke-panel .set-app { position:relative; padding:18px 16px; gap:14px; border-radius:22px; background:radial-gradient(120% 140% at 0% 0%, rgba(74,222,128,.22), transparent 55%), linear-gradient(135deg,#1c3a2b,#0f2217 75%); }
 #postavke-panel .set-app .set-ikona { width:62px; height:62px; }
@@ -3328,14 +3394,17 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 <div id="sjekacke-panel" class="usf-panel">
   <div class="up-hdr"><h2><span data-ik="pila" data-ikv="22"></span> Sjekačke linije</h2><button class="up-close" onclick="switchMainTab('meni')">✕</button></div>
   <div class="up-body">
-    <section class="ng-card">
-      <h3>Novi projekat</h3>
-      <div class="sl-dug"><button class="zp-glavno" onclick="USFSjek.crtPocni()"><span data-ik="poligon" data-ikv="19"></span> Nacrtaj granicu odjela</button></div>
-      <select id="sl-izvor" class="sl-izvor"></select>
-      <div class="sl-dug"><button onclick="USFSjek.izIzvora()">Napravi linije iz izabranog</button></div>
-      <p class="uk-izvor">Ili iz sačuvane površine (📏 Mjerenja) ili učitanog KML poligona.</p>
-      <div id="sl-status" class="uk-status"></div>
-    </section>
+    <details class="sl-nov" id="sl-nov" open>
+      <summary><span class="sl-nov-ik">＋</span><span class="sl-nov-t"><b>Novi projekat</b><small>nacrtaj granicu ili izaberi poligon</small></span></summary>
+      <div class="sl-nov-b">
+        <div class="sl-dug"><button class="zp-glavno" onclick="USFSjek.crtPocni()"><span data-ik="poligon" data-ikv="19"></span> Nacrtaj granicu odjela</button></div>
+        <div class="sl-ili"><span>ili</span></div>
+        <select id="sl-izvor" class="sl-izvor"></select>
+        <div class="sl-dug"><button onclick="USFSjek.izIzvora()">Napravi linije iz izabranog</button></div>
+        <p class="uk-izvor">Izvor: sačuvana površina (📏 Mjerenja) ili učitani KML poligon.</p>
+        <div id="sl-status" class="uk-status"></div>
+      </div>
+    </details>
     <div id="sl-lista"></div>
   </div>
 </div>
