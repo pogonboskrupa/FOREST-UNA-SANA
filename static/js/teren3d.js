@@ -664,12 +664,12 @@
           <div class="t3-red" id="t3-lboja"><button data-lb="nagib">🎚 Po nagibu</button><button class="t3-sw" data-lb="#f97316" style="--b:#f97316"></button><button class="t3-sw" data-lb="#facc15" style="--b:#facc15"></button><button class="t3-sw" data-lb="#ef4444" style="--b:#ef4444"></button><button class="t3-sw" data-lb="#38bdf8" style="--b:#38bdf8"></button><button class="t3-sw" data-lb="#ffffff" style="--b:#ffffff"></button></div>
         </div>
         <div class="t3-tab" data-t="teren" hidden>
+          <label class="t3-z">Vertikalno uvećanje <b id="t3-zv"></b><input type="range" id="t3-zr" min="1" max="5" step="0.5"></label>
           <div class="t3-lab">Sunce</div>
           <div class="t3-red" id="t3-sunp"><button data-sun="100,18">🌅 Jutro</button><button data-sun="180,55">☀ Podne</button><button data-sun="255,22">🌇 Popodne</button><button data-sun="315,40">Zadano</button></div>
           <label class="t3-z">Smjer sunca <b id="t3-saz-v"></b><input type="range" id="t3-saz" min="0" max="355" step="5"></label>
           <label class="t3-z">Visina sunca <b id="t3-salt-v"></b><input type="range" id="t3-salt" min="3" max="85" step="1"></label>
           <div class="t3-red"><label><input type="checkbox" id="t3-bsjene"> Bačene sjene (jarci, sjeverne strane)</label></div>
-          <label class="t3-z">Vertikalno uvećanje <b id="t3-zv"></b><input type="range" id="t3-zr" min="1" max="5" step="0.5"></label>
           <div class="t3-red"><label><input type="checkbox" id="t3-sjena"> Sjenčenje</label>
             <label>Izohipse <select id="t3-iso"><option value="0">bez</option><option value="auto">auto</option><option value="5">5 m</option><option value="10">10 m</option><option value="20">20 m</option><option value="50">50 m</option></select></label></div>
           <div class="t3-red"><button id="t3-png">📤 Sačuvaj sliku</button><span id="t3-visina" class="t3-sm"></span></div>

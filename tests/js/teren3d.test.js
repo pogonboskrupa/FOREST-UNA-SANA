@@ -142,3 +142,10 @@ console.log('teren3d sekcija ok');
   if (!T(1, 1, r) || T(3, 1, r) || T(1, -1, r)) throw new Error('tačka u prstenu');
 }
 console.log('teren3d izbor odjela ok');
+// v5.1.0: „Vertikalno uvećanje” je prvo u tabu Teren
+{
+  const J = require('fs').readFileSync(__dirname + '/../../static/js/teren3d.js', 'utf8');
+  const i = J.indexOf('<div class="t3-tab" data-t="teren"'), z = J.indexOf('id="t3-zr"'), sun = J.indexOf('<div class="t3-lab">Sunce</div>');
+  if (!(i > 0 && z > i && z < sun)) throw new Error('vertikalno uvećanje nije na vrhu taba Teren');
+}
+console.log('teren3d vertikalno na vrhu ok');
