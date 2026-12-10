@@ -9717,12 +9717,20 @@ async function _driveKmlRender() {
 async function _dkmlPreuzmi(id) {
   const k = (_dkmlLista || []).find(x => x.id === id), kljuc = _dkKljuc(); if (!k) return;
   if (!kljuc) { _dkOtkljucaj(); return; }
-  const o = await _dkDesifruj(kljuc, k);
-  if (!o || !o.fileId) { try { localStorage.removeItem('usf_karte_kljuc'); } catch(e) {} showToast('🔒 Sačuvani PIN više ne važi — unesi novi (jednom)'); _dkOtkljucaj(); return; }
-  if (typeof AndroidKarta === 'undefined' || !AndroidKarta.preuzmiKml) { _dkRacunar(o.fileId, 'U Downloads je fajl — dodaj ga dugmetom „Dodaj KML / KMZ / SHP”.'); return; }
+  let o = null;
+  if (!k.url) { // Drive zapis (stariji): ID je šifrovan PIN-om
+    o = await _dkDesifruj(kljuc, k);
+    if (!o || !o.fileId) { try { localStorage.removeItem('usf_karte_kljuc'); } catch(e) {} showToast('🔒 Sačuvani PIN više ne važi — unesi novi (jednom)'); _dkOtkljucaj(); return; }
+  }
+  const adresa = k.url || USFDriveKarte.urlPreuzimanja(o.fileId); // GitHub release (pogonboskrupa/KARTE) ima prednost
+  if (typeof AndroidKarta === 'undefined' || !AndroidKarta.preuzmiKml) {
+    if (k.url) { const a = document.createElement('a'); a.href = k.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); showToast('⬇ Preuzimanje pokrenuto. U Downloads je fajl — dodaj ga dugmetom „Dodaj KML / KMZ / SHP”.'); return; }
+    _dkRacunar(o.fileId, 'U Downloads je fajl — dodaj ga dugmetom „Dodaj KML / KMZ / SHP”.'); return; }
   _dkNapredak[id] = { p: 0 }; _driveKmlRender();
-  try { AndroidKarta.preuzmiKml(id, USFDriveKarte.urlPreuzimanja(o.fileId)); }
-  catch(e) { delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije pokrenuto: ' + e.message); }
+  try { AndroidKarta.preuzmiKml(id, adresa); }
+  catch(e) { delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije pokrenuto: ' + e.message); return; }
+  // APK stariji od v5.1.5 ne zna GitHub adresu za KML i tiho ne radi ništa
+  if (k.url) setTimeout(() => { const n = _dkNapredak[id]; if (n && !n.mb && !n.p) { delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije počelo — ažuriraj aplikaciju (Postavke → Ažuriranje)'); } }, 25000);
 }
 // poziv iz MainActivity: fajl je u cache-u → bajtovi → isti tok kao ručni KML/KMZ (stari sloj istog imena se zamjenjuje)
 function _driveKmlKraj(id, ok, poruka, kmz) {

@@ -29,7 +29,7 @@ t('lista karata: samo šifrovani zapisi, bez linka i PIN-a u čistom tekstu', ()
   const l = JSON.parse(R('static/data/karte_drive.json')).concat(JSON.parse(R('static/data/kml_drive.json')));
   assert.ok(Array.isArray(l) && l.length >= 1);
   for (const k of l) {
-    assert.deepStrictEqual(Object.keys(k).filter(x => x !== 'vrsta').sort(), ['encm', 'id', 'mb', 'naziv', 'opis']);
+    assert.deepStrictEqual(Object.keys(k).filter(x => x !== 'vrsta' && x !== 'url').sort(), ['encm', 'id', 'mb', 'naziv', 'opis']);
     assert.ok(k.vrsta === undefined || k.vrsta === 'kml');
     const mj = Object.keys(k.encm);
     assert.ok(mj.length === 13 && mj.every(m => /^m\d{4}-\d{2}$/.test(m)), '13 mjesečnih šifrata (tekući + 12); ključevi su mjeseci, ne PIN');
@@ -74,7 +74,7 @@ t('KML poligoni s Drive-a: ista lista (vrsta kml), KML preglednik, nativno u cac
   assert.ok(lista.length && lista.every(k => k.vrsta === 'kml'), 'KML u svojoj listi');
   assert.ok(JSON.parse(R('static/data/karte_drive.json')).every(k => !k.vrsta), 'stari APK-ovi (karte_drive.json) ne vide KML');
   assert.ok(R('sw.js').includes('kml_drive.json') && R('android/copy-assets.sh').includes('static/data/kml_drive.json'));
-  assert.ok(H.includes('id="drive-kml"') && H.includes('AndroidKarta.preuzmiKml(id, USFDriveKarte.urlPreuzimanja(o.fileId))') && H.includes('AndroidKarta.uzmiKml(id)'));
+  assert.ok(H.includes('id="drive-kml"') && H.includes('AndroidKarta.preuzmiKml(id, adresa)') && H.includes('AndroidKarta.uzmiKml(id)'));
   assert.ok(H.includes("_vectorFileChosen({ target: { files: [new File([u8], ime)], value: '' } })"), 'isti tok kao ručni uvoz (KMZ, IDB)');
   assert.ok(J.includes('public void preuzmiKml(String kid, String url)') && J.includes('public String uzmiKml(String kid)') && J.includes('private void skiniDrive('));
   assert.ok(J.includes('nije KML (Drive je vratio stranicu umjesto fajla)'), 'HTML umjesto KML-a se odbija');

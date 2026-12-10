@@ -943,7 +943,7 @@ public class MainActivity extends Activity {
         // KML/KMZ s Drive-a (KML preglednik): skida u cache, JS ga uzme (uzmiKml) i učita kao "Dodaj KML"
         @JavascriptInterface
         public void preuzmiKml(String kid, String url) {
-            if (kid == null || url == null || !url.startsWith("https://drive.usercontent.google.com/") || karteUToku.containsKey(kid)) return;
+            if (kid == null || url == null || !jeDozvoljenaKarta(url) || karteUToku.containsKey(kid)) return;
             Thread t = new Thread(() -> preuzmiKmlFajl(kid, url), "kml-" + kid);
             karteUToku.put(kid, t);
             t.start();

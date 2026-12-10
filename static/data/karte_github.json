@@ -24,5 +24,19 @@
   "opis": "server · ŠPD UNSKO SANSKE ŠUME (z12–17, najnovija verzija)",
   "mb": 1762,
   "url": "https://github.com/pogonboskrupa/KARTE/releases/download/V.1.2/KARTA_APP_v8_z12-17.mbtiles"
+ },
+ {
+  "id": "gh_unsko_v30",
+  "naziv": "Karta UNSKO V.3.0",
+  "opis": "server · ŠPD UNSKO SANSKE ŠUME (20.11., najnovija)",
+  "mb": 1895,
+  "url": "https://github.com/pogonboskrupa/KARTE/releases/download/V.3.0/UNSKO_20.11.mbtiles"
+ },
+ {
+  "id": "gh_kljuc_v1",
+  "naziv": "Karta KLJUČKO",
+  "opis": "server · Ključko (V1)",
+  "mb": 281,
+  "url": "https://github.com/pogonboskrupa/KARTE/releases/download/V1.KLJUC/KARTA_KLJUCKO_APP.mbtiles"
  }
 ]
