@@ -1002,7 +1002,35 @@ public class MainActivity extends Activity {
 
     // Skidanje s Drive-a u `part` (nastavak preko Range, redirekti, HTML umjesto fajla = greška).
     // Napredak: _driveNapredak(kid, %, MB). Prekid: InterruptedException (part ostaje za nastavak).
+    static class FatalnoSkidanje extends IOException {
+        FatalnoSkidanje(String m) { super(m); }
+    }
+
+    // Sporo/nestabilno spajanje: prekid (timeout, reset, kraj toka) se ponavlja i nastavlja preko Range od
+    // već skinutog dijela — neograničeno dok svaki pokušaj nešto donese; odustaje se tek poslije
+    // 12 uzastopnih pokušaja bez ijednog novog bajta. HTTP greška / HTML stranica nisu ponovljive.
     private void skiniDrive(String kid, String url, File part) throws IOException, InterruptedException {
+        int bezNapretka = 0;
+        while (true) {
+            long prije = part.exists() ? part.length() : 0;
+            try {
+                skiniJednom(kid, url, part);
+                return;
+            } catch (FatalnoSkidanje e) {
+                throw e;
+            } catch (InterruptedException e) {
+                throw e;
+            } catch (IOException e) {
+                long poslije = part.exists() ? part.length() : 0;
+                bezNapretka = poslije > prije ? 0 : bezNapretka + 1;
+                if (bezNapretka >= 12) throw e;
+                javiKarti("window._driveNapredak&&_driveNapredak(" + JSONObject.quote(kid) + ",-1," + (poslije / 1048576) + ")");
+                Thread.sleep(Math.min(30000L, 2000L * (bezNapretka + 1)));
+            }
+        }
+    }
+
+    private void skiniJednom(String kid, String url, File part) throws IOException, InterruptedException {
         HttpURLConnection con = null;
         try {
             long imam = part.exists() ? part.length() : 0;
@@ -1011,8 +1039,8 @@ public class MainActivity extends Activity {
             for (int skok = 0; skok < 6; skok++) { // redirekti (drive → usercontent), i https→https
                 con = (HttpURLConnection) new URL(adresa).openConnection();
                 con.setInstanceFollowRedirects(false);
-                con.setConnectTimeout(20000);
-                con.setReadTimeout(60000);
+                con.setConnectTimeout(30000);
+                con.setReadTimeout(120000);
                 if (imam > 0) con.setRequestProperty("Range", "bytes=" + imam + "-");
                 status = con.getResponseCode();
                 if (status >= 300 && status < 400 && con.getHeaderField("Location") != null) {
@@ -1022,10 +1050,13 @@ public class MainActivity extends Activity {
                 break;
             }
             if (status == 416 && imam > 0) return; // već skinuto do kraja
-            if (status != 200 && status != 206) throw new IOException("Preuzimanje HTTP " + status);
+            if (status != 200 && status != 206) {
+                if (status >= 500 || status == 429) throw new IOException("Preuzimanje HTTP " + status); // privremeno — ponovi
+                throw new FatalnoSkidanje("Preuzimanje HTTP " + status);
+            }
             String tip = con.getContentType();
             if (tip != null && tip.toLowerCase().startsWith("text/html"))
-                throw new IOException("Drive ne daje fajl (provjeri dijeljenje \"Svako s linkom\" ili dnevnu kvotu preuzimanja)");
+                throw new FatalnoSkidanje("Drive ne daje fajl (provjeri dijeljenje \"Svako s linkom\" ili dnevnu kvotu preuzimanja)");
             boolean nastavak = status == 206 && imam > 0;
             if (!nastavak) imam = 0;
             long duzina = con.getContentLengthLong(), ukupno = duzina > 0 ? duzina + imam : -1;

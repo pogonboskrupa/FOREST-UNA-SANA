@@ -5644,7 +5644,7 @@ function _startSWHeartbeat() {
     if (!_anyRecOn()) { _stopSWHeartbeat(); return; }
     const sw = navigator.serviceWorker?.controller;
     if (sw) sw.postMessage({ type:'gps-heartbeat' });
-  }, 25000);
+  }, 60000);
 }
 function _stopSWHeartbeat() { if (_heartbeatTimer) { clearInterval(_heartbeatTimer); _heartbeatTimer = null; } }
 function _nativeRecAction(action) {
