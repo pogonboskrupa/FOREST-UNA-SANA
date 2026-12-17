@@ -20,12 +20,30 @@
     });
     return [...po.values()].sort((a, b) => b.datum.localeCompare(a.datum));
   }
-  if (typeof module !== 'undefined') module.exports = { filtrirajScene };
+  // Unsharp mask 3×3 (RGB, alfa netaknut): izlaz = original + a·(original − zamućeno). Samo vizuelno izoštravanje 10 m snimka — NE dodaje detalj
+  // koji satelit nije izmjerio. a = 0 ⇒ bez promjene; rubni piksel okvira ostaje kakav jest.
+  function izostri(d, a) {
+    if (!(a > 0)) return d;
+    const w = d.width, h = d.height, px = d.data, src = new Uint8ClampedArray(px);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = (y * w + x) * 4;
+        for (let c = 0; c < 3; c++) {
+          const k = i + c;
+          const bl = (src[k - 4 - w * 4] + 2 * src[k - w * 4] + src[k + 4 - w * 4] + 2 * src[k - 4] + 4 * src[k] + 2 * src[k + 4] + src[k - 4 + w * 4] + 2 * src[k + w * 4] + src[k + 4 + w * 4]) / 16;
+          px[k] = src[k] + a * (src[k] - bl);
+        }
+      }
+    }
+    return d;
+  }
+  if (typeof module !== 'undefined') module.exports = { filtrirajScene, izostri };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   let scene = [], sloj = null, izabran = null, poruka = '', radi = false;
   const toast = t => { try { showToast(t); } catch (e) {} };
-  const opc = { mj: 6, cc: 20 };
+  const opc = { mj: 6, cc: 20, ostrina: 50 };
+  try { const o = localStorage.getItem('usf_s2_ostrina'); if (o != null && isFinite(+o)) opc.ostrina = Math.max(0, Math.min(100, +o)); } catch (e) {}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   async function trazi() {
@@ -47,12 +65,32 @@
     } finally { radi = false; render(); }
   }
   function ukloni() { if (sloj) { try { map.removeLayer(sloj); } catch (e) {} sloj = null; } izabran = null; render(); }
+  // WMS sloj čije se pločice crtaju na canvas i izoštravaju (crossOrigin; ako CDSE ne da CORS, prikaz ostaje neizoštren)
+  let _klasa = null;
+  function ostarWms() {
+    if (_klasa) return _klasa;
+    _klasa = L.TileLayer.WMS.extend({
+      createTile(coords, done) {
+        if (!opc.ostrina) return L.TileLayer.WMS.prototype.createTile.call(this, coords, done);
+        const n = this.getTileSize().x, cv = document.createElement('canvas'), img = new Image();
+        cv.width = cv.height = n; img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try { const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, n, n); c.putImageData(izostri(c.getImageData(0, 0, n, n), opc.ostrina / 100 * 1.5), 0, 0); } catch (e) { /* zaprljan canvas ⇒ ostaje nacrtana pločica */ }
+          done(null, cv);
+        };
+        img.onerror = () => done(new Error('s2'), cv);
+        img.src = this.getTileUrl(coords);
+        return cv;
+      }
+    });
+    return _klasa;
+  }
   function prikazi(datum) {
     const V = root.USFVeg && USFVeg.stanje && USFVeg.stanje();
     if (!V || !V.id || !V.sloj) { toast('Prvo otključaj CDSE konfiguraciju (PIN) u Vitalnosti'); return; }
     if (!map.getPane('sentinelPane')) { map.createPane('sentinelPane'); const p = map.getPane('sentinelPane'); p.style.zIndex = '213'; p.style.pointerEvents = 'none'; }
     if (sloj) { try { map.removeLayer(sloj); } catch (e) {} }
-    sloj = L.tileLayer.wms(WMS + encodeURIComponent(V.id), { layers: V.sloj, format: 'image/png', transparent: true, version: '1.3.0', pane: 'sentinelPane', tileSize: 512, zoomOffset: -1, maxZoom: 18, TIME: datum + '/' + datum, MAXCC: 100, WARNINGS: 'NO', EVALSCRIPT: btoa(EVAL), attribution: 'Copernicus Sentinel-2' }).addTo(map);
+    sloj = new (ostarWms())(WMS + encodeURIComponent(V.id), { UPSAMPLING: 'BICUBIC', layers: V.sloj, format: 'image/png', transparent: true, version: '1.3.0', pane: 'sentinelPane', tileSize: 512, zoomOffset: -1, maxZoom: 18, TIME: datum + '/' + datum, MAXCC: 100, WARNINGS: 'NO', EVALSCRIPT: btoa(EVAL), attribution: 'Copernicus Sentinel-2' }).addTo(map);
     izabran = datum; render();
   }
   function render() {
@@ -63,9 +101,10 @@
         <button class="zp-glavno" ${radi ? 'disabled' : ''} onclick="USFS2.trazi()">🔍 Traži čiste scene (centar karte)</button>
         <div class="uk-status">${esc(poruka)}</div>
         <div class="s2-lista">${scene.map(s => `<button type="button" class="${s.datum === izabran ? 'on' : ''}" onclick="USFS2.prikazi('${s.datum}')">${s.datum.split('-').reverse().join('. ')}. <small>☁ ${Math.round(s.cc)} %</small></button>`).join('')}</div>
+        <label class="s2-ostrina">Oštrina prikaza <b id="s2-ostr-v">${opc.ostrina} %</b><input type="range" min="0" max="100" step="10" value="${opc.ostrina}" oninput="document.getElementById('s2-ostr-v').textContent=this.value+' %'" onchange="USFS2.ostrina(this.value)"></label>
         ${izabran ? '<button type="button" class="wb-iskljuci" onclick="USFS2.ukloni()">✕ Ukloni snimak s karte</button>' : ''}
-        <p class="set-nap">Oblačnost je za cijelu scenu (~100 km), lokalno može biti više. Prikaz troši CDSE kvotu (zahtjev po pločici); treba otključana CDSE konfiguracija iz Vitalnosti.</p>`;
+        <p class="set-nap">Sentinel-2 ima 10 m po pikselu: oštrina je samo vizuelno poboljšanje (novi detalji se ne dobijaju) — za sitne objekte koristi Wayback. Oblačnost je za cijelu scenu (~100 km), lokalno može biti više. Prikaz troši CDSE kvotu (zahtjev po pločici); treba otključana CDSE konfiguracija iz Vitalnosti.</p>`;
     });
   }
-  root.USFS2 = { trazi, prikazi, ukloni, render, opc: (k, v) => { opc[k] = +v; } };
+  root.USFS2 = { ostrina: v => { opc.ostrina = Math.max(0, Math.min(100, +v || 0)); try { localStorage.setItem('usf_s2_ostrina', String(opc.ostrina)); } catch (e) {} if (sloj) { try { map.removeLayer(sloj); } catch (e) {} if (izabran) prikazi(izabran); } }, trazi, prikazi, ukloni, render, opc: (k, v) => { opc[k] = +v; } };
 })(typeof window !== 'undefined' ? window : globalThis);
