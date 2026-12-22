@@ -228,7 +228,7 @@ t('imenovanje odjela: prijedlog iz ODJEL · ODSJEK, pita se pri pravljenju preko
   const sj = R('static/js/sjekacke.js'), H = R('index.html');
   assert.ok(sj.includes('async function napravi(ring, naziv, pitaj = true)') && sj.includes("'Ime odjela / odsjeka za ove sjekačke linije:'") && sj.includes('if (unos == null) return;'), 'dijalog s prijedlogom, Odustani ne pravi projekat');
   assert.ok(sj.includes("napravi(ring, naziv.slice(0, 60), false)"), 'crtanje granice već pita ime');
-  assert.ok(sj.includes("return o ? 'Odjel ' + o : naz;") && (sj.match(/napravi\(s\.ring\(\), s\.ime \|\|/g) || []).length === 2, 'izbOk i izKljuca koriste prijedlog imena');
+  assert.ok(sj.includes("return o ? 'Odjel ' + o : naz;") && (sj.match(/napravi\(s\.ring\(\), s\.ime \|\|/g) || []).length === 1 && sj.includes('napravi(ring, ime)'), 'izKljuca koristi prijedlog imena, izbOk spojeni izbor');
   assert.ok(sj.includes('data-a="naziv"') && sj.includes("if (a === 'naziv') {") && H.includes('.sl-naziv input'), 'polje za ime u kartici projekta');
   const { slSpojiProjekte } = require('../../static/js/sjekacke.js');
   const a = { id: 'p', naziv: 'Stari', tPlan: 1, tNaziv: 5, linije: [] }, b = { id: 'p', naziv: 'Odjel 68 · 2', tPlan: 1, tNaziv: 9, linije: [] };

@@ -1357,7 +1357,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
   // ── Izbor poligona dodirom na karti (umjesto liste) ───────────────────
   // Izvor su isti poligoni kao prije (KML slojevi, uključujući „samo za odabir” Granice taksacije, i površine iz Mjerenja);
   // dodir bira NAJMANJI poligon koji sadrži tačku, ponovni dodir drugog zamjenjuje izbor, „Napravi linije” ga predaje `napravi`.
-  let izb = null; // { kont, dn, klik, sloj, trazi: Map, odabran, vratiSkriveno:[id] }
+  let izb = null; // { kont, dn, klik, sloj, odabrano: Map(k → izvor), zadnji, vratiSkriveno:[id] }
   function utPrstenu(ring, la, lo) {
     let u = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1383,16 +1383,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
     izb.vratiSkriveno.forEach(id => { try { _kmlSamoOdabir(id, true); } catch (e) {} }); // „samo za odabir” slojevi opet skriveni
     izb = null; document.body.classList.remove('sl-izbor');
   }
+  function izbIme(l) {
+    const im = l.map(x => x.ime || x.t.replace(/^\S+\s/, ''));
+    if (im.length === 1) return im[0];
+    const pf = im[0].split(' · ')[0];
+    const ime = im.every(n => n.includes(' · ') && n.split(' · ')[0] === pf) ? pf + ' · ' + im.map(n => n.split(' · ').slice(1).join(' · ')).join(', ') : im.join(' + ');
+    return ime.slice(0, 60);
+  }
+  // Više poligona → jedna granica: unija (turf, kao „Više odsjeka”); pukotine ±1 m; nepovezani ⇒ null
+  function izbSpoji(l) {
+    if (l.length === 1) return l[0].ring();
+    if (typeof turf === 'undefined') return null;
+    const f = l.map(x => turf.polygon([[...x.ring().map(([la, lo]) => [lo, la]), (([la, lo]) => [lo, la])(x.ring()[0])]]));
+    const uni = a => { try { return a.reduce((u, v) => u && v ? turf.union(u, v) : u || v); } catch (e) { return turf.union(turf.featureCollection(a)); } };
+    let gj = uni(f);
+    if (gj && gj.geometry.type === 'MultiPolygon') {
+      try { const z = uni(f.map(x => turf.buffer(x, 1, { units: 'meters' }))), v = z && turf.buffer(z, -1, { units: 'meters' }); if (v && v.geometry.type === 'Polygon') gj = v; } catch (e) {}
+    }
+    return gj && gj.geometry.type === 'Polygon' ? gj.geometry.coordinates[0].slice(0, -1).map(([lo, la]) => [la, lo]) : null;
+  }
   function izbOsvjezi() {
     if (!izb) return;
     izb.sloj.clearLayers();
-    const x = izb.odabran;
-    if (x) { try { L.polygon(x.ring(), { pane: 'sjekackePane', color: '#38bdf8', weight: 3, fillColor: '#38bdf8', fillOpacity: 0.28, interactive: false }).addTo(izb.sloj); } catch (e) {} }
+    const l = [...izb.odabrano.values()];
+    l.forEach(x => { try { L.polygon(x.ring(), { pane: 'sjekackePane', color: '#38bdf8', weight: 3, fillColor: '#38bdf8', fillOpacity: 0.28, interactive: false }).addTo(izb.sloj); } catch (e) {} });
     const el = document.getElementById('sl-izb'); if (!el) return;
-    const ha = x && typeof npPovrsina === 'function' ? npPovrsina(x.ring()) / 1e4 : 0;
-    el.innerHTML = `<div class="sl-v-nasl">${ik('poligon')} Izaberi poligon <small>dodirni odjel / odsjek na karti</small></div>
-      <div class="sl-v-sporedno">${x ? esc(x.ime || x.t.replace(/^\S+\s/, '')) + (ha ? ' · ' + fmt(ha, 2) + ' ha' : '') : 'Ništa nije izabrano — dodirni unutar granice poligona'}</div>
-      <div class="sl-v-dug"><button onclick="USFSjek.izbOk()"${x ? '' : ' disabled'}>${ik('ok')} Napravi linije</button><button onclick="USFSjek.izbOdustani()">✕</button></div>`;
+    const ha = l.reduce((a, x) => a + (typeof npPovrsina === 'function' ? npPovrsina(x.ring()) / 1e4 : 0), 0);
+    const cijeli = izb.zadnji && izb.zadnji.ime && izb.zadnji.ime.includes(' · ');
+    el.innerHTML = `<div class="sl-v-nasl">${ik('poligon')} Izaberi poligon <small>dodirni odjel / odsjek na karti — više njih, ponovni dodir skida</small></div>
+      <div class="sl-v-sporedno">${l.length ? esc(izbIme(l)) + ' · ' + l.length + ' ' + (l.length === 1 ? 'poligon' : 'poligona') + (ha ? ' · ' + fmt(ha, 2) + ' ha' : '') : 'Ništa nije izabrano — dodirni unutar granice poligona'}</div>
+      <div class="sl-v-dug sl-v-glavno"><button onclick="USFSjek.izbOk()"${l.length ? '' : ' disabled'}>${ik('ok')} Završi izbor — napravi linije${l.length > 1 ? ' (' + l.length + ')' : ''}</button></div>
+      <div class="sl-v-dug"><button onclick="USFSjek.izbCijeli()"${cijeli ? '' : ' disabled'}>☑ Cijeli odjel</button><button onclick="USFSjek.izbOcisti()"${l.length ? '' : ' disabled'}>Očisti</button><button onclick="USFSjek.izbOdustani()">✕ Odustani</button></div>`;
+  }
+  function izbCijeli() {
+    if (!izb || !izb.zadnji) return;
+    const pf = (izb.zadnji.ime || '').split(' · ')[0]; if (!pf) return;
+    izvori().filter(x => (x.ime || '').split(' · ')[0] === pf && (x.ime || '').includes(' · ')).forEach(x => izb.odabrano.set(x.k, x));
+    izbOsvjezi();
   }
   function izaberiNaKarti() {
     if (izb) return;
@@ -1411,16 +1438,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
       if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 10) return; // povlačenje karte, ne dodir
       const ll = map.mouseEventToLatLng(e), x = izbNaTacki(ll.lat, ll.lng);
       if (!x) { showToast('Nema poligona na tom mjestu — dodirni unutar granice'); return; }
-      izb.odabran = x; izbOsvjezi();
+      if (izb.odabrano.has(x.k)) izb.odabrano.delete(x.k); else { izb.odabrano.set(x.k, x); izb.zadnji = x; }
+      izbOsvjezi();
     };
     kont.addEventListener('pointerdown', kd, true); kont.addEventListener('click', klik, true);
-    izb = { kont, dn: kd, klik, sloj: L.layerGroup().addTo(map), odabran: null, vratiSkriveno: vrati };
+    izb = { kont, dn: kd, klik, sloj: L.layerGroup().addTo(map), odabrano: new Map(), zadnji: null, vratiSkriveno: vrati };
     document.body.classList.add('sl-izbor'); izbOsvjezi();
   }
   function izbOk() {
-    if (!izb || !izb.odabran) { showToast('Prvo dodirni poligon na karti'); return; }
-    const s = izb.odabran; izbKraj();
-    _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, ''));
+    if (!izb || !izb.odabrano.size) { showToast('Prvo dodirni poligon na karti'); return; }
+    const l = [...izb.odabrano.values()], ring = izbSpoji(l);
+    if (!ring) { showToast('⚠ Izabrani poligoni nisu povezani — izaberi susjedne odsjeke ili ih radi posebno'); return; }
+    const ime = izbIme(l); izbKraj();
+    _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, ime);
   }
 
   // ── Crtanje poligona: dodirom na kartu ili obilaskom granice s GPS-om ──
@@ -1823,7 +1853,7 @@ ${folderi}
 
   window.USFSjek = {
     otvori() { _openStubPanel('sjekacke-panel', 'meni'); aktivni = aktivni || (citaj()[0] || {}).id || null; crtaj(); render(); },
-    izaberiNaKarti, izbOk, izbOdustani: izbKraj,
+    izaberiNaKarti, izbOk, izbCijeli, izbOcisti() { if (izb) { izb.odabrano.clear(); izb.zadnji = null; izbOsvjezi(); } }, izbOdustani: izbKraj,
     izPrstena(ring, naziv) { map.closePopup(); if (!Array.isArray(ring) || ring.length < 3) return; _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, naziv || 'Spojeni odsjeci'); },
     izKljuca(k) { map.closePopup(); const s = izvori().find(x => x.k === k); if (!s) { showToast('⚠ Poligon nije pronađen'); return; } _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, '')); },
     vodi, vodicKraj, zavrsiLiniju, crtPocni, izKml, partije,
