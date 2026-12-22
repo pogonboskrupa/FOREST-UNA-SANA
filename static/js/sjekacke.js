@@ -1354,6 +1354,75 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
       <div class="sl-v-dug"><button onclick="USFSjek.zavrsiLiniju()">${ik('ok')} Završi liniju</button><button onclick="USFSjek.snimanje()">${vodic.snima ? '⏸' : '▶'}</button><button onclick="USFSjek.prati()" class="${vodic.prati ? 'on' : ''}">${ik('lokacija')}</button><button onclick="USFSjek.vodicKraj()">✕</button></div>`;
   }
 
+  // ── Izbor poligona dodirom na karti (umjesto liste) ───────────────────
+  // Izvor su isti poligoni kao prije (KML slojevi, uključujući „samo za odabir” Granice taksacije, i površine iz Mjerenja);
+  // dodir bira NAJMANJI poligon koji sadrži tačku, ponovni dodir drugog zamjenjuje izbor, „Napravi linije” ga predaje `napravi`.
+  let izb = null; // { kont, dn, klik, sloj, trazi: Map, odabran, vratiSkriveno:[id] }
+  function utPrstenu(ring, la, lo) {
+    let u = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [yi, xi] = ring[i], [yj, xj] = ring[j];
+      if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) u = !u;
+    }
+    return u;
+  }
+  function izbNaTacki(la, lo) {
+    let naj = null, najP = Infinity;
+    izvori().forEach(x => {
+      let r; try { r = x.ring(); } catch (e) { return; }
+      if (!r || r.length < 3 || !utPrstenu(r, la, lo)) return;
+      const pov = typeof npPovrsina === 'function' ? npPovrsina(r) : r.length;
+      if (pov < najP) { najP = pov; naj = x; }
+    });
+    return naj;
+  }
+  function izbKraj() {
+    if (!izb) return;
+    izb.kont.removeEventListener('pointerdown', izb.dn, true); izb.kont.removeEventListener('click', izb.klik, true);
+    try { map.removeLayer(izb.sloj); } catch (e) {}
+    izb.vratiSkriveno.forEach(id => { try { _kmlSamoOdabir(id, true); } catch (e) {} }); // „samo za odabir” slojevi opet skriveni
+    izb = null; document.body.classList.remove('sl-izbor');
+  }
+  function izbOsvjezi() {
+    if (!izb) return;
+    izb.sloj.clearLayers();
+    const x = izb.odabran;
+    if (x) { try { L.polygon(x.ring(), { pane: 'sjekackePane', color: '#38bdf8', weight: 3, fillColor: '#38bdf8', fillOpacity: 0.28, interactive: false }).addTo(izb.sloj); } catch (e) {} }
+    const el = document.getElementById('sl-izb'); if (!el) return;
+    const ha = x && typeof npPovrsina === 'function' ? npPovrsina(x.ring()) / 1e4 : 0;
+    el.innerHTML = `<div class="sl-v-nasl">${ik('poligon')} Izaberi poligon <small>dodirni odjel / odsjek na karti</small></div>
+      <div class="sl-v-sporedno">${x ? esc(x.ime || x.t.replace(/^\S+\s/, '')) + (ha ? ' · ' + fmt(ha, 2) + ' ha' : '') : 'Ništa nije izabrano — dodirni unutar granice poligona'}</div>
+      <div class="sl-v-dug"><button onclick="USFSjek.izbOk()"${x ? '' : ' disabled'}>${ik('ok')} Napravi linije</button><button onclick="USFSjek.izbOdustani()">✕</button></div>`;
+  }
+  function izaberiNaKarti() {
+    if (izb) return;
+    if (crt) crtKraj(); if (ured) urediKraj();
+    // sloj „Granice taksacije” je zadano skriven („samo za odabir”) — dok traje izbor se prikaže
+    const vrati = [];
+    (typeof kmlLs !== 'undefined' ? kmlLs : []).forEach(k => { if (k && k.samoOdabir && typeof _kmlSamoOdabir === 'function') { try { _kmlSamoOdabir(k.id, false); vrati.push(k.id); } catch (e) {} } });
+    if (!izvori().length) { vrati.forEach(id => { try { _kmlSamoOdabir(id, true); } catch (e) {} }); showToast('Nema poligona — preuzmi „Granice taksacije” ili učitaj KML'); return; }
+    if (typeof switchMainTab === 'function') switchMainTab('karta');
+    try { map.closePopup(); } catch (e) {}
+    const kont = map.getContainer(); let dn = null;
+    const kd = e => { dn = { x: e.clientX, y: e.clientY }; };
+    const klik = e => {
+      if (e.target.closest && e.target.closest('.leaflet-control, #sl-izb')) return;
+      e.stopPropagation(); e.preventDefault();
+      if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 10) return; // povlačenje karte, ne dodir
+      const ll = map.mouseEventToLatLng(e), x = izbNaTacki(ll.lat, ll.lng);
+      if (!x) { showToast('Nema poligona na tom mjestu — dodirni unutar granice'); return; }
+      izb.odabran = x; izbOsvjezi();
+    };
+    kont.addEventListener('pointerdown', kd, true); kont.addEventListener('click', klik, true);
+    izb = { kont, dn: kd, klik, sloj: L.layerGroup().addTo(map), odabran: null, vratiSkriveno: vrati };
+    document.body.classList.add('sl-izbor'); izbOsvjezi();
+  }
+  function izbOk() {
+    if (!izb || !izb.odabran) { showToast('Prvo dodirni poligon na karti'); return; }
+    const s = izb.odabran; izbKraj();
+    _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, ''));
+  }
+
   // ── Crtanje poligona: dodirom na kartu ili obilaskom granice s GPS-om ──
   let crt = null; // { pts:[[la,lo]], sloj }
   function crtPocni() {
@@ -1378,7 +1447,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
     const ha = crt.pts.length > 2 && typeof npPovrsina === 'function' ? npPovrsina(crt.pts) / 1e4 : 0;
     el.innerHTML = `<div class="sl-v-nasl">${ik('pila')} Granica sječe <small>dodirni kartu ili idi granicom i dodaj tačku</small></div>
       <div class="sl-v-sporedno">${crt.pts.length} tačaka${ha ? ' · ' + fmt(ha, 2) + ' ha' : ''}</div>
-      <div class="sl-v-dug"><button onclick="USFSjek.crtGps()">${ik('lokacija')} Moja pozicija</button><button onclick="USFSjek.crtVrati()">${ik('ponisti')}</button><button onclick="USFSjek.crtZavrsi()">${ik('ok')} Gotovo</button><button onclick="USFSjek.crtOdustani()">✕</button></div>`;
+      <div class="sl-v-dug sl-v-glavno"><button onclick="USFSjek.crtZavrsi()"${crt.pts.length < 3 ? ' disabled' : ''}>${ik('ok')} Završi poligon</button></div>
+      <div class="sl-v-dug"><button onclick="USFSjek.crtGps()">${ik('lokacija')} Moja pozicija</button><button onclick="USFSjek.crtVrati()">${ik('ponisti')} Vrati</button><button onclick="USFSjek.crtOdustani()">✕ Odustani</button></div>`;
   }
   function crtZavrsi() {
     if (!crt || crt.pts.length < 3) { showToast('Treba bar 3 tačke granice'); return; }
@@ -1443,24 +1513,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
 
   // ── UI panel ─────────────────────────────────────────────────────────
   function status(t) { const el = document.getElementById('sl-status'); if (el) el.textContent = t; }
-  function izvoriUi() {
-    const s = document.getElementById('sl-izvor'); if (!s) return;
-    const lista = izvori();
-    s.innerHTML = '<option value="">— izaberi poligon —</option>' + lista.map(x => `<option value="${esc(x.k)}">${esc(x.t)}</option>`).join('');
-  }
   // Sklopive liste (<details>): zadano SKLOPLJENE; otvorene se pamte u memoriji jer se panel iznova crta pri svakoj izmjeni.
   const otvoreno = new Set(), zatvoreno = new Set(), filtL = {};
   const jeOtv = (k, def) => otvoreno.has(k) ? true : zatvoreno.has(k) ? false : def;
   let novInit = false;
   function render() {
-    izvoriUi();
     const el = document.getElementById('sl-lista'); if (!el) return;
     const l = citaj();
     const st = document.getElementById('mc-stat-sjekacke'); if (st) st.textContent = l.length ? String(l.length) : '';
     const nov = document.getElementById('sl-nov');
     if (nov && !novInit) { novInit = true; nov.open = !l.length; } // prvi put: sklopljeno kad već ima projekata
     if (nov && !l.length) nov.open = true;
-    if (!l.length) { el.innerHTML = '<div class="sl-prazno"><div class="sl-prazno-ik">' + ik('pila', 34) + '</div><b>Još nema projekata</b><span>Nacrtaj granicu odjela ili izaberi poligon iznad — linije se prave same, uz padinu.</span></div>'; return; }
+    if (!l.length) { el.innerHTML = '<div class="sl-prazno"><div class="sl-prazno-ik">' + ik('pila', 34) + '</div><b>Još nema projekata</b><span>Nacrtaj granicu odjela ili izaberi poligon na karti — linije se prave same, uz padinu.</span></div>'; return; }
     // zajedničke radnje nad svim projektima: Sakrij/Prikaži sve (lična postavka prikaza), Obriši sve
     const sviSkriveni = l.every(x => x.vidljiv === false);
     const traka = `<div class="sl-dug sl-sve"><button data-a="sve-vid">${sviSkriveni ? ik('oko', 19) + ' Prikaži sve' : ik('oko-off', 19) + ' Sakrij sve'}</button><button data-a="sve-brisi" class="opasno">${ik('smece')} Obriši sve (${l.length})</button></div>`;
@@ -1759,7 +1823,7 @@ ${folderi}
 
   window.USFSjek = {
     otvori() { _openStubPanel('sjekacke-panel', 'meni'); aktivni = aktivni || (citaj()[0] || {}).id || null; crtaj(); render(); },
-    izIzvora() { const k = document.getElementById('sl-izvor')?.value, s = izvori().find(x => x.k === k); if (!s) { showToast('Izaberi poligon s liste'); return; } napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, '')); },
+    izaberiNaKarti, izbOk, izbOdustani: izbKraj,
     izPrstena(ring, naziv) { map.closePopup(); if (!Array.isArray(ring) || ring.length < 3) return; _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, naziv || 'Spojeni odsjeci'); },
     izKljuca(k) { map.closePopup(); const s = izvori().find(x => x.k === k); if (!s) { showToast('⚠ Poligon nije pronađen'); return; } _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, '')); },
     vodi, vodicKraj, zavrsiLiniju, crtPocni, izKml, partije,

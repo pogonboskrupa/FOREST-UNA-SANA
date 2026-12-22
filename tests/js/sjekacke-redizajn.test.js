@@ -15,5 +15,5 @@ assert(/const jeOtv = \(k, def\)/.test(S) && /data-det="par:\$\{p\.id\}"/.test(S
 // filter linija ne mijenja plan
 assert(/'3d', 'lf'\]\.includes\(a\)\) planIzmjena\(p\)/.test(S) && /if \(a === 'lf'\) \{ filtL\[p\.id\] = el\.dataset\.v; render\(\); return; \}/.test(S));
 // novi projekat: sklopiva kartica, prazno stanje
-assert(/<details class="sl-nov" id="sl-nov" open>/.test(H) && /id="sl-izvor"/.test(H) && /id="sl-status"/.test(H) && /class="sl-prazno"/.test(S));
+assert(/<details class="sl-nov" id="sl-nov" open>/.test(H) && /izaberiNaKarti/.test(H) && !/id="sl-izvor"/.test(H) && /id="sl-status"/.test(H) && /class="sl-prazno"/.test(S));
 console.log('sjekacke redizajn ok');
