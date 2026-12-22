@@ -27,6 +27,19 @@ t('pad prema jugu: linije sjever–jug, razmak 60 m, cijela visina poligona', ()
   assert.ok(Math.abs(r.polja[0].ha - 1.2) < 0.01 && Math.abs(r.polja[4].sirina - 60) < 0.01);
 });
 
+t('najmanje po izohipsi: smjer prati stvarni pad, ravne linije, DEM smjer daje veću mjeru', () => {
+  const polje = () => ({ azimut: 100, nagib: 20 }); // ravna padina prema ESE
+  const r = S.slBiraSmjer(kvadrat, 40, 60, true, polje); // „DEM” je 60° pogrešan
+  assert.ok(r.az >= 95 && r.az <= 105, 'izabran smjer ~100°, a ne ' + r.az);
+  assert.ok(r.izo < 1 && r.izoDem > 100, 'po izohipsi ' + Math.round(r.izo) + ' m umjesto ' + Math.round(r.izoDem) + ' m');
+  const ok = S.slBiraSmjer(kvadrat, 100, 60, true, polje);
+  assert.strictEqual(ok.az, 100, 'tačan DEM smjer ostaje');
+  const ravno = S.slBiraSmjer(kvadrat, 40, 60, true, () => ({ azimut: 100, nagib: 3 }));
+  assert.ok(ravno.uk === 0 && ravno.izo === 0, 'nagib < 8 % — ništa se ne računa kao izohipsa');
+  const m = S.slIzoMjera([[pr(0, -100), pr(0, 100)]], () => ({ azimut: 90, nagib: 20 }));
+  assert.ok(Math.abs(m.izo - 200) < 1 && Math.abs(m.uk - 200) < 1, 'sjever–jug linija na padini prema istoku je cijela po izohipsi');
+});
+
 t('L1 počinje s lijeve strane gledano uzbrdo', () => {
   // pad na jug → uzbrdo je sjever → lijevo je zapad
   const r = S.slLinije(kvadrat, 180, 60);

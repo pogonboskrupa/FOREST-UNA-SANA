@@ -205,6 +205,38 @@ function slIzoDijelovi(uzorci) {
   }
   return out;
 }
+// „Najmanje po izohipsi”: linije ostaju PARALELNE I RAVNE (lako se organizuje i prati kompasom), a bira se smjer koji
+// najmanje dužine linija vodi po izohipsi. polje(la, lo) → {azimut, nagib} lokalnog pada ili null. Mjera = dužina (m) prave
+// linije čiji pravac odstupa > 45° od pada (nagib < 8 % se ne broji — tu je smjer slobodan), uzorak svakih ~40 m.
+function slIzoMjera(parovi, polje, korak) {
+  korak = korak || 40; let izo = 0, uk = 0, zd = 0;
+  for (const [A, B] of parovi) {
+    const len = slDuzina([A, B]), n = Math.max(1, Math.round(len / korak)), az = slAzimut(A, B);
+    for (let j = 0; j < n; j++) {
+      const t = (j + 0.5) / n, s = polje(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t);
+      if (!s || !(s.nagib >= SL_NAGIB_MIN)) continue;
+      const dv = slOdstupanje(az, s.azimut); uk += len / n; zd += dv * len / n; if (dv > 45) izo += len / n;
+    }
+  }
+  return { izo, uk, dev: uk ? zd / uk : 0 };
+}
+// Kandidati az0 ± opseg (korak 5°). Najmanja mjera po izohipsi pobjeđuje; kad je razlika zanemarljiva (≤ 3 % ili 30 m),
+// prednost ima smjer čije linije u prosjeku najbolje prate pad (manji srednji otklon), pa bliži DEM padu, pa manje linija. Vraća i mjeru za sam DEM smjer (za poređenje u panelu).
+function slBiraSmjer(ring, az0, razmak, opt, polje, opseg, korak) {
+  opseg = opseg == null ? 60 : opseg; korak = korak || 5;
+  const lista = [];
+  for (let k = -opseg; k <= opseg; k += korak) {
+    const az = ((az0 + k) % 360 + 360) % 360, r = slLinije(ring, az, razmak, opt, [], false);
+    const m = slIzoMjera(r.linije.map(l => [l.dno, l.vrh]), polje);
+    lista.push({ az, k, izo: m.izo, uk: m.uk, dev: m.dev, n: new Set(r.linije.map(l => l.k)).size });
+  }
+  if (!lista.length) return null;
+  const naj = Math.min(...lista.map(x => x.izo)), prag = Math.max(30, 0.03 * Math.max(...lista.map(x => x.uk), 1));
+  const dobri = lista.filter(x => x.izo <= naj + prag).sort((x, y) => (Math.round(x.dev) - Math.round(y.dev)) || Math.abs(x.k) - Math.abs(y.k) || x.n - y.n);
+  const b = dobri[0], dem = lista.find(x => x.k === 0) || b;
+  return { az: b.az, izo: b.izo, uk: b.uk, n: b.n, azDem: az0, izoDem: dem.izo, ukDem: dem.uk, nDem: dem.n, lista };
+}
+
 // Lepeza: svaka linija prava kroz svoje sjeme (sredinu), ali sa svojim smjerom pada.
 // zeljeni[i] = pad u pojasu linije (°); pola[i] = najveća udaljenost sjemena od kraja (m).
 // Susjedi smiju odstupati najviše Δ = asin(0,4·razmak / h): na kraju linije razmak
@@ -734,7 +766,7 @@ function slSpojiProjekte(lok, dol) {
   return { p: baza, azurirano, planDolazni };
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDijelovi, slOrijentacija, slRedoslijed, slSpojiLinije, slSpojiGeo, slSpojiGlatko, slProduzi, slPoljaPadine, slTrakeMreza, slZonaStrane, slSpojiProjekte, slPartija, slTrakaObris, slPadineMreza, slGranicaLinija, slRazdijeli, slDoRuba, slUgaoRazlika, slUprosti, slPodijeli, slSpojiTrake, slTrakeULinije, slAzimut, slOdstupanje, slOcjenaPravca, slLepeza, slMinRazmak, slLinijaKroz, slPoljaTeren, slUnutra, slGeo, slDuzina, slLinije, slRaspored, slPresjek, slTraka, slDominantniPad, slVodic, slLokalno };
+if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoMjera, slBiraSmjer, slIzoDijelovi, slOrijentacija, slRedoslijed, slSpojiLinije, slSpojiGeo, slSpojiGlatko, slProduzi, slPoljaPadine, slTrakeMreza, slZonaStrane, slSpojiProjekte, slPartija, slTrakaObris, slPadineMreza, slGranicaLinija, slRazdijeli, slDoRuba, slUgaoRazlika, slUprosti, slPodijeli, slSpojiTrake, slTrakeULinije, slAzimut, slOdstupanje, slOcjenaPravca, slLepeza, slMinRazmak, slLinijaKroz, slPoljaTeren, slUnutra, slGeo, slDuzina, slLinije, slRaspored, slPresjek, slTraka, slDominantniPad, slVodic, slLokalno };
 
 (function () {
   if (typeof window === 'undefined' || typeof L === 'undefined' || typeof map === 'undefined') return;
@@ -1029,7 +1061,49 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
   }
   // površina partije: stvarne linije se računaju kao da dosežu granicu
   const trake = d => { status('⏳ Površine partija…'); return slPoljaTeren(d.ring, d.linije.filter(x => !x.dio).sort((a, b) => a.k - b.k).map(slGeo)); };
+  // Polje pada za poligon: rešetka (korak ≥ 40 m, ≤ ~700 ćelija) zaglađenog pada iz DEM-a, pretraga najbliže ćelije.
+  async function padPolje(ring) {
+    const lat0 = ring.reduce((a, q) => a + q[0], 0) / ring.length, lon0 = ring.reduce((a, q) => a + q[1], 0) / ring.length, L = slLokalno(lat0, lon0);
+    const xy = ring.map(q => L.u(q[0], q[1])), xs = xy.map(q => q[0]), ys = xy.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const korak = Math.max(40, Math.ceil(Math.sqrt((x1 - x0) * (y1 - y0) / 700) / 10) * 10), nx = Math.floor((x1 - x0) / korak) + 1, ny = Math.floor((y1 - y0) / korak) + 1;
+    const celije = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = L.n(x0 + i * korak, y0 + j * korak); if (slUnutra(q, ring)) celije.push({ i, j, q }); }
+    const g = new Map(); let ima = 0;
+    for (let k = 0; k < celije.length; k += 6) {
+      const dio = celije.slice(k, k + 6), r = await Promise.all(dio.map(c => padGlatko(c.q).catch(() => null)));
+      dio.forEach((c, t) => { if (r[t]) { g.set(c.j * nx + c.i, r[t]); ima++; } });
+    }
+    const polje = (la, lo) => {
+      const [x, y] = L.u(la, lo), i = Math.round((x - x0) / korak), j = Math.round((y - y0) / korak);
+      for (let r = 0; r <= 2; r++) {
+        let naj = null, nd = Infinity;
+        for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+          const v = g.get((j + dj) * nx + (i + di)); if (!v || (Math.max(Math.abs(di), Math.abs(dj)) !== r)) continue;
+          const d = di * di + dj * dj; if (d < nd) { nd = d; naj = v; }
+        }
+        if (naj) return naj;
+      }
+      return null;
+    };
+    return { polje, ima, ukupno: celije.length };
+  }
+  // Plan „najmanje po izohipsi”: p.az postaje smjer s najmanje dužine linija po izohipsi (±60° od DEM pada);
+  // rezultat se pamti po (razmak, opt, DEM pad, oblik) pa promjena ručnog smjera ili brisanje linije ne traži ponovni račun.
+  async function minIzo(p) {
+    const az0 = p.azDem != null ? p.azDem : p.az;
+    const kljuc = [p.razmak, p.opt !== false ? 1 : 0, az0, p.ring.length, p.ring[0].join(',')].join('|');
+    if (p.minIzo && p.minIzo.kljuc === kljuc) return;
+    status('⏳ Tražim smjer s najmanje linija po izohipsi…');
+    const { polje, ima, ukupno } = await padPolje(p.ring);
+    if (!ukupno || ima < Math.max(3, 0.3 * ukupno)) { p.minIzo = { kljuc, nema: true }; showToast('⚠ Nema DEM-a za ovo područje — ostaje smjer pada'); return; }
+    const r = slBiraSmjer(p.ring, az0, p.razmak, p.opt !== false, polje);
+    if (!r) { p.minIzo = { kljuc, nema: true }; return; }
+    p.az = r.az;
+    p.minIzo = { kljuc, az: r.az, azDem: az0, izo: Math.round(r.izo), izoDem: Math.round(r.izoDem), uk: Math.round(r.uk), ukDem: Math.round(r.ukDem), n: r.n, nDem: r.nDem };
+  }
   async function generisi(p) {
+    if (p.plan === 'minizo' && !p.zona && !(p.prikaz === 'padine' && p.padine && p.padine.dijelovi.length > 1)) { const prije = p.az; await minIzo(p); if (p.az !== prije) p.izbrisane = []; }
     const r = slLinije(p.ring, p.az, p.razmak, p.opt !== false, p.izbrisane, false);
     // id = položaj linije (ne redni broj) → status i radnik ostaju uz liniju i kad se prenumeriše
     const stari = new Map((p.linije || []).map(x => [x.id, x]));
@@ -1578,12 +1652,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
           <button class="sl-st" data-a="st" data-id="${p.id}" data-l="${lin.id}" style="--c:${s.c}">${s.t}</button>
           <button class="sl-vodi" data-a="vodi" data-id="${p.id}" data-l="${lin.id}" aria-label="Vodi me">${ik('vodi')}</button>
           <input placeholder="radnik" value="${esc(lin.radnik)}" data-a="radnik" data-id="${p.id}" data-l="${lin.id}" maxlength="24"></div>`; }).join('') || '<div class="sl-lin-prazno">Nema linija s ovim statusom.</div>'}</div></details>
-        <details class="sl-det" data-det="par:${p.id}"${jeOtv('par:' + p.id, false) ? ' open' : ''}><summary>${ik('lom', 17)} Raspored linija<small>${p.razmak} m · ${altAktivan(p) ? 'po padinama' : 'pad ' + p.az + '°'} · ${p.plan === 'teren' ? 'lepeza' : 'paralelne'}</small></summary>
+        <details class="sl-det" data-det="par:${p.id}"${jeOtv('par:' + p.id, false) ? ' open' : ''}><summary>${ik('lom', 17)} Raspored linija<small>${p.razmak} m · ${altAktivan(p) ? 'po padinama' : 'pad ' + p.az + '°'} · ${p.plan === 'teren' ? 'lepeza' : p.plan === 'minizo' ? 'najmanje po izohipsi' : 'paralelne'}</small></summary>
           <div class="sl-det-b">
         <div class="sl-param">
           <label>Širina sjekačke linije <span><input type="number" min="10" max="200" step="5" value="${p.razmak}" data-a="razmak" data-id="${p.id}"> m</span><small>pojas jedne sjekačke partije ≈ 2 visine stabla</small></label>
           <div class="sl-cipovi">${[40, 50, 60, 70, 80].map(v => `<button data-a="raz" data-v="${v}" data-id="${p.id}" class="${v === p.razmak ? 'on' : ''}">${v} m</button>`).join('')}</div>
-          <label>Plan linija <select data-a="plan" data-id="${p.id}"><option value="paralelno"${p.plan !== 'teren' ? ' selected' : ''}>paralelne (jedan smjer pada)</option><option value="teren"${p.plan === 'teren' ? ' selected' : ''}>lepeza po terenu (svaka svoj pad)</option></select></label>
+          <label>Plan linija <select data-a="plan" data-id="${p.id}"><option value="paralelno"${p.plan !== 'teren' ? ' selected' : ''}>paralelne (jedan smjer pada)</option><option value="minizo"${p.plan === 'minizo' ? ' selected' : ''}>najmanje po izohipsi (optimalan smjer, ravne linije)</option><option value="teren"${p.plan === 'teren' ? ' selected' : ''}>lepeza po terenu (svaka svoj pad)</option></select></label>${minIzoHtml(p)}
           <label>Brojanje <select data-a="brojanje" data-id="${p.id}"><option value="L"${p.brojanje !== 'D' ? ' selected' : ''}>s lijeva nadesno (gledano uzbrdo)</option><option value="D"${p.brojanje === 'D' ? ' selected' : ''}>s desna nalijevo (gledano uzbrdo)</option></select></label>
           <label class="sl-chk"><input type="checkbox" data-a="opt" data-id="${p.id}"${p.opt !== false ? ' checked' : ''}> Bez malih linija <small>rubne partije i zadnja partija prilagođene obliku poligona</small></label>
           ${altAktivan(p) ? '' : `<label>Smjer pada <span><button data-a="az-" data-id="${p.id}">−5°</button><input type="number" min="0" max="359" value="${p.az}" data-a="az" data-id="${p.id}">°<button data-a="az+" data-id="${p.id}">+5°</button></span><small>${p.azDem != null ? 'DEM: ' + p.azDem + '° (' + strana(p.azDem) + '), nagib ~' + Math.round(p.nagibSt) + '°' : 'bez DEM-a'}</small></label>`}
@@ -1654,6 +1728,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
   const STRANE = ['S', 'SI', 'I', 'JI', 'J', 'JZ', 'Z', 'SZ'];
   const strana = az => STRANE[Math.round(az / 45) % 8]; // ekspozicija = smjer u kojem padina gleda (= smjer pada)
   const altAktivan = p => p.prikaz === 'padine' && p.padine && p.padine.dijelovi.length > 1;
+  // Sažetak plana „najmanje po izohipsi”: dužina linija po izohipsi (m) za DEM smjer i za izabrani smjer.
+  function minIzoHtml(p) {
+    if (p.plan !== 'minizo' || altAktivan(p) || p.zona) return p.plan === 'minizo' ? '<small class="sl-nap">Plan „najmanje po izohipsi” radi za osnovni prikaz bez podjele; ovdje ostaje smjer pada.</small>' : '';
+    const m = p.minIzo; if (!m) return '';
+    if (m.nema) return '<small class="sl-nap">DEM nije dostupan — ostaje smjer pada.</small>';
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0, isti = m.az === m.azDem;
+    return `<div class="sl-minizo"><b>${ik('lom', 15)} Smjer ${m.az}°${isti ? ' (= pad iz DEM-a)' : ' umjesto ' + m.azDem + '° (DEM)'}</b>
+      <span>po izohipsi: <b>${fmt(m.izo)} m</b> (${pct(m.izo, m.uk)} %)${isti ? '' : ` · bilo ${fmt(m.izoDem)} m (${pct(m.izoDem, m.ukDem)} %)`}</span>
+      <small>${m.n} ${m.n === 1 ? 'linija' : 'linija'} · sve su ravne i paralelne, prate se kompasom. Smjer se može ručno promijeniti ispod.</small></div>`;
+  }
   const imeP = (d, i) => 'P' + (i + 1) + ' · ' + strana(d.azDem != null ? d.azDem : d.az);
   const brojIzbrisanih = p => (p.izbrisane || []).length + (p.padine ? p.padine.dijelovi.reduce((a, d) => a + (d.izbrisane || []).length, 0) : 0);
   // Linija se briše upisom ključa u listu izbrisanih svog izvora (osnovni plan, padina ili drugi pad) — "Vrati obrisane" je vraća.
@@ -1746,7 +1830,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoDij
     if (a === 'radnik') { const lin = p.linije.find(x => x.id === el.dataset.l); lin.radnik = el.value.trim().slice(0, 24); dodirni(lin); sacuvaj(p); return; }
     if (a === 'razmak') p.razmak = Math.max(10, Math.min(200, Number(el.value) || 60));
     if (a === 'az') p.az = ((Math.round(Number(el.value)) || 0) % 360 + 360) % 360;
-    if (a === 'plan') { p.plan = el.value === 'teren' ? 'teren' : 'paralelno'; await generisi(p); sacuvaj(p); crtaj(); render(); return; } // ključevi isti → brisanja i statusi ostaju
+    if (a === 'plan') {
+      const stari = p.plan, novi = el.value === 'teren' ? 'teren' : el.value === 'minizo' ? 'minizo' : 'paralelno';
+      p.plan = novi;
+      if (stari === 'minizo' && novi !== 'minizo') { delete p.minIzo; if (p.azDem != null && p.az !== p.azDem) { p.az = p.azDem; p.izbrisane = []; } } // nazad na pad iz DEM-a
+      await generisi(p); sacuvaj(p); crtaj(); render(); return;
+    } // ključevi isti → brisanja i statusi ostaju
     if (a === 'brojanje') { p.brojanje = el.value === 'D' ? 'D' : 'L'; await generisi(p); sacuvaj(p); crtaj(); render(); return; } // brojanje ne mijenja linije
     if (a === 'opt') p.opt = !!el.checked;
     ocistiIzbrisane(p); // ključevi obrisanih važe samo za iste parametre
