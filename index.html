@@ -2288,6 +2288,11 @@ body.sl-uredi #sl-ured { display: block; }
 .uk-leg-red span small { display: inline; margin-left: 4px; }
 .uk-leg-red span > small:only-child { display: block; }
 .uk-leg-red b { font-variant-numeric: tabular-nums; color: #cfe3d8; font-size: 12px; }
+.sas { margin: 8px 0 2px; padding: 9px 10px; border-radius: 12px; background: rgba(22,163,74,.09); border: 1px solid rgba(74,222,128,.22); } .sas > small { display: block; margin-top: 6px; font-size: 10.5px; line-height: 1.4; color: #94a3b8; }
+.sas > small:first-child { margin-top: 0; }
+.sas-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .sas-kpi b { display: block; font-size: 17px; color: #f0fdf4; font-variant-numeric: tabular-nums; } .sas-kpi small { display: block; font-size: 10.5px; line-height: 1.25; color: #a7bfb2; }
+.sas-traka { display: flex; gap: 1px; height: 10px; border-radius: 5px; overflow: hidden; margin: 8px 0 5px; }
+.sas-leg { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; color: #cbd5e1; } .sas-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; } .sas-leg b { color: #f0fdf4; }
 .uk-izvor { font-size: 11px; color: var(--pn-dim); line-height: 1.45; margin: 6px 0 0; }
 .uk-status { font-size: 11.5px; color: #fbbf24; margin-top: 4px; }
 .uk-naziv { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; font: 800 12px 'DM Sans', Arial, sans-serif; color: #fff; letter-spacing: .3px;
@@ -3202,6 +3207,18 @@ body.t3-izbor #map { cursor:crosshair; }
         <label class="uk-kl">Prozirnost ispune <input type="range" min="5" max="70" id="uk-granice-op" oninput="USKSlojevi.prozirnost('granice',this.value)"></label>
         <div id="uk-granice-leg"></div><div id="uk-granice-status" class="uk-status"></div>
         <p class="uk-izvor">Gradovi Bihać, Cazin i Bosanska Krupa; općine Bosanski Petrovac, Bužim, Ključ, Sanski Most i Velika Kladuša — administrativne granice iz OpenStreetMap-a (© OSM saradnici, ODbL). Dodir na općinu: naziv i površina.</p>
+      </div>
+      <div class="loc-row"><span>🌲 Visina krošnje</span><div class="loc-switch" id="uk-visina-switch" onclick="USKSlojevi.prekidac('visina')"></div></div>
+      <div id="uk-visina-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-visina-op" oninput="USKSlojevi.prozirnost('visina',this.value)"></label>
+        <div id="uk-visina-leg"></div><div id="uk-visina-status" class="uk-status"></div>
+        <p class="uk-izvor">Procjena gornje visine sastojine: Meta / WRI Canopy Height Maps v2 (CC BY 4.0), snimci različitih godina. Greška nekoliko metara, visoke sastojine često podcijenjene — za poređenje odsjeka, ne za zapreminu ili doznaku. Dodir na odsjek: prosjek i raspodjela.</p>
+      </div>
+      <div class="loc-row"><span>🎄 Četinari / lišćari</span><div class="loc-switch" id="uk-cet-switch" onclick="USKSlojevi.prekidac('cet')"></div></div>
+      <div id="uk-cet-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-cet-op" oninput="USKSlojevi.prozirnost('cet',this.value)"></label>
+        <div id="uk-cet-leg"></div><div id="uk-cet-status" class="uk-status"></div>
+        <p class="uk-izvor">Udio četinara izračunat iz zimskih Sentinel-2 snimaka (2018–2026, © Copernicus): četinari zimi ostaju zeleni. Ne razlikuje smrču, jelu i bor; ariš se vidi kao lišćar, a bršljan i zimzeleno grmlje mogu povećati udio. U mješovitim sastojinama udio četinara je često precijenjen. Slaganje s kartom Copernicus LC100: četinari 97 %, lišćari 95 %.</p>
       </div>
       <div class="loc-row"><span>🟫 Pedološka karta (FAO / HWSD)</span><div class="loc-switch" id="uk-tlo-switch" onclick="USKSlojevi.prekidac('tlo')"></div></div>
       <div id="uk-tlo-opts" class="uk-opts" style="display:none">
@@ -6550,7 +6567,7 @@ function _kmlPopupHtml(layer) {
     otv = layer._kmlIsPolygon && window.USFOtv ? USFOtv.zaSloj(layer) : null;
     if (otv) redovi.splice(1, 0, ['Otvorenost ŠKP', otv.t + ' · ' + otv.pct.toLocaleString('bs-BA') + ' % u zoni · Ø ' + (otv.sr >= 3000 ? '> 3 km' : otv.sr + ' m')]);
     else if (layer._kmlIsPoint) { const ll = layer.getLatLng(); redovi.unshift(['Koordinate', ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5)]); }
-    else if (layer.getLatLngs) { const l = layer.getLatLngs().flat(3); let d = 0; for (let i = 1; i < l.length; i++) d += l[i - 1].distanceTo(l[i]); redovi.unshift(['Dužina', d >= 1000 ? (d / 1000).toFixed(2) + ' km' : Math.round(d) + ' m']); }
+    else if (layer.getLatLngs && !layer._kmlIsPolygon) { const l = layer.getLatLngs().flat(3); let d = 0; for (let i = 1; i < l.length; i++) d += l[i - 1].distanceTo(l[i]); redovi.unshift(['Dužina', d >= 1000 ? (d / 1000).toFixed(2) + ' km' : Math.round(d) + ' m']); }
   } catch(e) {}
   const dugmad = [];
   if (layer._kmlIsPolygon && sloj && !sloj._ugradjeno) dugmad.push({ t: '📝 Atributi', on: `_kmlAtribUredi(${id})`, v: 'glavno' });
@@ -6564,11 +6581,13 @@ function _kmlPopupHtml(layer) {
   if (sloj && !sloj._ugradjeno) dugmad.push({ t: '✏ Uredi', on: `_kmlUrediMeni(${id})` });
   // poligon (odjel/odsjek) se ne briše iz kartice — brisanje ostaje za linije/tačke (i projekat Sjekačkih linija)
   if (sloj && !sloj._ugradjeno && !layer._kmlIsPolygon) dugmad.push({ t: '🗑 Obriši', on: `_kmlObrisiObjekat(${id})`, v: 'opasno' });
-  return _popKartica({ ikona, boja: layer.options && layer.options.color, naslov: layer._kmlName, tip, meta: sloj ? sloj.name : '', redovi, opis: layer._kmlIsPolygon ? '' : _kmlOpisHtml(layer._kmlDesc, sloj && sloj.name), dugmad });
+  return _popKartica({ ikona, boja: layer.options && layer.options.color, naslov: layer._kmlName, tip, meta: sloj ? sloj.name : '', redovi, opis: layer._kmlIsPolygon ? '' : _kmlOpisHtml(layer._kmlDesc, sloj && sloj.name), vise: layer._kmlIsPolygon && window.USFSastojina ? '<div class="sas-host"></div>' : '', dugmad });
 }
 function _kmlOpenPopup(layer, latlng) {
   const pop = L.popup({ maxWidth: Math.min(440, window.innerWidth - 40), minWidth: Math.min(300, window.innerWidth - 40), className: 'pk-pop' }).setLatLng(layer._kmlIsPoint ? layer.getLatLng() : latlng).setContent(_kmlPopupHtml(layer)).openOn(map);
   _popPopuniSlike(pop.getElement());
+  const sas = pop.getElement() && pop.getElement().querySelector('.sas-host'); // visina krošnje i četinari (offline raster)
+  if (sas) { try { USFSastojina.popuni(sas, USFSastojina.prsteniGj(layer.toGeoJSON())).then(() => { if (map.hasLayer(pop)) { pop._updateLayout(); pop._updatePosition(); pop._adjustPan(); } }); } catch(e) {} } // kartica je narasla — ne pop.update(), on vraća početni HTML
 }
 // Zašto proximity fallback: karta radi u canvas modu (preferCanvas:true).
 // Kad Požari tačke (viši pane) budu dodane, njihov canvas hvata DOM klik na
@@ -9369,7 +9388,7 @@ const _SUM_SWITCH_ID = { pokrivac: 'sum-pokrivac-switch', gubitak: 'sum-gubitak-
 function _tematskiUkljuceni() {
   const out = [];
   try { Object.keys(_SUM_LAYERS).forEach(k => { if (_sumOn(k)) out.push('sum:' + k); }); } catch(e) {}
-  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
+  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
   return out;
 }
@@ -14146,6 +14165,7 @@ window.addEventListener('load', () => {
 <script src="static/js/nagib-poligon.js"></script>
 <script src="static/js/tacke.js"></script>
 <script src="static/js/zima.js"></script>
+<script src="static/js/sastojina.js"></script>
 <script src="static/js/usk-slojevi.js"></script>
 <script src="static/js/tlo-potkornjak.js"></script>
 <script src="static/js/vegetacija.js"></script>

@@ -331,12 +331,13 @@ async function _odjelIzvjestajZa(o) {
   try { const [lo, la] = turf.centroid(o.gj).geometry.coordinates, m = typeof wgsToMGI5 === 'function' ? wgsToMGI5(la, lo) : null; _odjelRez.centar = m ? 'MGI5 Y ' + m.y + ', X ' + m.x : la.toFixed(5) + ', ' + lo.toFixed(5); } catch (e) {}
   _odjelModal().classList.add('show');
   _odjelRender();
-  const [teren, por] = await Promise.all([
+  const [teren, por, sast] = await Promise.all([
     _odjelTeren(o.gj).catch(e => ({ greska: e.message })),
-    _odjelPoremecaji(o.gj).catch(e => ({ greska: e.message }))
+    _odjelPoremecaji(o.gj).catch(e => ({ greska: e.message })),
+    window.USFSastojina ? USFSastojina.zaPrstene(USFSastojina.prsteniGj(o.gj)).then(USFSastojina.html).catch(() => '') : ''
   ]);
   if (_odjelAkt !== o) return;
-  Object.assign(_odjelRez, { teren, por, poz: _odjelPozari(o), alarmi: _odjelAlarmiIzKesa(o), ucitava: false });
+  Object.assign(_odjelRez, { teren, por, sast, poz: _odjelPozari(o), alarmi: _odjelAlarmiIzKesa(o), ucitava: false });
   _odjelRender();
 }
 async function _odjelSusenjeRacunaj() {
@@ -377,7 +378,7 @@ function _odjelRender() {
     : !al.length ? '<div class="om-gr">Nema alarma u zadnjih 30 dana.</div>'
     : red('Alarma (30 dana)', al.length) + red('Zadnji', String(al[0].dt).slice(0, 10));
   el.innerHTML = `<div class="om-head"><div><div class="om-ime">📊 ${_escHtml(r.ime)}</div><div class="om-pod">${_escHtml(r.izvor)}${r.centar ? ' · centar ' + r.centar : ''}</div></div><button class="om-x" onclick="_odjelZatvori()">✕</button></div>
-    ${kpis}${kartica('⛰ Teren', teren)}${kartica('🪵 Poremećaji šume (Landsat)', por)}${kartica('🔥 Požari — zadnjih 12 mjeseci', poz)}${kartica('🟨 Sušenje', sus)}${kartica('🔔 Nove promjene (GFW alarmi)', alarmi)}
+    ${kpis}${kartica('⛰ Teren', teren)}${window.USFSastojina ? kartica('🌲 Sastojina (satelitska procjena)', r.sast == null ? cekaj : r.sast || '<div class="om-gr">Nema podataka (van Unsko-sanskog kantona).</div>') : ''}${kartica('🪵 Poremećaji šume (Landsat)', por)}${kartica('🔥 Požari — zadnjih 12 mjeseci', poz)}${kartica('🟨 Sušenje', sus)}${kartica('🔔 Nove promjene (GFW alarmi)', alarmi)}
     <div class="om-akcije"><button class="om-btn" onclick="_odjelSlikaAkt()">🖼 Sačuvaj sliku</button><button class="om-btn ${_odjelPracen(_odjelAkt) ? 'on' : ''}" onclick="_odjelPratiToggle()">${_odjelPracen(_odjelAkt) ? '🔔 Praćen — isključi' : '🔔 Prati odjel'}</button></div>
     ${_izvozDugmad('odjel', ['kml', 'csv'])}`;
 }

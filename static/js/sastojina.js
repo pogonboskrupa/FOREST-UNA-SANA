@@ -1,0 +1,165 @@
+// Visina krošnje (Meta CHMv2, 95. percentil, 10 m → 19,1 m mercator ≈ 13,7 m na terenu) i udio četinara (zimski
+// Sentinel-2 NDVI) za Unsko-sanski kanton. Fajlovi su u static/data (APK), pa rade bez interneta; prave ih
+// tools/visina_priprema.py i tools/cetinari_priprema.py. Oba rastera su EPSG:3857 na ISTOJ mreži (piksel = z13),
+// pa pločice idu direktno po pikselima, bez reprojekcije. Vrijednost 255 = nema podatka / van kantona.
+(function (root) {
+  'use strict';
+  const O = 20037508.342789244, NEMA = 255, B = 256;
+  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif' };
+  const SUMA_OD = 5; // m — niže od ovoga se ne računa kao sastojina
+  const VISINE = [ // od, do (m, do nije uključeno)
+    { od: 2, do: 5, boja: [254, 240, 138], naziv: '2–5 m', opis: 'podmladak, šikara' },
+    { od: 5, do: 10, boja: [190, 227, 120], naziv: '5–10 m', opis: 'mlada šuma' },
+    { od: 10, do: 15, boja: [110, 195, 95], naziv: '10–15 m', opis: '' },
+    { od: 15, do: 20, boja: [40, 150, 80], naziv: '15–20 m', opis: '' },
+    { od: 20, do: 25, boja: [10, 105, 85], naziv: '20–25 m', opis: '' },
+    { od: 25, do: 255, boja: [30, 58, 138], naziv: '≥ 25 m', opis: 'visoka sastojina' }
+  ];
+  const TIPOVI = [ // udio četinara u %
+    { od: 0, do: 30, boja: [217, 160, 60], naziv: 'Lišćari', opis: 'četinara < 30 %' },
+    { od: 30, do: 70, boja: [45, 170, 165], naziv: 'Mješovito', opis: '30–70 %' },
+    { od: 70, do: 101, boja: [22, 78, 50], naziv: 'Četinari', opis: '≥ 70 %' }
+  ];
+  const klasa = (lista, v) => v === NEMA || !(v >= 0) ? -1 : lista.findIndex(k => v >= k.od && v < k.do);
+
+  // ── Geometrija mreže (čiste funkcije, test sastojina.test.js) ─────────
+  const mx = lng => lng * O / 180;
+  const my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * O / Math.PI;
+  const piksel = (g, lat, lng) => [(mx(lng) - g.ox) / g.res, (g.oy - my(lat)) / g.res];
+  // Pikseli čiji je CENTAR u poligonu (scanline, par/nepar pa rupe rade) → fn(x, y). prsteni: [[[lat, lng], …], …]
+  function pikseliPoligona(g, prsteni, fn) {
+    const P = prsteni.map(r => r.map(([la, lo]) => piksel(g, la, lo)));
+    let y0 = Infinity, y1 = -Infinity;
+    P.forEach(r => r.forEach(q => { if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }));
+    for (let y = Math.max(0, Math.ceil(y0 - 0.5)); y <= Math.min(g.H - 1, Math.floor(y1 - 0.5)); y++) {
+      const c = y + 0.5, xs = [];
+      P.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > c) !== (b[1] > c)) xs.push(a[0] + (c - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); } });
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.max(0, Math.ceil(xs[k] - 0.5)); x <= Math.min(g.W - 1, Math.ceil(xs[k + 1] - 0.5) - 1); x++) fn(x, y);
+    }
+  }
+  // Zbir po odsjeku iz parova {v: visina, c: % četinara}; prosjek visine i četinara samo za piksele ≥ 5 m
+  function zbir(parovi) {
+    const kl = VISINE.map(() => 0); let n = 0, ima = 0, suma = 0, zv = 0, nc = 0, zc = 0, niza = 0;
+    for (const { v, c } of parovi) {
+      n++; if (v === NEMA) continue; ima++;
+      const k = klasa(VISINE, v); if (k < 0) niza++; else kl[k]++;
+      if (v >= SUMA_OD) { suma++; zv += v; if (c !== NEMA) { nc++; zc += c; } }
+    }
+    if (!ima) return null;
+    const cet = nc ? zc / nc : null;
+    return { n, pokriveno: ima / n, suma: suma / ima, bez: niza / ima, visina: suma ? zv / suma : null, klase: kl.map(x => x / ima), cet, tip: cet == null ? null : TIPOVI[klasa(TIPOVI, cet)].naziv, premalo: suma < 8 };
+  }
+  if (typeof module !== 'undefined') module.exports = { VISINE, TIPOVI, klasa, piksel, pikseliPoligona, zbir, my, mx };
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  // ── Čitanje: cijeli fajl u memoriji (komprimovan), blokovi 256×256 po potrebi ──
+  const izvori = {};
+  function ucitaj(k) {
+    if (izvori[k]) return izvori[k];
+    const p = izvori[k] = (async () => {
+      const G = await root.USFDeadtrees.ucitajLib(), r = await fetch(FAJL[k]);
+      if (!r.ok) throw new Error('nema podataka (' + r.status + ')');
+      const t = await G.fromArrayBuffer(await r.arrayBuffer()), n = await t.getImageCount(), nivoi = [];
+      const i0 = await t.getImage(0), [ox, oy] = i0.getOrigin(), res = i0.getResolution()[0], W0 = i0.getWidth();
+      for (let i = 0; i < n; i++) { const im = await t.getImage(i); nivoi.push({ im, ox, oy, res: res * W0 / im.getWidth(), W: im.getWidth(), H: im.getHeight(), kes: new Map() }); }
+      return nivoi;
+    })();
+    p.catch(() => { delete izvori[k]; });
+    return p;
+  }
+  function blok(g, bx, by) {
+    if (bx < 0 || by < 0 || bx * B >= g.W || by * B >= g.H) return Promise.resolve(null);
+    const kl = bx + ',' + by; let p = g.kes.get(kl);
+    if (p) { g.kes.delete(kl); g.kes.set(kl, p); return p; }
+    const w = Math.min(B, g.W - bx * B), h = Math.min(B, g.H - by * B);
+    p = g.im.readRasters({ window: [bx * B, by * B, bx * B + w, by * B + h], samples: [0], interleave: false }).then(r => ({ d: r[0], w, h }));
+    p.catch(() => g.kes.delete(kl));
+    g.kes.set(kl, p); if (g.kes.size > 96) g.kes.delete(g.kes.keys().next().value); // ≤ ~6 MB po nivou
+    return p;
+  }
+  async function prozor(g, x0, y0, x1, y1) { // [x0, x1) × [y0, y1) → vrijednost(x, y)
+    const m = new Map(), z = [];
+    for (let by = Math.floor(y0 / B); by * B < y1; by++) for (let bx = Math.floor(x0 / B); bx * B < x1; bx++) z.push(blok(g, bx, by).then(b => { if (b) m.set(bx + ',' + by, b); }));
+    await Promise.all(z);
+    return (x, y) => { const b = m.get((x >> 8) + ',' + (y >> 8)); return b ? b.d[(y & 255) * b.w + (x & 255)] : NEMA; };
+  }
+
+  // ── Sloj ─────────────────────────────────────────────────────────────
+  function napraviSloj(k, opc) {
+    const lista = k === 'visina' ? VISINE : TIPOVI, pal = new Uint8ClampedArray(256 * 4);
+    for (let v = 0; v < 255; v++) { const i = klasa(lista, v); if (i >= 0) pal.set([...lista[i].boja, 255], v * 4); }
+    const Sloj = L.GridLayer.extend({
+      createTile(c, done) {
+        const cv = document.createElement('canvas'), T = 256; cv.width = cv.height = T;
+        ucitaj(k).then(async niv => {
+          const resPl = 2 * O / 2 ** c.z / T; // m po pikselu pločice
+          let g = niv[0]; for (const q of niv) if (q.res <= resPl * 1.01 && q.res > g.res) g = q;
+          const X0 = (c.x * T * resPl - O - g.ox) / g.res, Y0 = (g.oy - (O - c.y * T * resPl)) / g.res, s = resPl / g.res;
+          if (X0 >= g.W || Y0 >= g.H || X0 + T * s <= 0 || Y0 + T * s <= 0) return done(null, cv);
+          const f = await prozor(g, Math.floor(X0), Math.floor(Y0), Math.ceil(X0 + T * s), Math.ceil(Y0 + T * s));
+          const ctx = cv.getContext('2d'), im = ctx.createImageData(T, T), p = im.data;
+          for (let y = 0; y < T; y++) {
+            const sy = Math.floor(Y0 + (y + 0.5) * s);
+            for (let x = 0; x < T; x++) { const v = f(Math.floor(X0 + (x + 0.5) * s), sy) * 4, o = (y * T + x) * 4; p[o] = pal[v]; p[o + 1] = pal[v + 1]; p[o + 2] = pal[v + 2]; p[o + 3] = pal[v + 3]; }
+          }
+          ctx.putImageData(im, 0, 0); done(null, cv);
+        }).catch(e => { if (opc && opc.onGreska) opc.onGreska(e); done(e, cv); });
+        return cv;
+      }
+    });
+    return new Sloj({ minZoom: 8, maxZoom: 22, updateWhenIdle: false, ...opc });
+  }
+
+  // ── Očitanja ─────────────────────────────────────────────────────────
+  async function naTacki(lat, lng) {
+    const [a, b] = await Promise.all([ucitaj('visina'), ucitaj('cet')]), g = a[0], [x, y] = piksel(g, lat, lng).map(Math.floor);
+    if (x < 0 || y < 0 || x >= g.W || y >= g.H) return null;
+    const [f, h] = await Promise.all([prozor(g, x, y, x + 1, y + 1), prozor(b[0], x, y, x + 1, y + 1)]), v = f(x, y);
+    return v === NEMA ? null : { v, c: h(x, y) };
+  }
+  async function zaPrstene(prsteni) {
+    const [a, b] = await Promise.all([ucitaj('visina'), ucitaj('cet')]), g = a[0], px = [];
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    pikseliPoligona(g, prsteni, (x, y) => { px.push([x, y]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+    if (!px.length) return null;
+    const [f, h] = await Promise.all([prozor(g, x0, y0, x1 + 1, y1 + 1), prozor(b[0], x0, y0, x1 + 1, y1 + 1)]);
+    return zbir(px.map(([x, y]) => ({ v: f(x, y), c: h(x, y) })));
+  }
+  function prsteniGj(gj) {
+    const g = gj.geometry || gj, pl = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : [];
+    return pl.flat().map(r => r.map(([lo, la]) => [la, lo]));
+  }
+
+  // ── HTML ─────────────────────────────────────────────────────────────
+  const rgb = b => 'rgb(' + b.join(',') + ')';
+  const br = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NAPOMENA = 'Procjena iz satelitskih snimaka, greška visine nekoliko metara. Za poređenje odsjeka, ne za zapreminu ili doznaku.';
+  function legenda(k) {
+    return (k === 'visina' ? VISINE : TIPOVI).map(q => `<div class="uk-leg-red"><i style="background:${rgb(q.boja)}"></i><span>${q.naziv}${q.opis ? ` <small>${q.opis}</small>` : ''}</span><b></b></div>`).join('');
+  }
+  function html(z) {
+    if (!z) return '';
+    if (!(z.pokriveno >= 0.5)) return '<div class="sas"><small>Visina krošnje: nema dovoljno podataka za ovaj poligon.</small></div>';
+    const bez = z.bez, traka = [{ u: bez, b: 'rgb(71,85,105)', n: 'bez drveća' }].concat(VISINE.map((q, i) => ({ u: z.klase[i], b: rgb(q.boja), n: q.naziv }))).filter(q => q.u >= 0.005);
+    return `<div class="sas"><div class="sas-kpi"><div><b>${z.visina == null ? '–' : br(z.visina) + ' m'}</b><small>Ø visina krošnje</small></div><div><b>${z.cet == null ? '–' : br(z.cet) + ' %'}</b><small>četinari${z.tip ? ' · ' + z.tip.toLowerCase() : ''}</small></div><div><b>${br(z.suma * 100)} %</b><small>pod šumom ≥ 5 m</small></div></div>
+      <div class="sas-traka">${traka.map(q => `<i style="flex:${q.u};background:${q.b}" title="${q.n}"></i>`).join('')}</div>
+      <div class="sas-leg">${traka.map(q => `<span><i style="background:${q.b}"></i>${q.n} <b>${br(q.u * 100)} %</b></span>`).join('')}</div>
+      <small>${z.premalo ? 'Mala površina — vrijednosti su nesigurne. ' : ''}${NAPOMENA}</small></div>`;
+  }
+  // Popuni <div class="sas-host"> u kartici poligona / izvještaju; van kantona ostaje prazan
+  async function popuni(el, prsteni) {
+    if (!el) return;
+    try { const h = html(await zaPrstene(prsteni)); if (el.isConnected) el.innerHTML = h; } catch (e) { if (el.isConnected) el.innerHTML = ''; console.warn('sastojina', e); }
+  }
+  function popup(at) {
+    return naTacki(at.lat, at.lng).then(r => {
+      if (!r) return;
+      const sum = r.v >= SUMA_OD, t = sum && r.c !== NEMA ? TIPOVI[klasa(TIPOVI, r.c)] : null;
+      L.popup({ maxWidth: 300, minWidth: 220, className: 'pk-pop' }).setLatLng(at).setContent(_popKartica({
+        ikona: '🌲', boja: '#16a34a', naslov: t ? t.naziv : sum ? 'Šuma' : r.v >= 2 ? 'Podmladak / šikara' : 'Bez drveća', tip: 'Sastojina', meta: 'satelitska procjena',
+        redovi: [['Visina krošnje', r.v >= 2 ? '~ ' + r.v + ' m' : '< 2 m']].concat(t ? [['Udio četinara', '~ ' + r.c + ' %']] : []), vise: '<div class="sas"><small>' + NAPOMENA + '</small></div>' })).openOn(map);
+    }).catch(() => {});
+  }
+  root.USFSastojina = { ucitaj, napraviSloj, naTacki, zaPrstene, prsteniGj, legenda, html, popuni, popup };
+})(typeof window !== 'undefined' ? window : globalThis);

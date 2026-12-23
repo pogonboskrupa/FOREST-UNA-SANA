@@ -2,7 +2,7 @@
 // Service Worker — Grmeč Navigator
 // Promijeni APP_VERSION pri svakom deploymentu → okida update
 // =====================================================================
-const APP_VERSION = '5.3.1';
+const APP_VERSION = '5.3.2';
 const APP_CACHE   = 'usf-app-v' + APP_VERSION;
 const TILE_CACHE  = 'usf-tiles-v1';
 const LIB_CACHE   = 'usf-lib-v1';
@@ -42,6 +42,7 @@ const APP_SHELL = [
   './static/fonts/dancing-script-latin-ext-700-normal.woff2',
   './static/js/nagib-poligon.js',
   './static/js/tacke.js',
+  './static/js/sastojina.js',
   './static/js/usk-slojevi.js',
   './static/js/zima.js',
   './static/js/tlo-potkornjak.js',

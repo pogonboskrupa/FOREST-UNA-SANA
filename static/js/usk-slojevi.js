@@ -12,7 +12,7 @@
   const fmtBr = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   const st = (() => {
-    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 } };
+    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 } };
     try { const s = JSON.parse(localStorage.getItem(KLJUC) || '{}'); for (const k in pod) Object.assign(pod[k], s[k] || {}); } catch (e) {}
     return pod;
   })();
@@ -22,7 +22,7 @@
     if (map.getPane('ukZimaPane')) return;
     // Zimski snimak je podloga (odmah iznad offline karte 210), granice i tlo
     // iznad podloge a ispod tragova (410); nazivi iznad svega tematskog.
-    [['ukZimaPane', 212], ['ukTloPane', 395], ['ukGranicePane', 405], ['ukNaziviPane', 468]].forEach(([p, z]) => {
+    [['ukZimaPane', 212], ['ukSastPane', 394], ['ukTloPane', 395], ['ukGranicePane', 405], ['ukNaziviPane', 468]].forEach(([p, z]) => {
       map.createPane(p); map.getPane(p).style.zIndex = String(z); map.getPane(p).style.pointerEvents = 'none';
     });
   }
@@ -197,9 +197,21 @@
     const [w, s, e, n] = p.obuhvat; map.fitBounds([[s, w], [n, e]]);
   }
 
+  // ── Visina krošnje i četinari (static/js/sastojina.js) ──────────────────
+  const sast = {};
+  function crtajSast(k) {
+    if (sast[k]) { map.removeLayer(sast[k]); sast[k] = null; }
+    if (!st[k].on || !root.USFSastojina) return;
+    const leg = document.getElementById('uk-' + k + '-leg'); if (leg) leg.innerHTML = root.USFSastojina.legenda(k);
+    status('uk-' + k + '-status', '');
+    sast[k] = root.USFSastojina.napraviSloj(k, { pane: 'ukSastPane', opacity: st[k].op / 100, bounds: L.latLngBounds([44.24, 15.71], [45.24, 16.92]),
+      onGreska: e => status('uk-' + k + '-status', '⚠ ' + (e.message || e)) }).addTo(map);
+  }
+
   function status(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
+  const SVI = ['granice', 'tlo', 'zima', 'visina', 'cet'];
   function uiSync() {
-    for (const k of ['granice', 'tlo', 'zima']) {
+    for (const k of SVI) {
       document.getElementById('uk-' + k + '-switch')?.classList.toggle('on', !!st[k].on);
       const o = document.getElementById('uk-' + k + '-opts'); if (o) o.style.display = st[k].on ? '' : 'none';
       const r = document.getElementById('uk-' + k + '-op'); if (r) r.value = st[k].op;
@@ -207,14 +219,19 @@
     const i = document.getElementById('uk-ispuna'); if (i) i.checked = st.granice.ispuna;
     const n = document.getElementById('uk-nazivi'); if (n) n.checked = st.granice.nazivi;
   }
-  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu };
+  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu, visina: () => crtajSast('visina'), cet: () => crtajSast('cet') };
   function prekidac(k, on) {
-    st[k].on = on === undefined ? !st[k].on : !!on; pamti(); uiSync(); CRTAJ[k]();
+    st[k].on = on === undefined ? !st[k].on : !!on;
+    // visina i četinari su obojene plohe na istom mjestu — uključen je jedan od njih
+    const drugi = k === 'visina' ? 'cet' : k === 'cet' ? 'visina' : null;
+    if (drugi && st[k].on && st[drugi].on) { st[drugi].on = false; CRTAJ[drugi](); }
+    pamti(); uiSync(); CRTAJ[k]();
   }
   function prozirnost(k, v) {
     st[k].op = Number(v); pamti();
     if (k === 'granice' && gSloj) gSloj.setStyle(stilOpc);
     if (k === 'tlo' && tloSloj) tloSloj.setOpacity(st.tlo.op / 100);
+    if (sast[k]) sast[k].setOpacity(st[k].op / 100);
     if (k === 'zima' && zimaSloj) zimaSloj.setOpacity(st.zima.op / 100);
   }
   function ispuna(on) { st.granice.ispuna = !!on; pamti(); if (gSloj) gSloj.setStyle(stilOpc); }
@@ -241,6 +258,8 @@
       });
       return out;
     });
+    // Visina / četinari: ispod odjela i KML-a, ispred tla
+    _kartaKlikIzvor(() => (st.visina.on || st.cet.on) && root.USFSastojina ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFSastojina.popup(at) }] : []);
     // Tlo: uvijek zadnje (ispod svega), samo kad je sloj uključen.
     _kartaKlikIzvor((ll) => {
       if (!st.tlo.on || !tloP) return [];
@@ -254,6 +273,6 @@
   root.USKSlojevi = { zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
   if (typeof L !== 'undefined' && imaKartu()) {
     panovi(); registruj(); uiSync();
-    for (const k of ['granice', 'tlo', 'zima']) if (st[k].on) CRTAJ[k]();
+    for (const k of SVI) if (st[k].on) CRTAJ[k]();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
