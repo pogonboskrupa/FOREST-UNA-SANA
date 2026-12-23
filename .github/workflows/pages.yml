@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.ponovo.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Web paket (isti kao u APK-u; pada ako fali offline fajl)
@@ -33,5 +33,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: android/app/src/main/assets
+      # GitHub ponekad par sekundi ne vidi upravo poslani paket ("No artifacts named github-pages") — drugi pokušaj
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: ponovo
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
