@@ -355,6 +355,16 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .rdm-stanje { margin:10px 0 4px; font-size:12px; color:#f59e0b; } .rdm-stanje.ok { color:#4ade80; }
 .rdm-note { font-size:10.5px; color:#80958a; margin-bottom:10px; }
 .rdm-sheet .ng-glavno:disabled { opacity:.45; }
+.rdz { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #16301f; } .rdz-n { flex:1; min-width:0; text-align:left; padding:8px 4px; border:0; background:none; color:#fecaca; font:inherit; font-size:13px; font-weight:700; } .rdz-n small { color:#80958a; font-weight:500; margin-left:4px; } .rdz-x { min-width:42px; min-height:40px; border-radius:10px; border:1px solid #334155; background:#0b1220; font:inherit; }
+.rd-prop { transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#0c4a6e; border:2px solid #fff; font-size:11px; box-shadow:0 1px 5px rgba(0,0,0,.55); } .rd-kisa { margin-top:8px; max-width:220px; }
+.rd-isk-red { display:flex; gap:6px; margin-top:8px; } .ul-red .rd-isk-red { grid-column:1 / -1; margin-top:0; } .rd-isk-red button { flex:1; min-height:44px; padding:8px 10px; border-radius:11px; border:1px solid #8b5cf6; background:rgba(109,40,217,.28); color:#ede9fe; font:inherit; font-size:13px; font-weight:700; } .rd-isk-red button + button { flex:0 0 auto; border-color:#334155; background:#0b1220; color:#cbd5e1; } .rd-isk-red small { display:block; font-size:10.5px; font-weight:500; color:#c4b5fd; }
+#rd-isk { position:fixed; z-index:640; left:10px; right:10px; max-width:440px; margin:0 auto; top:calc(env(safe-area-inset-top) + 64px); padding:10px 12px; border-radius:16px; background:rgba(10,24,18,.95); border:2px solid #475569; color:#e8f3ec; box-shadow:0 10px 28px rgba(0,0,0,.5); font-family:'DM Sans',Arial,sans-serif; }
+#rd-isk.ok { border-color:#22c55e; } #rd-isk.blizu { border-color:#facc15; } #rd-isk.dalje { border-color:#8b5cf6; }
+.ri-gl { display:flex; align-items:center; gap:8px; } .ri-n { flex:1; min-width:0; font-weight:800; font-size:15px; } .ri-gl button { width:36px; height:36px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; }
+.ri-str { flex:none; width:32px; height:32px; fill:#facc15; stroke:#111827; stroke-width:1.2; transition:transform .4s; } .ri-sr { display:flex; align-items:baseline; gap:10px; } .ri-sr span { font-size:13px; font-weight:700; color:#d5e6dc; }
+.ri-d { font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; } #rd-isk.ok .ri-d { color:#4ade80; } #rd-isk.blizu .ri-d { color:#facc15; }
+.ri-red { display:grid; grid-template-columns:auto 1fr auto auto; gap:4px 8px; align-items:baseline; font-size:12px; color:#9db0a7; padding-top:4px; } .ri-red b { color:#f0fdf4; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.ri-akc { display:grid; grid-template-columns:44px 1fr 44px auto auto; gap:6px; margin-top:9px; } .ri-akc button, .ri-akc select { min-height:46px; padding:6px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; font-size:12.5px; font-weight:700; } .ri-akc button.ok { border-color:#22c55e; background:#166534; color:#f0fdf4; } .ri-akc button:disabled { opacity:.4; }
 .rd-dodaj { width:100%; margin-top:6px; padding:9px; border-radius:10px; border:1px dashed #335744; background:transparent; color:#9db0a7; font:inherit; font-size:12px; cursor:pointer; }
 .rd-preview { margin-top:10px; background:#0f1f17; border:1px solid #1a3326; border-radius:10px; padding:9px 11px; font-size:12px; grid-template-columns:auto 1fr; gap:4px 10px; color:#e2e8f0; }
 .rd-param summary { cursor:pointer; color:var(--text); font-size:14px; font-weight:700; }
@@ -3355,7 +3365,7 @@ body.t3-izbor #map { cursor:crosshair; }
   <div class="up-body rd-body">
     <section class="rd-hero">
       <div class="rd-hero-ico">🛣</div>
-      <div><h3>Trasa preko modela terena</h3><p>A → B uz poštovanje maksimalnog uzdužnog nagiba (L = ΔH / nagib). DEM 30 m, offline za 5 općina.</p></div>
+      <div><h3>Trasa preko modela terena</h3><p>Projektuj A → B, zaobiđi osjetljiva područja, vidi propuste i iskolči trasu na terenu uz GPS. DEM 30 m, offline za 5 općina.</p></div>
     </section>
     <nav class="rd-tabs" role="tablist">
       <button data-rdt="trasa" class="on" onclick="_rdTab('trasa')">🧭 Trasa</button>
@@ -3387,6 +3397,11 @@ body.t3-izbor #map { cursor:crosshair; }
         </div>
         <label class="rd-chk"><input id="rd-p-bezSerpentina" type="checkbox"> Ne pravi serpentine (zabrani oštre zaokrete)</label>
       </details>
+    </section>
+
+    <section class="ng-card rd-korak">
+      <h3>Zaobiđi područja <small>po izboru</small></h3>
+      <div id="rd-zone"></div>
     </section>
 
     <section class="ng-card rd-korak rd-gen-kartica">
@@ -12033,6 +12048,7 @@ function openPutSection() {
   _openStubPanel('put-panel', 'meni');
   { let t = 'trasa'; try { t = localStorage.getItem('usf_rd_tab') || 'trasa'; } catch (e) {} _rdTab(['trasa', 'sacuvane', 'otv'].includes(t) ? t : 'trasa'); }
   if (window.USFOtv) USFOtv.render();
+  if (window.USFPut) { USFPut.renderZone(); USFPut.crtajZone(); }
   _driveKmlRender();
   Object.keys(RD_DEFAULT_PARAMS).forEach(k => {
     const el = document.getElementById('rd-p-' + k);
@@ -12337,6 +12353,16 @@ function _rdIterBudget(straightDistM) { return Math.max(6000, Math.min(100000, M
 
 // Copernicus 30 m direktno gdje postoji (tačne visine), inače DEM grid trase.
 function _rdSample(lat, lon) { const h = _rdVisina(lat, lon); return Number.isFinite(h) ? h : null; }
+// Područja koja trasa zaobilazi (put-teren.js): visina u području = null (kandidat otpada), `blok` = segment bi ga presjekao.
+function _rdZone() {
+  const T = window.USFPut ? USFPut.test() : null;
+  return T && T.n ? { T, sample: (la, lo) => T.u(la, lo) ? null : _rdSample(la, lo), blok: T.sijece } : { T: null, sample: _rdSample, blok: null };
+}
+function _rdTackaUZoni(tacke, ozn) {
+  const T = _rdZone().T; if (!T) return false;
+  for (let i = 0; i < tacke.length; i++) { const z = T.u(tacke[i].lat, tacke[i].lon); if (z) { showToast(`⚠ Tačka ${ozn[i]} je u području „${z}” koje se zaobilazi — pomjeri tačku ili isključi područje`); return true; } }
+  return false;
+}
 // Najkraća moguća dužina puta za visinsku razliku pri max nagibu (ravna linija ne postoji — trasa mora imati
 // bar toliko): ΔH / nagib. Ako je to blizu ili iznad `duzinaMax`, pretraga bi ODBACIVALA sve grane (predugo),
 // pa se limit za tu dionicu podigne na 2,2× minimum, a budžet koraka srazmjerno (do 600 k).
@@ -12349,7 +12375,7 @@ function _rdRouteLeg(dem, aLat, aLon, bLat, bLon, params) {
   const eff = Math.min(40000, Math.max(params.duzinaMax, minLen * 2.2));
   const p2 = eff > params.duzinaMax ? Object.assign({}, params, { duzinaMax: eff }) : params;
   const b = Math.min(600000, Math.max(_rdIterBudget(straightDist), Math.round(Math.max(eff, minLen * 2.2) * 40)));
-  const trazi = (it, stat) => rdFindRoute({ startLat: aLat, startLon: aLon, endLat: bLat, endLon: bLon, sampleElev: _rdSample, params: p2, maxIterations: it, stat });
+  const Z = _rdZone(), trazi = (it, stat) => rdFindRoute({ startLat: aLat, startLon: aLon, endLat: bLat, endLon: bLon, sampleElev: Z.sample, blok: Z.blok, params: p2, maxIterations: it, stat });
   // Ista pretraga; ako je stala jer je ISCRPLJEN budžet koraka (ne jer put ne postoji), jednom se ponovi s trostrukim.
   const st = {};
   let r = trazi(b, st);
@@ -12384,7 +12410,7 @@ function _rdTraziStrogo(dem, tacke, ozn, params) {
   for (let k = 0; k < tacke.length - 1; k++) {
     const res = _rdRouteLeg(dem, tacke[k].lat, tacke[k].lon, tacke[k + 1].lat, tacke[k + 1].lon, params);
     if (!res.ok) return { greska: res.reason, dionica: tacke.length > 2 ? ozn[k] + '→' + ozn[k + 1] : '', minLen: res.minLen, dH: res.dH };
-    const gladak = rdZaobli(res.path, _rdSample, params);
+    const gladak = rdZaobli(res.path, _rdSample, params, _rdZone().blok);
     path = path ? path.concat(gladak.slice(1)) : gladak.slice();
     kljucni.push({ ozn: ozn[k + 1], i: path.length - 1 });
   }
@@ -12425,17 +12451,18 @@ function _rdGenerateIdeal() {
   const a = _rdPoints.start, b = _rdPoints.end;
   if (_rdNotReadyReason) { showToast('⚠ ' + _rdNotReadyReason); return; }
   if (!a || !b || !_rdDem || a.elev == null || b.elev == null) { showToast('⚠ Postavite obje tačke i sačekajte model terena'); return; }
+  if (_rdTackaUZoni([a, b], ['A', 'B'])) return;
   if (_rdVias.length) showToast('ℹ Idealna trasa ne koristi međutačke (računa se A → B)');
   const params = _rdCollectParams(), zonaR = +(document.getElementById('rd-ideal-r')?.value) || 250;
   showToast('⏳ Tražim idealnu trasu…');
   setTimeout(() => {
-    const k = _rdPutIndeks(), dist = rdHaversine(a.lat, a.lon, b.lat, b.lon);
+    const k = _rdPutIndeks(), dist = rdHaversine(a.lat, a.lon, b.lat, b.lon), Z = _rdZone();
     if (k.idx) k.idx.cvorovi.forEach(c => { if (c.elev == null) c.elev = _rdSample(c.lat, c.lon); });
     const minLen = _rdMinDuzina(a.lat, a.lon, b.lat, b.lon, params);
     const eff = Math.min(40000, Math.max(params.duzinaMax, minLen * 2.2)), p2 = Object.assign({}, params, { duzinaMax: eff });
     const it = Math.min(600000, Math.max(120000, Math.round(dist * 80)));
     const st = {};
-    const trazi = (pp, m) => rdFindIdeal({ startLat: a.lat, startLon: a.lon, endLat: b.lat, endLon: b.lon, sampleElev: _rdSample, params: pp, zonaR, maxIterations: m, indeks: k.idx, stat: st });
+    const trazi = (pp, m) => rdFindIdeal({ startLat: a.lat, startLon: a.lon, endLat: b.lat, endLon: b.lon, sampleElev: Z.sample, blok: Z.blok, params: pp, zonaR, maxIterations: m, indeks: k.idx, stat: st });
     let r = trazi(p2, it), opusteno = '';
     if (!r.ok && p2.bezSerpentina) { r = trazi(Object.assign({}, p2, { bezSerpentina: false }), it); opusteno = 'dozvoljene serpentine'; }
     if (!r.ok && st.iscrpljen) { r = trazi(Object.assign({}, p2, { bezSerpentina: false }), Math.min(900000, it * 2)); opusteno = 'dozvoljene serpentine'; }
@@ -12447,7 +12474,7 @@ function _rdGenerateIdeal() {
       while (j + 1 < P.length && P[j + 1].ex === ex) j++;
       const dio = P.slice(i, j + 1);
       let obr = dio;
-      if (!ex && dio.length > 2) obr = rdZaobli(rdPojednostavi(dio, _rdSample, p2.nagibMax), _rdSample, p2);
+      if (!ex && dio.length > 2) obr = rdZaobli(rdPojednostavi(dio, Z.sample, p2.nagibMax, Z.blok), _rdSample, p2, Z.blok);
       obr.slice(1).forEach((q, n) => out.push(Object.assign({}, q, { ex })));
       i = j;
     }
@@ -12517,8 +12544,9 @@ function _rdGenerate() {
   if (!a || !b || !_rdDem || a.elev == null || b.elev == null) { showToast('⚠ Postavite obje tačke i sačekajte model terena'); return; }
   if (vias.some(v => v.elev == null)) { showToast('⚠ Sačekajte da se učita visina međutačaka'); return; }
   const params = _rdCollectParams(), dem = _rdDem;
-  const serpHint = params.bezSerpentina ? ', isključite "Ne pravi serpentine"' : '';
+  const serpHint = (params.bezSerpentina ? ', isključite "Ne pravi serpentine"' : '') + (_rdZone().T ? ', isključite područje koje se zaobilazi' : '');
   const tacke = [a, ...vias, b], ozn = ['A', ...vias.map((_, i) => _rdViaOzn(i)), 'B'];
+  if (_rdTackaUZoni(tacke, ozn)) return;
   const gotove = [];
   let vi = 0;
   const korak = () => {
@@ -12633,7 +12661,7 @@ function _rdPopupNaTrasi(path, latlng) {
 let _rdZoomZadnji = null;
 map.on('zoomend', () => {
   const z = map.getZoom(); if (z === _rdZoomZadnji) return; _rdZoomZadnji = z;
-  if (_rdResultLayer && _rdResultPath && !_rdEd) { map.removeLayer(_rdResultLayer); _rdResultLayer = _rdCrtajTrasu(_rdResultPath, _rdResultVal).addTo(map); }
+  if (_rdResultLayer && _rdResultPath && !_rdEd) { map.removeLayer(_rdResultLayer); _rdResultLayer = _rdCrtajTrasu(_rdResultPath, _rdResultVal).addTo(map); if (_rdResultPath._propusti && window.USFPut) USFPut.propustiMarkeri(_rdResultPath._propusti).addTo(_rdResultLayer); }
 });
 function _rdDiscardResult() {
   _rdUrediKraj(false); _rdProfMakni();
@@ -12777,25 +12805,28 @@ function _rdShowResult(bezToasta) {
     <h3>Rezultat ${_rdResultPath._uredjeno ? '<small style="color:#a78bfa;font-weight:600">· ručno uređeno</small>' : ''}</h3>
     ${_rdResultParams._opusteno ? `<div class="rd-badge warn">⚠ Strogi uslovi nisu dali trasu — korišteno popuštanje: ${_rdResultParams._opusteno}. Nagib uzduž trase je i dalje unutar maksimalnog.</div>` : ''}
     ${_rdResultPath._ideal ? `<div class="rd-badge ok">🌿 Idealna trasa (najmanje radova): početak ${Math.round(_rdResultPath._ideal.pA)} m od A, kraj ${Math.round(_rdResultPath._ideal.pB)} m od B — pristup je crtkana linija</div>` : ''}
+    ${(() => { const T = _rdZone().T; if (!T) return ''; const x = USFPut.presjeciZona(_rdResultPath, T); return x.length ? `<div class="rd-badge bad">🚫 Trasa prelazi područje: ${_escHtml(x.join(', '))}</div>` : `<div class="rd-badge ok">🚫 Trasa zaobilazi označena područja (${T.n})</div>`; })()}
     ${_rdSazetakHtml(_rdResultPath, v, _rdResultParams)}
     ${_rdVarHtml()}
     ${_rdProfilHtml(_rdResultPath, _rdResultParams)}
     ${_rdPoprecniHtml(_rdResultPath)}
+    <div id="rd-propusti"></div>
     <button class="rd-3d-rez" onclick="_rd3d('rez')">🏔 Pogledaj trasu u 3D</button>
     <div class="rd-akc"><button onclick="_rdShowProfile()">↕ Profil</button><button onclick="_rdUredi()">✎ Uredi trasu</button><button class="${_rdStacOn ? 'on' : ''}" onclick="_rdStacToggle()">📏 Stacionaže</button></div>
     <div class="rd-akc"><button onclick="_rdIzvoz('kml')">⤓ KML</button><button onclick="_rdIzvoz('gpx')">⤓ GPX</button><button onclick="_rdIzvoz('csv')">⤓ CSV</button></div>
     <div class="rd-akc"><button class="glavno" onclick="_rdSaveRoute()">💾 Sačuvaj trasu</button><button onclick="_rdDiscardResult()">Odbaci</button></div>
+    <div class="rd-isk-red"><button onclick="_rdSaveRoute(true)">📍 Sačuvaj i iskolči na terenu <small>GPS vodi od kolca do kolca</small></button></div>
   </section>`;
-  _rdProfilVezi();
+  _rdProfilVezi(); if (window.USFPut) USFPut.propustiPrikazi();
   if (!bezToasta) showToast(`✓ Trasa: ${_msrFmt(v.totalDist)}, max nagib ${v.maxSlopePct.toFixed(1)}%`);
 }
 function _rdStacToggle() { _rdStacOn = !_rdStacOn; if (_rdResultPath) _rdShowResult(); }
 
 // ── Izvoz (KML sa stacionažama, GPX za GPS uređaje, CSV po tačkama)
-function _rdIzvozPut(path, naziv, format, boja) {
+function _rdIzvozPut(path, naziv, format, boja, prop) {
   if (typeof _izvozFajl !== 'function') { showToast('⚠ Izvoz nije dostupan'); return; }
   const ime = String(naziv).replace(/[^\w\-čćžšđČĆŽŠĐ]+/g, '_').slice(0, 40), dan = new Date().toISOString().slice(0, 10);
-  if (format === 'kml') _izvozFajl(ime + '_' + dan + '.kml', rdKml(path, naziv, rdStacionaze(path, 100), boja), 'application/vnd.google-earth.kml+xml', naziv);
+  if (format === 'kml') _izvozFajl(ime + '_' + dan + '.kml', rdKml(path, naziv, rdStacionaze(path, 100), boja, prop), 'application/vnd.google-earth.kml+xml', naziv);
   else if (format === 'gpx') _izvozFajl(ime + '_' + dan + '.gpx', rdGpx(path, naziv), 'application/gpx+xml', naziv);
   else {
     let d = 0;
@@ -12807,7 +12838,7 @@ function _rdIzvozPut(path, naziv, format, boja) {
     _izvozFajl(ime + '_' + dan + '.csv', _uCsv(['br', 'stacionaza', 'lat', 'lon', 'visina_m', 'uzduzni_nagib_pct'], redovi), 'text/csv', naziv);
   }
 }
-function _rdIzvoz(format) { if (_rdResultPath) _rdIzvozPut(_rdResultPath, 'Sumski_put', format, '#a78bfa'); }
+function _rdIzvoz(format) { if (_rdResultPath) _rdIzvozPut(_rdResultPath, 'Sumski_put', format, '#a78bfa', window.USFPut ? USFPut.propustiZa(_rdResultPath) : []); }
 
 // ── Ručno uređivanje: tačke trase se vuku, nagib se odmah preračunava
 function _rdUredi() {
@@ -12842,7 +12873,7 @@ function _rdUrediMarkeri() {
   });
 }
 function _rdPoslijeIzmjene() {
-  _rdResultPath._uredjeno = true;
+  _rdResultPath._uredjeno = true; _rdResultPath._propusti = null;
   _rdResultVal = rdValidateRoute(_rdResultPath, _rdResultParams);
   if (_rdResultLayer) map.removeLayer(_rdResultLayer);
   _rdResultLayer = _rdCrtajTrasu(_rdResultPath, _rdResultVal, !!_rdEd).addTo(map);
@@ -12892,9 +12923,9 @@ const _RD_ROUTE_DEFAULT_COLOR = '#a78bfa';
 let _rdShownRouteLayers = {};
 
 function _rdGetSavedRoutes() { try { return JSON.parse(localStorage.getItem(_RD_ROUTES_KEY) || '[]'); } catch(e) { return []; } }
-function _rdSetSavedRoutes(list) { try { localStorage.setItem(_RD_ROUTES_KEY, JSON.stringify(list)); } catch(e) {} }
+function _rdSetSavedRoutes(list) { try { localStorage.setItem(_RD_ROUTES_KEY, JSON.stringify(list)); return true; } catch(e) { showToast('⚠ Nema mjesta za čuvanje trase — oslobodi prostor (Postavke → Memorija)'); return false; } }
 
-async function _rdSaveRoute() {
+async function _rdSaveRoute(iskolci) {
   if (!_rdResultPath || !_rdResultVal) return;
   const routes = _rdGetSavedRoutes();
   const nm = await _dlgPrompt('Naziv trase:', 'Šumski put ' + (routes.length + 1), { title: '💾 Sačuvaj trasu', okLabel: 'Sačuvaj' });
@@ -12913,15 +12944,17 @@ async function _rdSaveRoute() {
     poprecniSr: pn.ukupno ? pn.sr : null,
     zemljani: pn.ukupno ? rdZemljaniRadovi(pn.seg, _rdResultParams?.sirinaPuta ?? RD_DEFAULT_PARAMS.sirinaPuta) : null,
     uredjeno: !!_rdResultPath._uredjeno,
+    propusti: window.USFPut ? USFPut.propustiZa(_rdResultPath) : [],
     color: _RD_ROUTE_DEFAULT_COLOR,
     nagibMax: _rdResultParams?.nagibMax ?? RD_DEFAULT_PARAMS.nagibMax,
     nagibPreporuceni: _rdResultParams?.nagibPreporuceni ?? RD_DEFAULT_PARAMS.nagibPreporuceni,
     createdAt: new Date().toISOString()
   });
-  _rdSetSavedRoutes(routes);
+  if (!_rdSetSavedRoutes(routes)) return; // nije sačuvano ⇒ rezultat ostaje na ekranu
   _rdDiscardResult();
   _rdRenderSavedRoutes();
   showToast('✅ Trasa sačuvana: ' + routes[routes.length - 1].nm);
+  if (iskolci === true && window.USFPut) USFPut.iskolci(routes[routes.length - 1].id);
 }
 
 function _rdRenderSavedRoutes() {
@@ -12946,12 +12979,13 @@ function _rdRenderSavedRoutes() {
         <small>${_msrFmt(r.totalDist)} · Δh ${dh >= 0 ? '+' : ''}${dh.toFixed(0)} m · maks. <span style="color:${preko ? '#f87171' : '#4ade80'}">${r.maxSlopePct.toFixed(1)} %</span> · prosj. ${r.avgSlopePct.toFixed(1)} %${r.poprecniSr != null ? ' · poprečni ' + r.poprecniSr.toFixed(0) + ' %' : ''}${r.zemljani ? ' · iskop ~' + Math.round(r.zemljani.iskop).toLocaleString('bs-BA') + ' m³' + (r.zemljani.zidM ? ' · zid ' + _msrFmt(r.zemljani.zidM) : '') : ''}</small></div>
       <label class="ng-switch" aria-label="Prikaži trasu na karti"><input type="checkbox" ${shown ? 'checked' : ''} onchange="_rdToggleSavedRouteOnMap('${r.id}')"><span></span></label>
       <div class="ul-akc"><button onclick="_rd3d('${r.id}')">🏔 3D</button><button onclick="_rdShowSavedRouteProfile('${r.id}')">↕ Profil</button><button onclick="_rdIzvozSacuvane('${r.id}','kml')">⤓ KML</button><button onclick="_rdIzvozSacuvane('${r.id}','gpx')">⤓ GPX</button><button onclick="_rdRenameSavedRoute('${r.id}')" aria-label="Preimenuj">✎</button><button class="brisi" onclick="_rdDeleteSavedRoute('${r.id}')" aria-label="Obriši">🗑</button></div>
+      ${window.USFPut ? USFPut.kartica(r) : ''}
     </div>`;
   }).join('');
 }
 function _rdIzvozSacuvane(id, format) {
   const r = _rdGetSavedRoutes().find(x => x.id === id);
-  if (r) _rdIzvozPut(r.pts.map(p => ({ lat: p.la, lon: p.lo, elev: p.al })), r.nm, format, r.color || _RD_ROUTE_DEFAULT_COLOR);
+  if (r) _rdIzvozPut(r.pts.map(p => ({ lat: p.la, lon: p.lo, elev: p.al })), r.nm, format, r.color || _RD_ROUTE_DEFAULT_COLOR, r.propusti);
 }
 
 function _rdShowSavedRouteProfile(id) {
@@ -13018,7 +13052,7 @@ async function _rdRenameSavedRoute(id) {
 async function _rdDeleteSavedRoute(id) {
   if (!await _dlgConfirm('Trajno obrisati ovu trasu?', { danger: true })) return;
   if (_rdShownRouteLayers[id]) { map.removeLayer(_rdShownRouteLayers[id]); delete _rdShownRouteLayers[id]; }
-  _rdSetSavedRoutes(_rdGetSavedRoutes().filter(x => x.id !== id));
+  _rdSetSavedRoutes(_rdGetSavedRoutes().filter(x => x.id !== id)); if (window.USFPut) USFPut.obrisi(id);
   _rdRenderSavedRoutes();
 }
 
@@ -14173,6 +14207,7 @@ window.addEventListener('load', () => {
 <script src="static/js/sjekacke.js"></script>
 <script src="static/js/primka.js"></script>
 <script src="static/js/otvorenost.js"></script>
+<script src="static/js/put-teren.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>

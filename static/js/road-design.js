@@ -250,6 +250,8 @@ function rdFindRoute(opts) {
       const candElev = sampleElev(cand.lat, cand.lon);
       if (candElev == null) { if (st) st.bezDem++; continue; } // van DEM pokrivenosti — preskoči pravac
 
+      if (opts.blok && opts.blok(node, cand)) continue; // korak bi prešao područje koje se zaobilazi (i uže od koraka)
+
       const slopePct = Math.abs(candElev - node.elev)/L*100;
       if (slopePct > nagibMax) { if (st) st.prestrmo++; continue; } // TVRDO odbačen kandidat — nikad se ne prelazi max nagib
 
@@ -314,7 +316,7 @@ function rdFindRoute(opts) {
   if (rdHaversine(last.lat, last.lon, endLat, endLon) > 0.5) {
     path.push({ lat: endLat, lon: endLon, elev: elevEnd });
   }
-  return { ok: true, reason: null, path: _rdSmoothPath(path, sampleElev, nagibMax) };
+  return { ok: true, reason: null, path: _rdSmoothPath(path, sampleElev, nagibMax, opts.blok) };
 }
 
 // ─── Pro-level zaglađivanje trase (string-pulling / line-of-sight shortcut) ──
@@ -346,13 +348,13 @@ function _rdLineWithinGrade(a, b, sampleElev, nagibMax) {
   return true;
 }
 
-function _rdSmoothPath(path, sampleElev, nagibMax) {
+function _rdSmoothPath(path, sampleElev, nagibMax, blok) {
   if (path.length < 3) return path;
   const out = [path[0]];
   let i = 0;
   while (i < path.length - 1) {
     let j = path.length - 1;
-    while (j > i + 1 && !_rdLineWithinGrade(path[i], path[j], sampleElev, nagibMax)) j--;
+    while (j > i + 1 && ((blok && blok(path[i], path[j])) || !_rdLineWithinGrade(path[i], path[j], sampleElev, nagibMax))) j--;
     out.push(path[j]);
     i = j;
   }
@@ -367,7 +369,7 @@ function _rdSmoothPath(path, sampleElev, nagibMax) {
 // lukovi dva susjedna vrha nikad ne preklope. Pri vrlo oštrom zaokretu na kratkim krakovima luk
 // je širi od R koliko krakovi dozvoljavaju — i dalje bez ćoška. Visine novih tačaka se čitaju iz
 // DEM-a; ako luk na bilo kojem djelu pređe nagibMax, taj vrh ostaje kakav je (hard cutoff kao u pretrazi).
-function rdZaobli(path, sampleElev, params) {
+function rdZaobli(path, sampleElev, params, blok) {
   if (!path || path.length < 3) return path;
   const R = Math.max(8, params.radijusMin || 12);
   const lat0 = path[0].lat, cosL = Math.max(0.15, Math.cos(lat0 * Math.PI / 180));
@@ -397,7 +399,7 @@ function rdZaobli(path, sampleElev, params) {
     let ok = true;
     for (let k = 1; k < niz.length; k++) {
       const d = rdHaversine(niz[k - 1].lat, niz[k - 1].lon, niz[k].lat, niz[k].lon);
-      if (d > 0.5 && Math.abs(niz[k].elev - niz[k - 1].elev) / d * 100 > params.nagibMax) { ok = false; break; }
+      if ((d > 0.5 && Math.abs(niz[k].elev - niz[k - 1].elev) / d * 100 > params.nagibMax) || (blok && blok(niz[k - 1], niz[k]))) { ok = false; break; }
     }
     if (ok) nova.forEach(q => out.push(q)); else out.push(v);
   }
@@ -493,6 +495,7 @@ function rdFindIdeal(opts) {
       let cand = rdDestPoint(node.lat, node.lon, az, L), candElev = sampleElev(cand.lat, cand.lon); if (candElev == null) continue;
       let road = null;
       if (indeks) { const sn = indeks.najblizi(cand.lat, cand.lon, 12); if (sn) { const c = indeks.cvorovi[sn.i]; if (c.elev != null) { cand = { lat: c.lat, lon: c.lon }; candElev = c.elev; road = sn.i; } } }
+      if (opts.blok && opts.blok(node, cand)) continue; // područje koje se zaobilazi (kretanje po postojećem putu se ne blokira)
       const Lr = road != null ? rdHaversine(node.lat, node.lon, cand.lat, cand.lon) : L;
       const slope = Math.abs(candElev - node.elev) / Math.max(1, Lr) * 100;
       if (slope > nagibMax) { if (st) st.strmo++; continue; }
@@ -516,7 +519,7 @@ function rdFindIdeal(opts) {
   return { ok: true, path, pristupA: rdHaversine(startLat, startLon, path[0].lat, path[0].lon), pristupB: rdHaversine(endLat, endLon, path[path.length - 1].lat, path[path.length - 1].lon) };
 }
 
-function rdPojednostavi(path, sampleElev, nagibMax) { return _rdSmoothPath(path, sampleElev, nagibMax); }
+function rdPojednostavi(path, sampleElev, nagibMax, blok) { return _rdSmoothPath(path, sampleElev, nagibMax, blok); }
 
 // ─── Validacija generisane trase (tačka 13 — osnovna verzija za Fazu 1) ───
 // Vraća statistiku po segmentu + globalne min/max/prosjek, i nivo upozorenja
@@ -690,11 +693,12 @@ function rdGpx(path, naziv) {
   const pts = path.map(p => `<trkpt lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}">${Number.isFinite(p.elev) ? `<ele>${p.elev.toFixed(1)}</ele>` : ''}</trkpt>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Grmec Navigator" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${_rdXml(naziv)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
 }
-function rdKml(path, naziv, stacionaze, boja) {
+function rdKml(path, naziv, stacionaze, boja, propusti) {
+  const pr = (propusti || []).map(p => `<Placemark><name>Propust ${rdStacionazaTxt(p.dist)}</name><description>Sliv ${p.otvoren ? '&gt;= ' : ''}${p.ha.toFixed(1)} ha</description><Point><coordinates>${p.lon.toFixed(7)},${p.lat.toFixed(7)}</coordinates></Point></Placemark>`).join('');
   const c = String(boja || '#a78bfa').replace('#', ''), kmlBoja = 'ff' + c.slice(4, 6) + c.slice(2, 4) + c.slice(0, 2);
   const koord = path.map(p => `${p.lon.toFixed(7)},${p.lat.toFixed(7)},${Number.isFinite(p.elev) ? p.elev.toFixed(1) : 0}`).join(' ');
   const st = (stacionaze || []).map(s => `<Placemark><name>${rdStacionazaTxt(s.dist)}</name><description>${Number.isFinite(s.elev) ? Math.round(s.elev) + ' m nv' : ''}</description><Point><coordinates>${s.lon.toFixed(7)},${s.lat.toFixed(7)}</coordinates></Point></Placemark>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${_rdXml(naziv)}</name><Style id="t"><LineStyle><color>${kmlBoja}</color><width>4</width></LineStyle></Style><Placemark><name>${_rdXml(naziv)}</name><styleUrl>#t</styleUrl><LineString><tessellate>1</tessellate><coordinates>${koord}</coordinates></LineString></Placemark><Folder><name>Stacionaže</name>${st}</Folder></Document></kml>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${_rdXml(naziv)}</name><Style id="t"><LineStyle><color>${kmlBoja}</color><width>4</width></LineStyle></Style><Placemark><name>${_rdXml(naziv)}</name><styleUrl>#t</styleUrl><LineString><tessellate>1</tessellate><coordinates>${koord}</coordinates></LineString></Placemark><Folder><name>Stacionaže</name>${st}</Folder>${pr ? `<Folder><name>Propusti</name>${pr}</Folder>` : ''}</Document></kml>`;
 }
 
 // Node.js test okruženje (tests/js/road-design.test.js) — browser globals se
