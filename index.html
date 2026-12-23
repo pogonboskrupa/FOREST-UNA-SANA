@@ -3878,8 +3878,6 @@ const _LITE = _perfLite();
 if (_LITE) document.documentElement.classList.add('lite');
 function _perfPostavi(n) { try { localStorage.setItem(_PERF_KEY, n); } catch (_) {} location.reload(); }
 const map = L.map('map', {
-  zoomAnimation: !_LITE,
-  markerZoomAnimation: !_LITE,
   maxZoom: 22,
   // Eksplicitno: bez ovoga Leaflet uzima minZoom iz slojeva, pa offline karta
   // (minZoom = min fajla − 2) pri izboru ili startu PRISILNO zumira kartu i
@@ -3891,7 +3889,7 @@ const map = L.map('map', {
   // pločice tokom fade-a; inline nadjačava CSS .leaflet-tile{opacity:1} i
   // pločice ostanu zaglavljene na opacity 0 (dokazan bug u srodnom projektu).
   fadeAnimation: false,
-  zoomAnimation: true,
+  zoomAnimation: !_LITE, // štedljivi način: bez animacije zuma
   zoomAnimationThreshold: 4,
   markerZoomAnimation: false,
   inertia: true,
@@ -5676,7 +5674,7 @@ function _startSWHeartbeat() {
     if (!_anyRecOn()) { _stopSWHeartbeat(); return; }
     const sw = navigator.serviceWorker?.controller;
     if (sw) sw.postMessage({ type:'gps-heartbeat' });
-  }, 60000);
+  }, 25000); // < 30 s: preglednik inače uspava service worker usred snimanja
 }
 function _stopSWHeartbeat() { if (_heartbeatTimer) { clearInterval(_heartbeatTimer); _heartbeatTimer = null; } }
 function _nativeRecAction(action) {
@@ -7864,7 +7862,7 @@ function _t3pIzaberiOdjel() {
   if (!window.USFTeren3D) return;
   const k = kmlLs.find(x => _kmlJePoligonski(x.name));
   if (!k) { showToast('⚠ Prvo preuzmi „Granice taksacije”'); return; }
-  _t3pIzbirKraj();
+  _t3pIzbirKraj(); try { USFSjek.izbOdustani(); } catch (e) {} // dva izbora na karti ne smiju hvatati isti dodir
   const vratiSkriveno = !!k.samoOdabir;
   if (vratiSkriveno) _kmlSamoOdabir(k.id, false);
   switchMainTab('karta');
@@ -9758,11 +9756,11 @@ async function _dkmlPreuzmi(id) {
   if (typeof AndroidKarta === 'undefined' || !AndroidKarta.preuzmiKml) {
     if (k.url) { const a = document.createElement('a'); a.href = k.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); showToast('⬇ Preuzimanje pokrenuto. U Downloads je fajl — dodaj ga dugmetom „Dodaj KML / KMZ / SHP”.'); return; }
     _dkRacunar(o.fileId, 'U Downloads je fajl — dodaj ga dugmetom „Dodaj KML / KMZ / SHP”.'); return; }
-  _dkNapredak[id] = { p: 0 }; _driveKmlRender();
+  const poc = _dkNapredak[id] = { p: 0 }; _driveKmlRender();
   try { AndroidKarta.preuzmiKml(id, adresa); }
   catch(e) { delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije pokrenuto: ' + e.message); return; }
   // APK stariji od v5.1.5 ne zna GitHub adresu za KML i tiho ne radi ništa
-  if (k.url) setTimeout(() => { const n = _dkNapredak[id]; if (n && !n.mb && !n.p) { delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije počelo — ažuriraj aplikaciju (Postavke → Ažuriranje)'); } }, 25000);
+  if (k.url) setTimeout(() => { if (_dkNapredak[id] === poc) { /* nijedno javljanje iz Jave (svako pravi novi objekat) */ delete _dkNapredak[id]; _driveKmlRender(); showToast('⚠ Preuzimanje nije počelo — ažuriraj aplikaciju (Postavke → Ažuriranje)'); } }, 60000);
 }
 // poziv iz MainActivity: fajl je u cache-u → bajtovi → isti tok kao ručni KML/KMZ (stari sloj istog imena se zamjenjuje)
 function _driveKmlKraj(id, ok, poruka, kmz) {
