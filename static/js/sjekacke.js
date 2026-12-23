@@ -1509,7 +1509,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoMje
   function izaberiNaKarti() {
     if (izb) { switchMainTab('karta'); return; } // izbor već traje — samo nazad na kartu
     if (crt) crtKraj(); if (ured) urediKraj();
-    if (typeof _t3pIzbirKraj === 'function') _t3pIzbirKraj();
+    if (typeof _t3pIzbirKraj === 'function') _t3pIzbirKraj(); if (window.USFHist) USFHist.izbKraj();
     // sloj „Granice taksacije” je zadano skriven („samo za odabir”) — dok traje izbor se prikaže
     const vrati = [];
     (typeof kmlLs !== 'undefined' ? kmlLs : []).forEach(k => { if (k && k.samoOdabir && typeof _kmlSamoOdabir === 'function') { try { _kmlSamoOdabir(k.id, false); vrati.push(k.id); } catch (e) {} } });

@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const O = 20037508.342789244, NEMA = 255, B = 256;
-  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif' };
+  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif', trend: 'static/data/trend_usk.tif' };
   const SUMA_OD = 5; // m — niže od ovoga se ne računa kao sastojina
   const VISINE = [ // od, do (m, do nije uključeno)
     { od: 2, do: 5, boja: [254, 240, 138], naziv: '2–5 m', opis: 'podmladak, šikara' },
@@ -20,6 +20,16 @@
     { od: 30, do: 70, boja: [45, 170, 165], naziv: 'Mješovito', opis: '30–70 %' },
     { od: 70, do: 101, boja: [22, 78, 50], naziv: 'Četinari', opis: '≥ 70 %' }
   ];
+  // Promjena NDMI prema šumama istog tipa (zadnja 2 ljeta − početak niza), kod = (Δ + 0,5)·200 (tools/historija_spoji.py)
+  const TREND = [
+    { od: 0, do: 70, boja: [165, 0, 38], naziv: 'Jak pad', opis: 'sječa, vjetroizvala, sušenje' },
+    { od: 70, do: 86, boja: [244, 109, 67], naziv: 'Izražen pad', opis: 'sušenje, prorjeda' },
+    { od: 86, do: 93, boja: [254, 217, 118], naziv: 'Blag pad', opis: 'pratiti' },
+    { od: 93, do: 107, boja: [148, 163, 150], naziv: 'Bez bitne promjene', opis: '' },
+    { od: 107, do: 120, boja: [120, 198, 121], naziv: 'Rast', opis: 'oporavak, sklapanje sklopa' },
+    { od: 120, do: 255, boja: [0, 104, 55], naziv: 'Jak rast', opis: 'obnova na sječini' }
+  ];
+  const LISTE = { visina: VISINE, cet: TIPOVI, trend: TREND };
   const klasa = (lista, v) => v === NEMA || !(v >= 0) ? -1 : lista.findIndex(k => v >= k.od && v < k.do);
 
   // ── Geometrija mreže (čiste funkcije, test sastojina.test.js) ─────────
@@ -50,7 +60,7 @@
     const cet = nc ? zc / nc : null;
     return { n, pokriveno: ima / n, suma: suma / ima, bez: niza / ima, visina: suma ? zv / suma : null, klase: kl.map(x => x / ima), cet, tip: cet == null ? null : TIPOVI[klasa(TIPOVI, cet)].naziv, premalo: suma < 8 };
   }
-  if (typeof module !== 'undefined') module.exports = { VISINE, TIPOVI, klasa, piksel, pikseliPoligona, zbir, my, mx };
+  if (typeof module !== 'undefined') module.exports = { VISINE, TIPOVI, TREND, klasa, piksel, pikseliPoligona, zbir, my, mx };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   // ── Čitanje: cijeli fajl u memoriji (komprimovan), blokovi 256×256 po potrebi ──
@@ -87,7 +97,7 @@
 
   // ── Sloj ─────────────────────────────────────────────────────────────
   function napraviSloj(k, opc) {
-    const lista = k === 'visina' ? VISINE : TIPOVI, pal = new Uint8ClampedArray(256 * 4);
+    const lista = LISTE[k], pal = new Uint8ClampedArray(256 * 4);
     for (let v = 0; v < 255; v++) { const i = klasa(lista, v); if (i >= 0) pal.set([...lista[i].boja, 255], v * 4); }
     const Sloj = L.GridLayer.extend({
       createTile(c, done) {
@@ -126,6 +136,15 @@
     const [f, h] = await Promise.all([prozor(g, x0, y0, x1 + 1, y1 + 1), prozor(b[0], x0, y0, x1 + 1, y1 + 1)]);
     return zbir(px.map(([x, y]) => ({ v: f(x, y), c: h(x, y) })));
   }
+  // Površina (ha) po klasi promjene u poligonu
+  async function promjena(prsteni) {
+    const g = (await ucitaj('trend'))[0], px = []; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    pikseliPoligona(g, prsteni, (x, y) => { px.push([x, y]); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    if (!px.length) return null;
+    const f = await prozor(g, x0, y0, x1 + 1, y1 + 1), ha = (g.res * Math.cos(prsteni[0][0][0] * Math.PI / 180)) ** 2 / 1e4, n = TREND.map(() => 0);
+    px.forEach(([x, y]) => { const k = klasa(TREND, f(x, y)); if (k >= 0) n[k]++; });
+    return { jak: n[0] * ha, izr: n[1] * ha, ha: n.reduce((a, b) => a + b, 0) * ha };
+  }
   function prsteniGj(gj) {
     const g = gj.geometry || gj, pl = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : [];
     return pl.flat().map(r => r.map(([lo, la]) => [la, lo]));
@@ -136,7 +155,7 @@
   const br = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
   const NAPOMENA = 'Procjena iz satelitskih snimaka, greška visine nekoliko metara. Za poređenje odsjeka, ne za zapreminu ili doznaku.';
   function legenda(k) {
-    return (k === 'visina' ? VISINE : TIPOVI).map(q => `<div class="uk-leg-red"><i style="background:${rgb(q.boja)}"></i><span>${q.naziv}${q.opis ? ` <small>${q.opis}</small>` : ''}</span><b></b></div>`).join('');
+    return LISTE[k].map(q => `<div class="uk-leg-red"><i style="background:${rgb(q.boja)}"></i><span>${q.naziv}${q.opis ? ` <small>${q.opis}</small>` : ''}</span><b></b></div>`).join('');
   }
   function html(z) {
     if (!z) return '';
@@ -161,5 +180,5 @@
         redovi: [['Visina krošnje', r.v >= 2 ? '~ ' + r.v + ' m' : '< 2 m']].concat(t ? [['Udio četinara', '~ ' + r.c + ' %']] : []), vise: '<div class="sas"><small>' + NAPOMENA + '</small></div>' })).openOn(map);
     }).catch(() => {});
   }
-  root.USFSastojina = { ucitaj, napraviSloj, naTacki, zaPrstene, prsteniGj, legenda, html, popuni, popup };
+  root.USFSastojina = { ucitaj, napraviSloj, naTacki, zaPrstene, promjena, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
 })(typeof window !== 'undefined' ? window : globalThis);

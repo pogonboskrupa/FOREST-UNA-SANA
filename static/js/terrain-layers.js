@@ -256,13 +256,13 @@ if (typeof window !== 'undefined') {
     const wrappedSettings = function() {
       oldSettings.apply(this, arguments);
       const label = document.getElementById('set-ver-txt');
-      if (label) label.textContent = 'v5.4.0';
+      if (label) label.textContent = 'v5.5.0';
     };
     wrappedSettings.__usfVersionFix = true;
     window._renderPostavke = wrappedSettings;
   }
   const badge = document.getElementById('meni-ver-badge');
-  if (badge) badge.textContent = 'Grmeč Navigator v5.4.0';
+  if (badge) badge.textContent = 'Grmeč Navigator v5.5.0';
 })();
 
 

@@ -36,6 +36,14 @@
       opis: 'Hlorofil u krošnji (zeleni kanal umjesto crvenog). Osjetljiviji od NDVI na rani stres — blijeđenje krošnje kod potkornjaka i sušenja.',
       klase: ['voda, stijena, sjena', 'golo tlo, putevi', 'sječina, suha krošnja', 'rijetka vegetacija, jako oslabljena krošnja', 'oslabljena krošnja — provjeriti na terenu',
         'blag stres, travnjak', 'šuma umjerene vitalnosti', 'vitalna šuma', 'gusta vitalna šuma', 'najviše hlorofila'] },
+    ndre: { naziv: 'NDRE', ulazi: ['B05', 'B08'], v: '(s.B08-s.B05)/(s.B08+s.B05)', pragovi: [0, 0.1, 0.2, 0.3, 0.38, 0.45, 0.52, 0.58, 0.65], boje: ZEMLJA,
+      opis: 'Hlorofil preko crvenog ruba (B05, 20 m). U gustoj šumi gdje se NDVI zasiti, NDRE i dalje razlikuje zdravu od oslabljene krošnje.',
+      klase: ['voda, stijena, sjena', 'golo tlo, putevi', 'sječina, suha krošnja', 'rijetka vegetacija, jako oslabljena krošnja', 'oslabljena krošnja — provjeriti na terenu',
+        'blag stres, travnjak', 'šuma umjerene vitalnosti', 'vitalna šuma', 'gusta vitalna šuma', 'najviše hlorofila'] },
+    ndsi: { naziv: 'Snijeg (NDSI)', ulazi: ['B03', 'B11'], v: '(s.B03-s.B11)/(s.B03+s.B11)', maska: [0, 1, 3, 8, 9, 10], pragovi: [0, 0.2, 0.4, 0.6],
+      boje: ['#6b5b45', '#a89f8d', '#bcd4e6', '#7fb8ea', '#e8f4ff'],
+      opis: 'Snježni pokrivač (za pristup putevima zimi). Iznad 0,4 je snijeg; voda daje iste vrijednosti, a snijeg ispod četinara se slabo vidi.',
+      klase: ['bez snijega', 'vlažno tlo ili sjena', 'mjestimičan snijeg', 'snijeg', 'cjelovit snježni pokrivač (ili voda)'] },
     nbr: { naziv: 'NBR', ulazi: ['B08', 'B12'], v: '(s.B08-s.B12)/(s.B08+s.B12)', pragovi: [-0.2, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], boje: ZEMLJA,
       opis: 'Normalized Burn Ratio: zdrava šuma visoko, opožarena površina i golo tlo nisko. Za jačinu požara koristi „dNBR — promjena”.',
       klase: ['svježe opožareno, voda', 'opožareno ili golo tlo', 'sječina, teško oštećeno', 'rijetka vegetacija', 'travnjak, oslabljena šuma',
@@ -93,7 +101,7 @@
     if (I.baza) return evalscriptPromjena(k, per, danas);
     return `//VERSION=3
 function setup(){return{input:[{bands:${JSON.stringify(I.ulazi.concat(['SCL', 'dataMask']))}}],output:{bands:4}}}
-const T=${JSON.stringify(I.pragovi)},C=${JSON.stringify(I.boje.map(hexRgb))},M=${JSON.stringify(MASKA)};
+const T=${JSON.stringify(I.pragovi)},C=${JSON.stringify(I.boje.map(hexRgb))},M=${JSON.stringify(I.maska || MASKA)};
 function evaluatePixel(s){if(!s.dataMask||M.indexOf(s.SCL)>=0)return[0,0,0,0];const v=${I.v};if(!isFinite(v))return[0,0,0,0];let i=0;while(i<T.length&&v>=T[i])i++;const c=C[i];return[c[0]/255,c[1]/255,c[2]/255,1]}`;
   }
   function evalscriptPromjena(k, per, danas) {

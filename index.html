@@ -1029,7 +1029,7 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 
 /* === Požari === */
 .poz-podtabs {
-  position:sticky; top:-14px; z-index:20; display:grid; grid-template-columns:repeat(3,1fr);
+  position:sticky; top:-14px; z-index:20; display:grid; grid-template-columns:repeat(4,1fr);
   gap:5px; margin:-14px -14px 14px; padding:14px 14px 10px;
   background:#0d1b15; border-bottom:1px solid rgba(148,163,184,.12);
   box-shadow:0 8px 14px rgba(8,18,14,.82);
@@ -1077,6 +1077,21 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .poz-ops-metric b { display:block; margin-top:3px; color:#e2e8f0; font-size:12px; }
 .poz-ops-akcije { display:flex; gap:6px; margin-top:9px; }
 .poz-ops-btn { flex:1; padding:9px 4px; border:1px solid #334155; border-radius:9px; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
+#his-ov { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,.6); align-items:flex-end; justify-content:center; } #his-ov.show { display:flex; } html.desk #his-ov { align-items:center; }
+#his-tij { width:100%; max-width:480px; max-height:90vh; overflow:auto; padding:14px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius:20px 20px 0 0; background:#10201a; border:1px solid #2c4a3a; color:#e2e8f0; font-size:12.5px; } html.desk #his-tij { border-radius:20px; } #his-tij p { color:#9db0a7; line-height:1.45; margin:9px 0 0; }
+.his-zag { display:flex; align-items:center; gap:8px; } .his-zag b { flex:1; font-size:16px; } .his-zag button { width:40px; height:40px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; }
+.his-oc { margin:9px 0; padding:10px 12px; border-radius:12px; border-left:6px solid var(--c); background:color-mix(in srgb,var(--c) 11%,#0f172a); } .his-oc > b { display:block; font-size:18px; color:#f8fafc; } .his-oc span { display:block; color:#cbd5e1; margin-top:2px; }
+.his-tab { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .his-tab button { min-height:42px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#cbd5e1; font:inherit; font-size:12px; font-weight:700; } .his-tab button.on { border-color:#4ade80; background:#14532d; color:#f0fdf4; }
+.his-svg { display:block; width:100%; margin-top:8px; } .his-svg text { fill:#94a3b8; font:10px system-ui,sans-serif; } .his-leg { display:flex; gap:16px; font-size:11.5px; color:#cbd5e1; } .his-leg i { display:inline-block; width:18px; border-top:3px solid #4ade80; margin-right:5px; vertical-align:middle; } .his-leg i.r { border-top:2px dashed #94a3b8; }
+.his-ha { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; } .his-ha span { padding:7px 9px; border-radius:10px; background:#0b1812; color:#94a3b8; font-size:11px; } .his-ha b { display:block; color:#f0fdf4; font-size:14.5px; }
+#his-izb { position:fixed; z-index:640; left:10px; right:10px; max-width:440px; margin:0 auto; top:calc(env(safe-area-inset-top) + 64px); display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:rgba(10,24,18,.95); border:2px solid #4ade80; color:#e8f3ec; font-size:14px; font-weight:700; } #his-izb span { flex:1; } #his-izb button { width:42px; height:42px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; }
+.pfw-cip { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:9px 12px; margin-bottom:10px; border-radius:12px; border:1px solid var(--c); background:color-mix(in srgb,var(--c) 14%,#0f172a); color:#e2e8f0; font:inherit; font-size:13px; text-align:left; } .pfw-cip i { flex:none; width:14px; height:14px; border-radius:50%; background:var(--c); } .pfw-cip span { flex:1; } .pfw-cip small { display:block; color:#94a3b8; font-size:11px; }
+.pfw-gl { padding:14px; margin-bottom:10px; border-radius:14px; border:1px solid var(--c); border-left:7px solid var(--c); background:color-mix(in srgb,var(--c) 11%,#0f172a); } .pfw-gl b { display:block; font-size:25px; color:#f8fafc; } .pfw-gl small, .pfw-gl span { color:#cbd5e1; font-size:12px; } .pfw-gl p { margin:7px 0 0; font-size:12.5px; color:#f1f5f9; }
+.pfw-tab { overflow-x:auto; margin-bottom:8px; } .pfw-tab table { width:100%; border-collapse:separate; border-spacing:3px; font-size:11.5px; } .pfw-tab td:first-child { color:#e2e8f0; white-space:nowrap; padding-right:4px; position:sticky; left:0; background:#10201a; } .pfw-tab th button { width:100%; min-height:36px; border:0; border-radius:7px; background:none; color:#94a3b8; font:inherit; font-size:10.5px; font-weight:700; padding:2px; } .pfw-tab th.on button { background:#334155; color:#fff; } .pfw-tab td i { display:grid; place-items:center; min-width:32px; height:32px; border-radius:7px; font-style:normal; font-weight:800; color:#0b1220; opacity:.78; } .pfw-tab td.on i { opacity:1; box-shadow:0 0 0 2px #f8fafc; }
+.pfw-leg { display:flex; flex-wrap:wrap; gap:4px 11px; font-size:11px; color:#cbd5e1; margin-bottom:10px; } .pfw-leg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; } .pfw-leg small { color:#80958a; } .pfw-dno { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:#94a3b8; margin-top:8px; }
+.pfw-oz { transform:translate(-50%,-50%); width:max-content; padding:3px 8px; border-radius:9px; background:rgba(11,18,32,.88); border:1.5px solid var(--c); color:#f1f5f9; font:600 10.5px/1.3 system-ui,sans-serif; text-align:center; } .pfw-oz.sit { background:var(--c); color:#0b1220; font-weight:800; border-color:#0b1220; } .pfw-oz b { display:block; font-size:11.5px; }
+#poz-sir { position:fixed; z-index:640; left:10px; right:10px; bottom:calc(env(safe-area-inset-bottom) + 84px); max-width:460px; margin:0 auto; max-height:52vh; overflow:auto; padding:11px 13px; border-radius:16px; background:rgba(15,16,20,.95); border:2px solid #f97316; color:#e2e8f0; box-shadow:0 10px 28px rgba(0,0,0,.5); font-size:12.5px; } #poz-sir p { margin:6px 0 0; line-height:1.4; color:#cbd5e1; } #poz-sir .psr-u { color:#fcd34d; font-size:11.5px; }
+.psr-z { display:flex; align-items:center; } .psr-z b { flex:1; color:#fdba74; } .psr-z button { width:38px; height:38px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; } .psr-g { display:flex; align-items:baseline; gap:10px; } .psr-g b { font-size:22px; color:#fff; } .psr-h { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; } .psr-h div { padding:6px 8px; border-radius:10px; background:#0b1220; border-left:4px solid var(--c); } .psr-h small { display:block; color:#94a3b8; } .psr-h b { font-size:15px; }
 .poz-ops-btn-glavno { border-color:rgba(251,146,60,.35); background:rgba(124,45,18,.35); color:#fed7aa; }
 .poz-sum-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:10px; }
 .poz-sum-chip { padding:8px 6px; border-radius:10px; background:#0f172a; border:1px solid #1e293b; text-align:center; min-width:0; }
@@ -3111,11 +3126,14 @@ body.t3-izbor #map { cursor:crosshair; }
   <div class="up-body" id="poz-panel-body">
     <div class="poz-podtabs">
       <button class="poz-podtab-btn on" data-podtab="pregled" onclick="_poziPodTab('pregled')">📡 Pregled</button>
+      <button class="poz-podtab-btn" data-podtab="opasnost" onclick="_poziPodTab('opasnost')">⚠ Opasnost</button>
       <button class="poz-podtab-btn" data-podtab="historija" onclick="_poziPodTab('historija')">📜 Historija</button>
       <button class="poz-podtab-btn" data-podtab="simulacija" onclick="_poziPodTab('simulacija')">▶ Simulacija</button>
     </div>
 
+    <div id="poz-podtab-opasnost" style="display:none;"><div id="poz-fwi"></div></div>
     <div id="poz-podtab-pregled">
+    <div id="poz-fwi-cip"></div>
     <div id="poz-operativni"></div>
     <div id="poz-meteo" style="margin:-4px 0 10px;"></div>
     <div class="loc-row" style="background:#1e293b;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
@@ -3290,10 +3308,21 @@ body.t3-izbor #map { cursor:crosshair; }
   <div class="up-hdr"><h2>🛰 Satelitski snimci — vitalnost šume</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
     <section class="uk-grupa">
+      <h3>Vitalnost kroz godine <small>svako ljeto od 2017. · ugrađeno, radi bez interneta</small></h3>
+      <button class="zp-glavno" onclick="USFHist.izaberi()">📈 Izaberi odsjek na karti</button>
+      <p class="uk-izvor">Pokaže kako se odsjek kretao iz godine u godinu u odnosu na šume istog tipa u kantonu i kad je bio najveći pad.</p>
+      <div class="loc-row"><span>🗺 Karta promjene od 2017.</span><div class="loc-switch" id="uk-trend-switch" onclick="USKSlojevi.prekidac('trend')"></div></div>
+      <div id="uk-trend-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-trend-op" oninput="USKSlojevi.prozirnost('trend',this.value)"></label>
+        <div id="uk-trend-leg"></div><div id="uk-trend-status" class="uk-status"></div>
+        <p class="uk-izvor">Promjena vode u krošnji (NDMI) između prva tri i zadnja dva ljeta, prema šumama istog tipa — pa sušna godina ne izgleda kao oštećenje. Sentinel-2 (© Copernicus), ~27 m. Sječa po planu izgleda isto kao vjetroizvala. Sječa stara nekoliko godina često se više ne vidi jer se zazelenila — godinu pada pokazuje grafikon (dodir na kartu).</p>
+      </div>
+    </section>
+    <section class="uk-grupa">
       <h3>Vitalnost šume <small>satelitski vegetacijski indeksi (Sentinel-2) · zapamćene pločice rade bez interneta</small></h3>
       <div class="loc-row"><span>🛰 Vegetacijski indeksi i promjene</span><div class="loc-switch" id="uk-veg-switch" onclick="USFVeg.prekidac()"></div></div>
       <div id="uk-veg-opts" class="uk-opts" style="display:none">
-        <div class="zp-izbor"><label>Indeks<select id="veg-ind" onchange="USFVeg.postavi('ind',this.value)"><optgroup label="Stanje"><option value="ndvi">NDVI — vitalnost</option><option value="evi">EVI — gusta šuma</option><option value="ndmi">NDMI — voda u krošnji</option><option value="gndvi">GNDVI — rani stres (hlorofil)</option><option value="nbr">NBR — opožarenost</option><option value="msavi">MSAVI — sječine, podmladak</option><option value="mndwi">MNDWI — voda, mokrišta</option></optgroup><optgroup label="Tasseled Cap"><option value="tcw">Wetness — vlažnost, poremećaj šume</option><option value="tcg">Greenness — zelena biomasa</option><option value="tcb">Brightness — golo tlo, sječine</option></optgroup><optgroup label="Promjena prema lani"><option value="dndvi">dNDVI — sječa, sušenje, vjetroizvala</option><option value="dnbr">dNBR — jačina požara</option></optgroup></select></label>
+        <div class="zp-izbor"><label>Indeks<select id="veg-ind" onchange="USFVeg.postavi('ind',this.value)"><optgroup label="Stanje"><option value="ndvi">NDVI — vitalnost</option><option value="evi">EVI — gusta šuma</option><option value="ndmi">NDMI — voda u krošnji</option><option value="gndvi">GNDVI — rani stres (hlorofil)</option><option value="ndre">NDRE — rani stres u gustoj šumi</option><option value="ndsi">NDSI — snijeg</option><option value="nbr">NBR — opožarenost</option><option value="msavi">MSAVI — sječine, podmladak</option><option value="mndwi">MNDWI — voda, mokrišta</option></optgroup><optgroup label="Tasseled Cap"><option value="tcw">Wetness — vlažnost, poremećaj šume</option><option value="tcg">Greenness — zelena biomasa</option><option value="tcb">Brightness — golo tlo, sječine</option></optgroup><optgroup label="Promjena prema lani"><option value="dndvi">dNDVI — sječa, sušenje, vjetroizvala</option><option value="dnbr">dNBR — jačina požara</option></optgroup></select></label>
           <label>Period<select id="veg-per" onchange="USFVeg.postavi('per',this.value)"><option value="15">zadnjih 15 dana</option><option value="30">zadnjih 30 dana</option><option value="60">zadnjih 60 dana</option><option value="pg">isti mjesec lani</option></select></label></div>
         <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="veg-op" oninput="USFVeg.postavi('op',this.value)"></label>
         <div id="veg-leg"></div>
@@ -6589,6 +6618,7 @@ function _kmlPopupHtml(layer) {
   if (layer._kmlIsPolygon && typeof npIzKml === 'function') dugmad.push({ t: '📐 Nagib poligona', on: `npIzKml(${id})`, v: 'glavno' });
   if (layer._kmlIsPolygon && window.USFSjek) dugmad.push({ t: '🪓 Sjekačke linije', on: `USFSjek.izKljuca('k:${id}')` });
   if (layer._kmlIsPolygon && typeof _odjelIzvjestaj === 'function') dugmad.push({ t: '📊 Izvještaj odjela', on: `_odjelIzvjestaj(${id})` });
+  if (layer._kmlIsPolygon && window.USFHist) dugmad.push({ t: '📈 Vitalnost kroz godine', on: `USFHist.izKml(${id})` });
   if (layer._kmlIsPolygon) dugmad.push({ t: '☑ Više odsjeka', on: `_odsPocni(${id})` });
   if (layer._kmlIsPolygon && typeof _odjelSlika === 'function') dugmad.push({ t: '🖼 Sačuvaj sliku', on: `_odjelSlika(${id})` });
   if (layer._kmlIsPolygon && window.USFTeren3D) dugmad.push({ t: '🏔 3D teren', on: `_teren3dKml(${id})`, v: 'glavno' });
@@ -7896,7 +7926,7 @@ function _t3pIzaberiOdjel() {
   if (!window.USFTeren3D) return;
   const k = kmlLs.find(x => _kmlJePoligonski(x.name));
   if (!k) { showToast('⚠ Prvo preuzmi „Granice taksacije”'); return; }
-  _t3pIzbirKraj(); try { USFSjek.izbOdustani(); } catch (e) {} // dva izbora na karti ne smiju hvatati isti dodir
+  _t3pIzbirKraj(); try { USFSjek.izbOdustani(); USFHist.izbKraj(); } catch (e) {} // dva izbora na karti ne smiju hvatati isti dodir
   const vratiSkriveno = !!k.samoOdabir;
   if (vratiSkriveno) _kmlSamoOdabir(k.id, false);
   switchMainTab('karta');
@@ -9403,8 +9433,9 @@ const _SUM_SWITCH_ID = { pokrivac: 'sum-pokrivac-switch', gubitak: 'sum-gubitak-
 function _tematskiUkljuceni() {
   const out = [];
   try { Object.keys(_SUM_LAYERS).forEach(k => { if (_sumOn(k)) out.push('sum:' + k); }); } catch(e) {}
-  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
+  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
+  try { if (window.USFOpasnost && USFOpasnost.ukljuceno()) out.push('fwi'); } catch(e) {}
   return out;
 }
 function _tematskiXOsvjezi() { const b = document.getElementById('tem-x'); if (b) b.hidden = !_tematskiUkljuceni().length; }
@@ -9412,7 +9443,7 @@ function _tematskiIskljuci() {
   const lista = _tematskiUkljuceni();
   lista.forEach(k => {
     const [a, b] = k.split(':');
-    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); } catch(e) {}
+    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); else if (a === 'fwi') USFOpasnost.naKarti(false); } catch(e) {}
   });
   let karta = '';
   if (_sqlLayers.length && !_sqlLayers.some(x => x.active && map.hasLayer(x.layer))) {
@@ -11083,6 +11114,7 @@ function _poziGrupaPopupHtml(g, ref) {
       <button onclick="_poziPrikaziCijeli('${_poziEvtKljuc(g)}')" style="flex:1;padding:7px;background:#172a21;border:1px solid #334155;border-radius:7px;color:#e2e8f0;font-size:10px;cursor:pointer;">⌖ Cijeli požar</button>
       ${_poziSimEligible(g) ? `<button onclick="_poziSimOpen('${_poziEvtKljuc(g)}')" style="flex:1;padding:7px;background:#1d4ed8;border:none;border-radius:7px;color:#fff;font-size:10px;cursor:pointer;">▶ Simulacija</button>` : ''}
     </div>
+    ${window.USFOpasnost ? `<div style="display:flex;margin-top:6px">${USFOpasnost.dugme(g, 'poz-ops-btn poz-ops-btn-glavno')}</div>` : ''}
   </div>`;
 }
 function _poziSveGrupe() {
@@ -11338,7 +11370,7 @@ function _poziOperativniHtml() {
       <button onclick="_poziPrikaziCijeli('${kljuc}')" class="poz-ops-btn poz-ops-btn-glavno">🗺 Na karti</button>
       <a href="${_poziNavUrl(g)}" target="_blank" rel="noopener" class="poz-ops-btn">🧭 Navigiraj</a>
       <button onclick="_poziKopirajKoord('${kljuc}')" class="poz-ops-btn">📋 Koordinate</button>
-    </div>
+    </div>${window.USFOpasnost ? `<div class="poz-ops-akcije">${USFOpasnost.dugme(g, 'poz-ops-btn poz-ops-btn-glavno')}</div>` : ''}
   </div>`;
 }
 function _poziNavUrl(g) {
@@ -11581,6 +11613,8 @@ function _poziPodTab(tab) {
   document.querySelectorAll('.poz-podtab-btn').forEach(b => b.classList.toggle('on', b.dataset.podtab === tab));
   const pregled = document.getElementById('poz-podtab-pregled'), historija = document.getElementById('poz-podtab-historija'), simulacija = document.getElementById('poz-podtab-simulacija');
   if (pregled) pregled.style.display = tab === 'pregled' ? '' : 'none';
+  const opasnost = document.getElementById('poz-podtab-opasnost'); if (opasnost) opasnost.style.display = tab === 'opasnost' ? '' : 'none';
+  if (tab === 'opasnost' && window.USFOpasnost) USFOpasnost.ucitaj();
   if (historija) historija.style.display = tab === 'historija' ? '' : 'none';
   if (simulacija) simulacija.style.display = tab === 'simulacija' ? '' : 'none';
   if (tab !== 'pregled') _poziRenderPanel();
@@ -11615,6 +11649,7 @@ function _poziRenderPanel() {
 async function openPozariSection() {
   if (!_pinOtkljucano()) { _pinTrazi(openPozariSection); return; }
   _openStubPanel('pozari-panel', 'meni');
+  if (window.USFOpasnost) { USFOpasnost.render(); USFOpasnost.ucitaj(); }
   // Godišnji GFW prikaz ne smije krenuti prije dolaska zajedničkog API ključa;
   // bez ovoga otvaranje panela odmah poslije pokretanja daje lažno praznu godinu.
   await _poziKljucUcitaj();
@@ -14208,6 +14243,8 @@ window.addEventListener('load', () => {
 <script src="static/js/primka.js"></script>
 <script src="static/js/otvorenost.js"></script>
 <script src="static/js/put-teren.js"></script>
+<script src="static/js/pozar-opasnost.js"></script>
+<script src="static/js/historija.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>

@@ -79,7 +79,8 @@ t('evalscript: izvršiv, maskira oblake/snijeg, diskretne boje po pragovima', ()
     if (I.baza) continue;
     const f = new Function(V.evalscript(k) + '\nreturn { setup, evaluatePixel };')();
     const s = f.setup(); assert.deepStrictEqual(s.input[0].bands, I.ulazi.concat(['SCL', 'dataMask'])); assert.strictEqual(s.output.bands, 4);
-    const px = { B02: .05, B03: .08, B04: .05, B08: .4, B11: .2, B12: .1 };
+    const px = { B02: .05, B03: .08, B04: .05, B05: .12, B08: .4, B11: .2, B12: .1 };
+    assert.strictEqual(f.evaluatePixel({ ...px, SCL: 11, dataMask: 1 })[3], k === 'ndsi' ? 1 : 0, k + ': snijeg se vidi samo u NDSI');
     assert.deepStrictEqual(f.evaluatePixel({ ...px, SCL: 9, dataMask: 1 }), [0, 0, 0, 0], k + ': oblak proziran');
     assert.deepStrictEqual(f.evaluatePixel({ ...px, SCL: 4, dataMask: 0 }), [0, 0, 0, 0], k + ': bez podatka');
     assert.strictEqual(f.evaluatePixel({ ...px, SCL: 4, dataMask: 1 })[3], 1, k + ': čist piksel obojen');
