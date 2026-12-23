@@ -1,0 +1,13 @@
+name: Cetinari provjera
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/cetinari-provjera.yml', 'tools/cetinari_provjera.py', 'static/data/cetinari_usk.tif']
+jobs:
+  provjera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q rasterio numpy && python3 tools/cetinari_provjera.py static/data/cetinari_usk.tif
