@@ -1,0 +1,31 @@
+name: Klima priprema
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/klima-priprema.yml', 'tools/klima_priprema.py', 'tools/klima_niz.py']
+permissions:
+  contents: write
+jobs:
+  priprema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        dio: [karte, niz]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q rasterio numpy
+      - if: matrix.dio == 'karte'
+        run: python3 tools/klima_priprema.py static/data/usk_granica.geojson static/data/klima_usk.tif static/data/klima_usk.json
+      - if: matrix.dio == 'niz'
+        run: python3 tools/klima_niz.py static/data/klima_niz.json
+      - name: Sačuvaj na granu
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/data/klima_*
+          git commit -m "data: klima USK — ${{ matrix.dio }} (automatski)" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep $((i * 5)); done
