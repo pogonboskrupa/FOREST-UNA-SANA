@@ -1,0 +1,13 @@
+name: DLT proba
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/dlt-probe.yml', 'tools/dlt_probe.py']
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q rasterio numpy && python3 tools/dlt_probe.py
