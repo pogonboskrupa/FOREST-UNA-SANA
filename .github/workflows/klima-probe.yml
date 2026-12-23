@@ -1,0 +1,12 @@
+name: Klima proba
+on:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/klima-probe.yml', 'tools/klima_probe.py']
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q rasterio numpy && python3 tools/klima_probe.py
