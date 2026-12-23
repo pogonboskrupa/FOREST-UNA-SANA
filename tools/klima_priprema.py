@@ -65,13 +65,27 @@ def izvedi(t, p, pet):
 
 
 def main(granica, izl, izlj):
+    # model kojem fali ijedna potrebna datoteka se izostavlja iz SVIH stanja, da poređenje scenarija ostane pošteno
+    import re, urllib.request  # noqa: E401
+    lose = {}
+    for gcm in GCM:
+        for per, ssp in STANJA[1:]:
+            for v in ('tas', 'pr', 'tasmax', 'tasmin'):
+                d = 'GLOBAL/climatologies/' + os.path.dirname(put(v, 1, per, ssp, gcm)) + '/'
+                k = re.findall(r'<Key>([^<]+)</Key>', urllib.request.urlopen('https://os.zhdk.cloud.switch.ch/chelsav2/?prefix=' + d, timeout=60).read().decode())
+                fali = [m for m in range(1, 13) if 'GLOBAL/climatologies/' + put(v, m, per, ssp, gcm) not in k]
+                if fali:
+                    lose[gcm] = 1; print('FALI', gcm, d, fali, 'ima npr.', k[:2], flush=True)
+    for gcm in lose:
+        GCM.pop(gcm)
+    print('modeli', list(GCM), flush=True)
     with ThreadPoolExecutor(20) as ex:
         t0, p0, pet0, x0, n0 = (mjeseci(ex, v, '1981-2010', None) for v in ('tas', 'pr', 'pet', 'tasmax', 'tasmin'))
         tr = meta['t']; H, W = t0.shape[1:]; lat = tr.f + (np.arange(H) + .5) * tr.e
         print('mreža', H, W, tr, 'PET godišnje', pet0.sum(0).mean(), 'Hargreaves', harg(t0, x0, n0, lat).sum(0).mean())
         g = json.load(open(granica))['features'][0]['geometry']; usk = ~geometry_mask([g], (H, W), tr)
         h0 = harg(t0, x0, n0, lat); S = [izvedi(t0, p0, pet0)]
-        J = {'stanja': [f'{a} {b}' if b else a for a, b in STANJA], 'velicine': VEL, 'mjesecno': [{'t': [round(float(a[usk].mean()), 1) for a in t0], 'p': [round(float(a[usk].mean())) for a in p0], 'isp': [round(float(a[usk].mean())) for a in pet0]}], 'raspon': [None]}
+        J = {'modeli': list(GCM), 'stanja': [f'{a} {b}' if b else a for a, b in STANJA], 'velicine': VEL, 'mjesecno': [{'t': [round(float(a[usk].mean()), 1) for a in t0], 'p': [round(float(a[usk].mean())) for a in p0], 'isp': [round(float(a[usk].mean())) for a in pet0]}], 'raspon': [None]}
         for per, ssp in STANJA[1:]:
             R, mt, mp, me = [], [], [], []
             for gcm in GCM:
@@ -87,7 +101,7 @@ def main(granica, izl, izlj):
     out = np.round(np.stack(S) * K).astype(np.int16).reshape(-1, H, W)
     with rasterio.open(izl, 'w', driver='GTiff', width=W, height=H, count=len(out), dtype='int16', crs='EPSG:4326', transform=tr, compress='DEFLATE', predictor=2, zlevel=9, interleave='band') as o:
         o.write(out)
-    J['izvor'] = 'CHELSA v2.1 (1981–2010) i CMIP6 projekcije, prosjek 5 modela'; json.dump(J, open(izlj, 'w'), ensure_ascii=False)
+    J['izvor'] = 'CHELSA v2.1 (1981–2010) i CMIP6 projekcije, prosjek ' + str(len(GCM)) + ' modela'; json.dump(J, open(izlj, 'w'), ensure_ascii=False)
     print(json.dumps(J, ensure_ascii=False)); print('bajta', os.path.getsize(izl))
 
 
