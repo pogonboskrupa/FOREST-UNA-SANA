@@ -2509,6 +2509,15 @@ body.t3-izbor #map { cursor:crosshair; }
 .pk-ramp { display:flex; align-items:center; gap:8px; margin-top:10px; color:#a7bfb2; font-size:12px; } .pk-ramp div { flex:1; height:10px; border-radius:5px; }
 .pk-chk { cursor:pointer; } .pk-prag { align-items:center; gap:9px; padding:0 14px 12px; color:#cbd5e1; font-size:13px; } .pk-prag button { min-height:44px; margin-left:auto; padding:0 13px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 12.5px system-ui; } #susenje-panel .sum-proj-card { margin:0 12px 12px; }
 .pk-kes #sus-kes-stat { margin-top:8px; } .pk-ozn { display:grid; place-items:center; border-radius:50%; background:#0f1c16; border:2px solid #fff; color:#86efac; font-size:13px; font-weight:800; }
+/* Zajednička legenda na karti (static/js/legenda.js) */
+#usf-leg { position:fixed; left:8px; top:116px; z-index:489; width:214px; max-width:calc(100vw - 84px); max-height:min(46dvh, 420px); display:flex; flex-direction:column; border-radius:14px; border:1px solid rgba(134,239,172,.28); background:rgba(12,26,19,.95); color:#e2f0e8; box-shadow:0 6px 18px rgba(0,0,0,.4); overflow:hidden; } #usf-leg.mini { width:auto; } #usf-leg[hidden], body.pop-open #usf-leg, body.np-open #usf-leg, body.sl-izbor #usf-leg, body.inv-num-on #usf-leg { display:none; }
+.ul-ruc { display:flex; align-items:center; gap:2px; padding:2px 2px 2px 11px; cursor:move; touch-action:none; user-select:none; flex:none; } .ul-n { flex:1; min-width:0; padding:5px 0; } .ul-n b, .ul-o b { display:block; font-size:13px; font-weight:750; line-height:1.2; color:#f0fdf4; } .ul-n small, .ul-o small { display:block; margin-top:1px; font-size:11px; line-height:1.25; color:#a3b8ad; } .mini .ul-n { display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
+.ul-ruc button { flex:none; width:38px; height:40px; padding:0; border:0; border-radius:10px; background:none; color:#cfe3d8; font-size:15px; cursor:pointer; } .ul-ruc button:active { background:rgba(255,255,255,.12); }
+.ul-t { overflow-y:auto; overscroll-behavior:contain; padding:0 11px 9px; } .mini .ul-t { display:none; } .ul-t section + section { margin-top:4px; border-top:1px solid rgba(134,239,172,.16); } .ul-o { display:flex; align-items:center; gap:8px; width:100%; min-height:38px; padding:5px 0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .ul-o span { flex:1; min-width:0; } .ul-o i { font-style:normal; font-size:12px; color:#a3b8ad; }
+.ul-r { display:flex; align-items:center; gap:9px; padding:2.5px 0; font-size:12.5px; line-height:1.25; } .ul-r small { color:#a3b8ad; font-size:11px; } .ul-r > i { flex:none; width:16px; height:13px; border-radius:3px; background:var(--b); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); } .ul-r > i.linija { height:4px; border-radius:2px; box-shadow:none; } .ul-r > i.crta { height:0; border-radius:0; background:none; box-shadow:none; border-top:3px dashed var(--b); } .ul-r > i.krug { width:12px; height:12px; margin:0 2px; border-radius:50%; background:color-mix(in srgb,var(--b) 45%,transparent); box-shadow:inset 0 0 0 2px var(--b); } .ul-r > em { flex:none; width:16px; font-style:normal; font-size:14px; text-align:center; }
+.ul-g { display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; } .ul-g .ul-r { gap:5px; } .ul-sk { height:12px; margin-top:4px; border-radius:6px; } .ul-kr { display:flex; justify-content:space-between; margin:3px 0 2px; font-size:11.5px; color:#cfe3d8; font-variant-numeric:tabular-nums; }
+#poz-legends.mini { width:auto; } #poz-legends.mini > :not(#poz-legend-handle) { display:none !important; } #poz-legend-handle > span:last-child { display:flex; gap:4px; margin-left:8px; } #layer-switch .ls-leg { margin-top:6px; }
+.t3-leg, .t3-leg2 { padding-right:76px !important; min-height:34px; box-sizing:border-box; } .t3-ld { position:absolute; top:0; right:2px; display:inline-flex; } .t3-ld button { min-width:34px; height:34px; padding:0; border:0; border-radius:8px; background:none; color:#ecfdf3; font-size:13px; cursor:pointer; } .t3-leg.mini > :not(.t3-ld):not(.t3-lt), .t3-leg2.mini > :not(.t3-ld):not(.t3-lt), .t3-leg:not(.mini) > .t3-lt, .t3-leg2:not(.mini) > .t3-lt { display:none; } .t3-leg[hidden], .t3-leg2[hidden] { display:none; }
 /* 3D — profil, prelet, sunce (v5.0.1) */
 .t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
 .t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
@@ -2574,7 +2583,7 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="loc-dist-badge"></div>
 
 <div id="poz-legends">
-<div id="poz-legend-handle"><span>⠿ Legenda požara</span><button aria-label="Sakrij legendu" onclick="_poziLegendaUgasi()">✕</button></div>
+<div id="poz-legend-handle"><span>⠿ Legenda požara</span><span><button id="poz-leg-mini" aria-label="Sažmi legendu" onclick="_poziLegendaMini()">▾</button><button aria-label="Sakrij legendu" onclick="_poziLegendaUgasi()">✕</button></span></div>
 <!-- Legenda projekcije opožarene površine (Požari) — vidi _poziOpozAzuriraj -->
 <div id="poz-opoz-legend" style="display:none;position:absolute;right:10px;top:64px;z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;pointer-events:none;max-width:220px;">
   <div style="font-size:10.5px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">OPOŽARENO (PROCJENA)</div>
@@ -3185,7 +3194,7 @@ body.t3-izbor #map { cursor:crosshair; }
       <details class="set-acc" style="--acc:#94a3b8"><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="set-st"><b>Starije svjetske karte</b><small id="su-hansen-st">Hansen / GFW · treba internet</small></span></summary>
       <div class="set-acc-body su-bez">
       <div class="su-red" style="--acc:#4ade80"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/></svg></span><span class="set-st"><b>Šumski pokrivač 2000.</b><small>Krošnja gustine 30 % i više</small></span><div class="loc-switch" id="sum-pokrivac-switch" onclick="_sumToggle('pokrivac',!_sumOn('pokrivac'))"></div></div>
-      <div class="su-red" style="--acc:#fb923c"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-4h4v4M14 20v-6h4v6"/><path d="m5 8 5-4 2 3-5 4z"/></svg></span><span class="set-st"><b>Gubitak šume 2001–2025</b><small>Po godini, bez uzroka</small></span><div class="loc-switch" id="sum-gubitak-switch" onclick="_sumToggle('gubitak',!_sumOn('gubitak'))"></div></div>
+      <div class="su-red" style="--acc:#fb923c"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-4h4v4M14 20v-6h4v6"/><path d="m5 8 5-4 2 3-5 4z"/></svg></span><span class="set-st"><b>Gubitak šume 2001–2025</b><small>Svi gubici zajedno, bez uzroka</small></span><div class="loc-switch" id="sum-gubitak-switch" onclick="_sumToggle('gubitak',!_sumOn('gubitak'))"></div></div>
       <div class="su-red" style="--acc:#60a5fa"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-4"/></svg></span><span class="set-st"><b>Rast šume 2000–2012</b><small>Noviji rast ova karta nema</small></span><div class="loc-switch" id="sum-rast-switch" onclick="_sumToggle('rast',!_sumOn('rast'))"></div></div>
       <p class="uk-izvor">Hansen / UMD Global Forest Change preko Global Forest Watch, 30 m (Landsat). Svjetska karta, nije prilagođena kantonu — za godine od 2018. tačniji je „Otvoren sklop”.</p>
       </div></details>
@@ -4036,6 +4045,7 @@ function _renderKartaBaseList() {
 function _toggleLayerSwitch() {
   const box = document.getElementById('layer-switch');
   if (box.classList.contains('show')) { _closeLayerSwitch(); return; }
+  if (window.USFLeg) USFLeg.izbornik(box);
   box.classList.add('show');
   setTimeout(() => document.addEventListener('click', _layerSwitchOutsideClick), 0);
 }
@@ -9188,6 +9198,14 @@ function _poziLegendaVid() {
   if (prije && !box.hidden) _poziLegendaMjesto(); // dok je skrivena nema širinu, pa se položaj ne može provjeriti
 }
 let _poziLegendaMjesto = () => {};
+// ▾ ostavi samo naslov (pamti se)
+function _poziLegendaMini(v) {
+  const box = document.getElementById('poz-legends'), b = document.getElementById('poz-leg-mini'); if (!box) return;
+  const m = v === undefined ? !box.classList.contains('mini') : !!v; box.classList.toggle('mini', m);
+  if (b) { b.textContent = m ? '▸' : '▾'; b.setAttribute('aria-label', m ? 'Raširi legendu' : 'Sažmi legendu'); }
+  if (v === undefined) { try { localStorage.setItem('usf_poz_leg_mini', m ? '1' : '0'); } catch(e) {} if (!box.hidden) _poziLegendaMjesto(); }
+}
+try { if (localStorage.getItem('usf_poz_leg_mini') === '1') _poziLegendaMini(true); } catch(e) {}
 function _poziLegendaToggle(on) {
   document.getElementById('poz-legend-check').checked = !!on;
   try { localStorage.setItem('usf_poz_legenda', on ? '1' : '0'); } catch(e) {}
@@ -13309,45 +13327,20 @@ function _temSetOpacity(id, val, commit) {
   if (commit) _temRegSave();
 }
 
-let _temLegSkr = false; // korisnik sakrio legendu tematskih slojeva (čip „📊 Legenda” je vraća)
-function _temLegendUpd() {
-  let el = document.getElementById('tem-legend');
-  const active = _temMaps.filter(m => m.visible && m._cls);
-  let chip = document.getElementById('tem-leg-chip');
-  if (!active.length) { if (el) el.remove(); if (chip) chip.remove(); return; }
-  if (_temLegSkr) {
-    if (el) el.remove();
-    if (!chip) {
-      chip = document.createElement('button'); chip.id = 'tem-leg-chip'; chip.type = 'button'; chip.textContent = '📊 Legenda';
-      chip.style.cssText = 'position:absolute;left:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:999px;padding:7px 12px;color:#e2e8f0;font-size:12px;';
-      chip.onclick = () => { _temLegSkr = false; _temLegendUpd(); };
-      document.getElementById('map').appendChild(chip);
-    }
-    return;
-  }
-  if (chip) chip.remove();
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'tem-legend';
-    el.style.cssText = 'position:absolute;left:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;max-width:200px;';
-    document.getElementById('map').appendChild(el);
-  }
+// Legenda tematskih slojeva ide u zajedničku legendu na karti (static/js/legenda.js).
+function _temLegenda() {
   const fmtV = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString('bs') : (+(+v).toFixed(1)).toLocaleString('bs');
-  el.innerHTML = '<button type="button" aria-label="Sakrij legendu" onclick="_temLegSkr=true;_temLegendUpd()" style="float:right;margin:-4px -6px 0 6px;background:none;border:none;color:#94a3b8;font-size:16px;padding:4px 6px;">✕</button>' + active.map(m => {
-    const { col, breaks, colors, min, max } = m._cls;
-    const edges = [min, ...breaks, max];
-    let rows = '';
+  return _temMaps.filter(m => m.visible && m._cls).map((m, n) => {
+    const { col, breaks, colors, min, max } = m._cls, edges = [min, ...breaks, max], redovi = [];
     for (let i = 0; i < colors.length; i++) {
       const lo = edges[Math.min(i, edges.length - 1)], hi = edges[Math.min(i + 1, edges.length - 1)];
       if (i > 0 && lo === hi && i < colors.length - 1) continue;
-      rows += `<div style="display:flex;align-items:center;gap:7px;padding:1px 0;">
-        <span style="width:14px;height:11px;border-radius:2px;background:${colors[i]};flex-shrink:0;"></span>
-        <span style="font-size:10.5px;color:#cbd5e1;">${fmtV(lo)} – ${fmtV(hi)}</span>
-      </div>`;
+      redovi.push({ b: colors[i], t: fmtV(lo) + ' – ' + fmtV(hi) });
     }
-    return `<div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">📊 ${_escHtml(_temColLabel(col))}</div>${rows}`;
-  }).join('<div style="height:7px;"></div>');
+    return { id: 'tem' + (m.id || n), n: _temColLabel(col), pod: 'tematska karta', redovi };
+  });
 }
+function _temLegendUpd() { if (window.USFLeg) USFLeg.osvjezi(); }
 
 function _temSetVisible(id, on) {
   const entry = _temById(id);
@@ -14285,6 +14278,7 @@ window.addEventListener('load', () => {
 <script src="static/js/historija.js"></script>
 <script src="static/js/sumarstvo.js"></script>
 <script src="static/js/potkornjak.js"></script>
+<script src="static/js/legenda.js"></script>
 <script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>

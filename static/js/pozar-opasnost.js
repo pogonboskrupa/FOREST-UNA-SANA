@@ -192,5 +192,5 @@
   function sirenjeZatvori() { sRb++; if (sGrp) map.removeLayer(sGrp); sGrp = null; document.getElementById('poz-sir')?.remove(); }
   const dugme = (g, klasaD) => _poziStatusPozara(g) === 'aktivan' ? `<button class="${klasaD || ''}" onclick="USFOpasnost.sirenjeOtvori('${_poziEvtKljuc(g)}')">💨 Kuda se širi</button>` : '';
 
-  root.USFOpasnost = Object.assign(cisto, { ucitaj, render, dan, naKarti, ukljuceno: () => !!sloj, sirenjeOtvori, sirenjeZatvori, dugme });
+  root.USFOpasnost = Object.assign(cisto, { ucitaj, render, dan, naKarti, ukljuceno: () => !!sloj, legenda: () => sloj ? { dan: imeDana(dani().includes(izDan) ? izDan : dani()[0]), redovi: KLASE.map((k, i) => ({ b: k.boja, t: k.naziv, d: 'FWI ' + (i ? '≥ ' + br(KLASE[i - 1].do) : '< 5') })) } : null, sirenjeOtvori, sirenjeZatvori, dugme });
 })(typeof window !== 'undefined' ? window : globalThis);

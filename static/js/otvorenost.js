@@ -233,5 +233,5 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { OTV_KLAS
   }
   // kartica poligona: red s otvorenošću ako je izračunata
   function zaSloj(l) { if (!rez) return null; const r = rez.red.find(x => x.l === l); return r ? { k: r.klasa, t: KL[r.klasa].t, pct: r.pct, sr: r.sr, gust: r.gust, c: KL[r.klasa].c } : null; }
-  window.USFOtv = { render: () => { veza(); render(); }, izracunaj, zaSloj, crtaj };
+  window.USFOtv = { legenda: () => rez && st.prikaz ? OTV_KLASE.map((x, i) => ({ b: x.c, t: x.t, d: i === 0 ? '≥ ' + st.pragOtv + ' %' : i === 1 ? '≥ ' + st.pragDj + ' %' : '< ' + st.pragDj + ' %' })).concat([{ b: '#fef3c7', t: 'kamionski put', tip: 'linija' }]) : null, render: () => { veza(); render(); }, izracunaj, zaSloj, crtaj };
 })();

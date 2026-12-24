@@ -235,5 +235,5 @@
         redovi: [['Visina krošnje', r.v >= 2 ? '~ ' + r.v + ' m' : '< 2 m']].concat(t ? [['Udio četinara', '~ ' + r.c + ' %']] : []), vise: '<div class="sas"><small>' + NAPOMENA + '</small></div>' })).openOn(map);
     }).catch(() => {});
   }
-  root.USFSastojina = { SJECE, sjece, sjecaOdmah, odmah, sjecaPloha, VISINE, TIPOVI, rgb, ucitaj, napraviSloj, naTacki, zaPrstene, promjena, susa, SUSA, klasaSuse, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
+  root.USFSastojina = { LISTE, SJECE, sjece, sjecaOdmah, odmah, sjecaPloha, VISINE, TIPOVI, rgb, ucitaj, napraviSloj, naTacki, zaPrstene, promjena, susa, SUSA, klasaSuse, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
 })(typeof window !== 'undefined' ? window : globalThis);

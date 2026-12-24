@@ -277,7 +277,7 @@
     });
   }
 
-  root.USKSlojevi = { zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, sjeceGodine, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
+  root.USKSlojevi = { legGranice: () => gLista.map((ime, i) => ({ ime, boja: BOJE_OPC[i % BOJE_OPC.length] })), zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, sjeceGodine, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
   if (typeof L !== 'undefined' && imaKartu()) {
     panovi(); registruj(); uiSync();
     for (const k of SVI) if (st[k].on) CRTAJ[k]();

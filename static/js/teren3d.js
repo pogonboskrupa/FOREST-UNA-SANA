@@ -1015,7 +1015,7 @@
         el.querySelectorAll('#t3-lobris [data-o]').forEach(b => b.classList.toggle('on', b.dataset.o === S.linObris));
         el.querySelectorAll('#t3-lboja [data-lb]').forEach(b => b.classList.toggle('on', b.dataset.lb === S.linBoja));
         pr.st.linW = S.linW; pr.st.linObris = S.linObris; pr.st.linBoja = S.linBoja; pr.gradiLinije(); pr.uskoro();
-        const lg2 = el.querySelector('.t3-leg2'); if (lg2) lg2.hidden = S.linBoja !== 'nagib';
+        const lg2 = el.querySelector('.t3-leg2'); if (lg2) lg2.hidden = S.linBoja !== 'nagib' || !!lg2.dataset.skr;
       };
       el.querySelector('#t3-lw').value = S.linW;
       el.querySelector('#t3-lw').oninput = e => { S.linW = +e.target.value; pisi(S); primLin(); };
@@ -1086,7 +1086,15 @@
         zauzeto.push(p); o.style.transform = `translate(${p[0]}px, ${p[1]}px)`;
       });
     };
-    if (opc.legenda) { const lg = document.createElement('div'); lg.className = 't3-leg2'; lg.innerHTML = opc.legenda; scena.appendChild(lg); }
+    if (opc.legenda) { const lg = document.createElement('div'); lg.className = 't3-leg2'; lg.innerHTML = opc.legenda; scena.appendChild(lg); legDugmad(lg, opc.linijeNaslov || 'Trasa'); }
+    // ▾ sažmi / ✕ sakrij na legendi; vraća je ponovni dodir na način prikaza (Visina, Nagib…)
+    function legDugmad(lg, naslov) {
+      const t = document.createElement('b'), d = document.createElement('span'), m = document.createElement('button'), x = document.createElement('button');
+      t.className = 't3-lt'; t.textContent = naslov; d.className = 't3-ld'; x.textContent = '✕'; x.setAttribute('aria-label', 'Sakrij legendu');
+      const st = () => { const z = lg.classList.contains('mini'); m.textContent = z ? '▸' : '▾'; m.setAttribute('aria-label', z ? 'Raširi legendu' : 'Sažmi legendu'); };
+      m.onclick = () => { lg.classList.toggle('mini'); st(); }; x.onclick = () => { lg.dataset.skr = '1'; lg.hidden = true; }; st();
+      d.append(m, x); lg.prepend(t); lg.append(d);
+    }
     const kompas = el.querySelector('#t3-kompas');
     const osvjeziKompas = () => { kompas.style.transform = 'rotate(' + (pr.st.sjever * 180 / Math.PI) + 'deg)'; };
     // nebo: horizont na pravom mjestu i sjaj sunca; CSS pozadina scene se mijenja samo kad se vrijednost zaista promijeni
@@ -1106,7 +1114,8 @@
       const lg = el.querySelector('#t3-leg');
       if (S.nacin === 'nagib') { lg.hidden = false; lg.innerHTML = [['0–10', '#22c55e'], ['10–20', '#84cc16'], ['20–30', '#facc15'], ['30–40', '#f97316'], ['40–50', '#dc2626'], ['>50', '#7e22ce']].map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + '<small>nagib %</small>'; }
       else if (S.nacin === 'visina') { lg.hidden = false; lg.innerHTML = `<span class="t3-ramp"></span><small>${Math.round(pr.st.mn)} – ${Math.round(pr.st.mx)} m</small>`; }
-      else lg.hidden = true;
+      else { lg.hidden = true; return; }
+      legDugmad(lg, S.nacin === 'nagib' ? 'Nagib' : 'Visina'); if (lg.dataset.skr) lg.hidden = true;
     }
     function primijeniBoje() {
       const stvarna = S.nacin === 'karta' || S.nacin === 'real';
@@ -1201,7 +1210,7 @@
       el.querySelectorAll('.t3-tab').forEach(x => { x.hidden = x.dataset.t !== t; });
       requestAnimationFrame(() => pr.uskoro(osvjeziKompas));
     });
-    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nacin = b.dataset.n; S.nacinIzbor = true; sacuvaj(); if (S.nacin === 'karta' || S.nacin === 'real') ucitajPodlogu(); else { primijeniBoje(); crtajUskoro(); } });
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { delete el.querySelector('#t3-leg').dataset.skr; S.nacin = b.dataset.n; S.nacinIzbor = true; sacuvaj(); if (S.nacin === 'karta' || S.nacin === 'real') ucitajPodlogu(); else { primijeniBoje(); crtajUskoro(); } });
     sel.onchange = () => { S.podloga = sel.value; sacuvaj(); ucitajPodlogu(); };
     el.querySelectorAll('.t3-sw[data-g]').forEach(b => b.onclick = () => { S[b.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = b.dataset.b; if (b.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });
     el.querySelectorAll('.t3-boja').forEach(i => i.oninput = () => { S[i.dataset.g === 'obrub' ? 'obrubBoja' : 'ispunaBoja'] = i.value; if (i.dataset.g === 'ispuna' && !S.ispunaOp) { S.ispunaOp = 30; el.querySelector('#t3-io').value = 30; } sacuvaj(); primijeniPoligon(); crtajUskoro(); });

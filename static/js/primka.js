@@ -734,6 +734,12 @@ ${dij}
   }
 
   window.USFPrimka = {
+    // Legenda na karti: samo klase dijelova koji su u vidljivom dijelu karte
+    legenda(uVidu) {
+      const im = new Set(); let gran = false;
+      citaj().filter(p => p.vidljiv !== false).forEach(p => { if (prsteni(p).some(uVidu)) gran = true; (p.dijelovi || []).forEach(d => { if ((d.prst || []).some(uVidu)) im.add(kljucStatusa(d)); }); });
+      return REDOSLIJED.filter(k => im.has(k)).map(k => ({ b: STATUS[k].c, t: STATUS[k].t, tip: 'krug' })).concat(gran ? [{ b: '#f8fafc', t: 'granica odjela', tip: 'crta' }] : []);
+    },
     dockOtvori, dockZatvori, crtajStatus, tackaOvdje,
     dockSrGotovo(r) { if (!RAZLOZI[r]) return; dockSr.has(r) ? dockSr.delete(r) : dockSr.add(r); dockRender(); },
     razlog, popravljeno,

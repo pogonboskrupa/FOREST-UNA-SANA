@@ -1962,6 +1962,15 @@ ${folderi}
   }
 
   window.USFSjek = {
+    // Legenda na karti: samo ono što je nacrtano u vidljivom dijelu
+    legenda(uVidu) {
+      const P = citaj().filter(p => p.vidljiv !== false && uVidu(p.ring)); if (!P.length) return [];
+      const im = new Set(), L_ = P.flatMap(p => p.linije), o = []; L_.forEach(l => im.add(STATUS[l.status] ? l.status : 'ne'));
+      Object.keys(STATUS).forEach(k => { if (im.has(k)) o.push({ b: STATUS[k].c, t: { ne: 'nije ofarbano', rad: 'u radu', gotovo: 'ofarbano' }[k], tip: 'linija' }); });
+      if (L_.some(l => !slIma(l.stvarna) && (l.izoGeo || []).length) || P.some(p => p.plohe && (p.izoPlohe || []).length)) o.push({ b: '#ef4444', t: 'ne ide uz padinu', tip: 'linija' });
+      if (P.some(altAktivan)) o.push({ b: '#f5f5f4', t: 'greben', tip: 'crta' }, { b: '#7dd3fc', t: 'jarak', tip: 'crta' });
+      return o.concat([{ b: '#fde68a', t: 'granica odjela', tip: 'crta' }]);
+    },
     otvori() { _openStubPanel('sjekacke-panel', 'meni'); aktivni = aktivni || (citaj()[0] || {}).id || null; crtaj(); render(); },
     izaberiNaKarti, izbOk, izbCijeli, izbOcisti() { if (izb) { izb.odabrano.clear(); izb.zadnji = null; izbOsvjezi(); } }, izbOdustani: izbKraj,
     izPrstena(ring, naziv) { map.closePopup(); if (!Array.isArray(ring) || ring.length < 3) return; _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, naziv || 'Spojeni odsjeci'); },

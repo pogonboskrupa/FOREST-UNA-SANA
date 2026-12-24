@@ -551,7 +551,13 @@
     }));
   }
 
-  root.USFTacke = { KATEGORIJE, citaj, dodaj, nova, naGps, naKarti, uredi, obrisi, zoom, prikazi, izvozKmz, podijeliFoto, posalji, izaberi, zaVrijeme, veziZaTrag, jpegSaGps, tekstTacaka, otvoriListu, zatvoriListu, filtriraj, sortiraj, trazi, jos, fotoUrl, dodajFoto, obrisiFoto, crtaj, zip, crc32, renderLista };
+  // Legenda na karti: vrste tačaka u vidljivom dijelu
+  function legenda(gr) {
+    if (slikeSkrivene()) return [];
+    const im = new Set(citaj().filter(t => t.vis !== false && gr.contains([t.la, t.lo])).map(t => kat(t.kat).k));
+    return KATEGORIJE.filter(k => im.has(k.k)).map(k => ({ b: k.boja, ik: k.ik, t: k.t }));
+  }
+  root.USFTacke = { legenda, KATEGORIJE, citaj, dodaj, nova, naGps, naKarti, uredi, obrisi, zoom, prikazi, izvozKmz, podijeliFoto, posalji, izaberi, zaVrijeme, veziZaTrag, jpegSaGps, tekstTacaka, otvoriListu, zatvoriListu, filtriraj, sortiraj, trazi, jos, fotoUrl, dodajFoto, obrisiFoto, crtaj, zip, crc32, renderLista };
   if (typeof module !== 'undefined') module.exports = { zip, crc32, KATEGORIJE, jpegSaGps };
   if (typeof L !== 'undefined' && imaKartu()) { registruj(); crtaj(); renderLista(); }
 })(typeof window !== 'undefined' ? window : globalThis);

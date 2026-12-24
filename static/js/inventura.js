@@ -575,6 +575,11 @@
   }
 
   window.USFInv = {
+    legenda(gr) {
+      if (S.vid === false || !(krugVidljiv() || S.centri)) return [];
+      const v = sveTacke().filter(({ t }) => gr.contains([t.la, t.lo])), g = v.some(({ t }) => t.st === 'snimljeno'), n = v.some(({ t }) => t.st !== 'snimljeno');
+      return [].concat(n ? [{ b: '#f97316', t: 'nije snimljeno', tip: 'krug' }] : [], g ? [{ b: '#22c55e', t: 'snimljeno', tip: 'krug' }] : []);
+    },
     otvori() { if (typeof _openStubPanel === 'function') _openStubPanel('inventura-panel', 'meni'); render(); crtaj(); },
     centri(on) { S.centri = !!on; pisi(); crtaj(); render(); },
     acc(k, on) { otvoren['acc_' + k] = !!on; },
