@@ -1,9 +1,10 @@
-"""Obrisi po godini (obrisi.py) + EFDA požari prije 2017. + detekcije → static/data/pozari_usk.json"""
+"""Maske po godini (filt.py) + EFDA požari prije 2017. + detekcije → static/data/pozari_usk.json"""
 import json,sys,os,pickle,datetime as dt,numpy as np,rasterio,shapely,pyproj,rasterio.features as rf
 from rasterio.warp import reproject,Resampling
 from shapely.geometry import shape
 from scipy import ndimage as nd
-from zaj import hot,A,H,W,X0,Y0,disk,effis,T,U,D
+from zaj import A,H,W,X0,Y0,disk,effis,T,U,D
+from zaj import hot
 IZL=sys.argv[1] if len(sys.argv)>1 else 'pozari_usk.json'
 OP=json.load(open(D+'static/data/opcine_usk.geojson'))['features'];IME=[f['properties']['ime'] for f in OP]
 OG=[shapely.transform(shape(f['geometry']),lambda a:np.c_[T.transform(a[:,0],a[:,1])]) for f in OP]
@@ -24,7 +25,10 @@ def prsteni(m,af,tol,rupa):
     return o
 P,t,iz,fr=hot();dan=np.floor(t).astype(int);god=np.array([dt.date.fromordinal(int(x)).year for x in dan])
 pol=[];G={};ZAD=max(r[1][:10] for r in json.load(open('sc_2025.json')))
-UM=rf.rasterize([U],(H,W),transform=A).astype(bool);tk={}
+E2=[o for f in('e17','e22','e23','e26') for o in pickle.load(open(f+'.pkl','rb'))]
+# Plješevica (odjeli 33–36): požar od 4. 9. 2026. prelazi granicu iz OSM-a, a po podacima pogona to su naši odjeli
+UX=shapely.union_all([U]+[o['ef'].buffer(100) for o in E2 if o['od']==dt.date(2026,9,4).toordinal() and o['ef'].distance(shapely.Point(559784,4964010))<500])
+UM=rf.rasterize([UX],(H,W),transform=A).astype(bool);tk={}
 def dodaj(g,q,s,od,do,iz,det):
     ha=q.sum()*.04;sh=(q&suma[s]).sum()*.04;o=np.bincount(opc[s][q],minlength=len(IME)+1);o[0]=0
     rr=prsteni(q,rasterio.Affine(20,0,X0+s[1].start*20,0,-20,Y0-s[0].start*20),14 if iz==0 else 25,3000)
@@ -34,6 +38,19 @@ def dodaj(g,q,s,od,do,iz,det):
 for g in range(2017,2027):
     if not os.path.exists(f'd{g}.pkl'):print('nema',g);continue
     O=pickle.load(open(f'd{g}.pkl','rb'));M=np.zeros((H,W),bool);G[g]=dict(iz=0,ha=0,suma=0,do=min(ZAD,f'{g}-12-31'));tt=[];ne=0
+    for o in sorted([o for o in E2 if dt.date.fromordinal(o['od']).year==g],key=lambda o:o['od']): # drugi prolaz (EFFIS + ukupna promjena) ima prednost
+        c0,r0,c1,r1=o['w'];w=np.s_[r0:r1,c0:c1]
+        if o['raz']:iz=2;m=rf.rasterize([o['ef']],(r1-r0,c1-c0),transform=A*rasterio.Affine.translation(c0,r0)).astype(bool)
+        else:iz=0;m=np.unpackbits(o['m'],count=o['oblik'][0]*o['oblik'][1]).reshape(o['oblik']).astype(bool)
+        if not o['raz'] and o['ud']<.12:continue # EFFIS obris bez ikakve promjene na snimku
+        m=m&UM[w]&~M[w];M[w]|=m;L,n=nd.label(nd.binary_dilation(m,disk(5)),np.ones((3,3)));L=np.where(m,L,0)
+        for i,s in enumerate(nd.find_objects(L),1):
+            if s is None:continue
+            q=L[s]==i
+            if q.sum()<13:continue
+            h=nd.binary_dilation(np.pad(q,20),disk(15));k=(dan>=o['od']-3)&(dan<=o['do']+3)
+            hr_=((Y0-P[k][:,1])//20).astype(int)-(s[0].start+r0-20);hc_=((P[k][:,0]-X0)//20).astype(int)-(s[1].start+c0-20);u=(hr_>=0)&(hr_<h.shape[0])&(hc_>=0)&(hc_<h.shape[1])
+            dodaj(g,q,np.s_[s[0].start+r0:s[0].stop+r0,s[1].start+c0:s[1].stop+c0],o['od'],o['do'],iz,int(h[hr_[u],hc_[u]].sum()))
     for o in sorted(O,key=lambda o:o['e']['od']):
         e=o['e']
         if o['razlog']: # nema čistog snimka prije/poslije → EFFIS obris ako postoji, inače samo mjesta detekcija
