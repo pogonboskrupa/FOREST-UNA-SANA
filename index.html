@@ -2481,6 +2481,22 @@ body.t3-izbor #map { cursor:crosshair; }
 .set-kor-kartica .set-hero.prazno { padding:0; }
 .set-kor-dno { margin-top:4px; padding-top:12px; border-top:1px solid rgba(74,222,128,.2); }
 .set-kor-dno[hidden], .set-red[hidden] { display:none; }
+/* Šumarstvo (v6.1.0): isti okviri i redovi kao Postavke i Karte; prekidač desno, objašnjenje tek kad je sloj uključen */
+.su-red { display:grid; grid-template-columns:auto 1fr auto; gap:13px; align-items:center; box-sizing:border-box; min-height:64px; padding:8px 16px 8px 12px; } * + .su-red { border-top:1px solid #213a2e; } .su-bez .su-red { padding-left:0; padding-right:4px; }
+.su-red:has(.loc-switch.on) { background:color-mix(in srgb,var(--acc) 9%,transparent); }
+#sumarstvo-panel .uk-opts { padding:10px 14px 14px; background:#101d17; border-top:1px solid #213a2e; } #sumarstvo-panel .uk-kl input { height:28px; }
+.su-kart { padding:14px; border-radius:18px; border:1px solid #274034; background:#14241c; min-height:300px; } .su-kart h5 { margin:16px 0 0; color:#cfe3d8; font-size:12.5px; font-weight:700; } .su-kart .sas-traka { height:14px; border-radius:7px; gap:2px; }
+.su-op { display:flex; gap:6px; margin:-14px -14px 14px; padding:12px 14px 2px; overflow-x:auto; scrollbar-width:none; } .su-op::-webkit-scrollbar { display:none; } .su-op button { flex:none; min-height:40px; padding:0 14px; border-radius:12px; border:1px solid #2b4637; background:#0f1c16; color:#c3d6cb; font:650 13px system-ui; cursor:pointer; } .su-op .on { background:#16a34a; border-color:#16a34a; color:#fff; }
+.su-kpi { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; } .su-kpi .gl { grid-column:1/-1; } .su-kpi b { display:block; color:#f0fdf4; font-size:22px; line-height:1.1; font-variant-numeric:tabular-nums; } .su-kpi .gl b { font-size:34px; letter-spacing:-.5px; } .su-kpi i { font-style:normal; font-size:.6em; color:#a7bfb2; } .su-kpi small { display:block; margin-top:3px; color:#a7bfb2; font-size:12.5px; }
+.su-leg { display:flex; flex-wrap:wrap; gap:4px 14px; color:#cbd5e1; font-size:12px; } .su-leg i { display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:3px; } .su-leg b { margin-left:5px; color:#f0fdf4; font-variant-numeric:tabular-nums; }
+.su-tab, .su-pl { margin-top:12px; border-top:1px solid #213a2e; } .su-tab summary, .su-pl summary { display:flex; align-items:center; gap:8px; min-height:44px; color:#dcefe3; font-size:13.5px; font-weight:700; cursor:pointer; list-style:none; } .su-tab summary::-webkit-details-marker, .su-pl summary::-webkit-details-marker { display:none; } .su-pl summary small { color:#9db3a7; font-size:12px; font-weight:500; } .su-tab summary::after, .su-pl summary::after { content:''; width:8px; height:8px; margin:-4px 5px 0 auto; border-right:2px solid #7d9789; border-bottom:2px solid #7d9789; transform:rotate(45deg); } .su-tab[open] summary::after, .su-pl[open] summary::after { transform:rotate(225deg); margin-top:4px; }
+.su-tab table { width:100%; border-collapse:collapse; font-size:12.5px; color:#dbe9e1; font-variant-numeric:tabular-nums; } .su-tab th { padding:4px 3px; color:#94a3b8; font-size:11px; text-align:right; } .su-tab td { padding:8px 3px; border-top:1px solid #213a2e; text-align:right; white-space:nowrap; } .su-tab th:first-child, .su-tab td:first-child { text-align:left; white-space:normal; } .su-tab .on td { color:#86efac; font-weight:700; }
+.su-izb { margin:12px 0 4px; } .su-tijelo { padding:12px 14px 14px; border-top:1px solid #213a2e; background:#101d17; } .uk-opts + .su-tijelo { border-top:0; padding-top:0; } .uk-opts[style*="none"] + .su-tijelo { border-top:1px solid #213a2e; padding-top:12px; }
+.su-zb { display:flex; align-items:center; gap:10px; min-height:38px; margin-bottom:8px; } .su-zb b { color:#fff7ed; font-size:22px; font-variant-numeric:tabular-nums; white-space:nowrap; } .su-zb span { flex:1; color:#a7bfb2; font-size:12.5px; line-height:1.3; } .su-zb button { min-height:38px; padding:0 12px; border-radius:11px; border:1px solid #334155; background:#14241c; color:#d8e8df; font:650 12.5px system-ui; cursor:pointer; }
+.su-graf { --pb:#fb923c; } .su-graf.sve .on { border-color:transparent; background:rgba(148,163,184,.08); } #sumarstvo-panel .uk-izvor { color:#a3b8ad; font-size:12px; } .su-graf button { height:126px; }
+.su-pl > div button { display:flex; align-items:center; gap:11px; width:100%; min-height:50px; padding:6px 2px; border:0; border-top:1px solid #1f3329; background:none; color:#e2f0e8; font:inherit; font-size:14px; text-align:left; cursor:pointer; } .su-pl > div i { flex:none; width:12px; height:12px; border-radius:3px; } .su-pl > div span { flex:1; min-width:0; } .su-pl > div small { display:block; color:#9db3a7; font-size:12px; } .su-pl > div em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; }
+#su-dno { position:sticky; bottom:0; z-index:5; display:flex; gap:8px; margin-top:18px; padding:10px 0; background:linear-gradient(transparent,var(--pn-bg,#0b1812) 30%); } #su-dno[hidden] { display:none; } #su-dno button { min-height:48px; padding:0 16px; border-radius:14px; border:1px solid #334155; background:#14241c; color:#e2f0e8; font:700 14px system-ui; cursor:pointer; } #su-dno .gl { flex:1; border-color:#16a34a; background:#15803d; color:#fff; }
+.sas-sj { margin-top:8px; font-size:11.5px; line-height:1.7; color:#cbd5e1; } .sas-sj > b { color:#f0fdf4; } .sas-sj span { margin-left:8px; white-space:nowrap; } .sas-sj i { display:inline-block; width:9px; height:9px; margin-right:4px; border-radius:2px; } .sas-sj span b { color:#f0fdf4; }
 /* 3D — profil, prelet, sunce (v5.0.1) */
 .t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
 .t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
@@ -3084,34 +3100,60 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="sumarstvo-panel" class="usf-panel">
   <div class="up-hdr"><h2>🌲 Šumarstvo</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
-    <section class="uk-grupa">
-      <h3>Unsko-sanski kanton <small>ugrađeno u aplikaciju · radi bez interneta</small></h3>
-      <div class="loc-row"><span>🏛 Granice općina i gradova</span><div class="loc-switch" id="uk-granice-switch" onclick="USKSlojevi.prekidac('granice')"></div></div>
+    <div id="su-kratko" class="su-kart"></div>
+    <button class="zp-glavno su-izb" onclick="USFSuma.izaberi()">📊 Izvještaj za odsjek — izaberi na karti</button>
+
+    <h4 class="set-grp">Sastojina</h4>
+    <div class="set-okvir">
+      <div class="su-red" style="--acc:#4ade80"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/></svg></span><span class="set-st"><b>Visina krošnje</b><small>Gdje je mlada, a gdje visoka šuma</small></span><div class="loc-switch" id="uk-visina-switch" onclick="USKSlojevi.prekidac('visina')"></div></div>
+      <div id="uk-visina-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-visina-op" oninput="USKSlojevi.prozirnost('visina',this.value)"></label>
+        <div id="uk-visina-leg"></div><div id="uk-visina-status" class="uk-status"></div>
+        <p class="uk-izvor">Procjena gornje visine sastojine: Meta / WRI Canopy Height Maps v2 (CC BY 4.0), snimci različitih godina. Greška nekoliko metara, visoke sastojine često podcijenjene — za poređenje odsjeka, ne za zapreminu ili doznaku. Dodir na odsjek: prosjek i raspodjela.</p>
+      </div>
+      <div class="su-red" style="--acc:#2dd4bf"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 6 13h12z"/><path d="M12 9 5 19h14z"/><path d="M12 19v2"/></svg></span><span class="set-st"><b>Četinari / lišćari</b><small>Udio četinara iz zimskih snimaka</small></span><div class="loc-switch" id="uk-cet-switch" onclick="USKSlojevi.prekidac('cet')"></div></div>
+      <div id="uk-cet-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-cet-op" oninput="USKSlojevi.prozirnost('cet',this.value)"></label>
+        <div id="uk-cet-leg"></div><div id="uk-cet-status" class="uk-status"></div>
+        <p class="uk-izvor">Udio četinara izračunat iz zimskih Sentinel-2 snimaka (2018–2026, © Copernicus): četinari zimi ostaju zeleni. Ne razlikuje smrču, jelu i bor; ariš se vidi kao lišćar, a bršljan i zimzeleno grmlje mogu povećati udio. U mješovitim sastojinama udio četinara je često precijenjen. Slaganje s kartom Copernicus LC100: četinari 97 %, lišćari 95 %.</p>
+      </div>
+    </div>
+
+    <h4 class="set-grp">Sječe i promjene</h4>
+    <div class="set-okvir">
+      <div class="su-red" style="--acc:#fb923c"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-4h4v4M14 20v-6h4v6"/><path d="m5 8 5-4 2 3-5 4z"/></svg></span><span class="set-st"><b>Otvoren sklop 2018–2026</b><small>Gdje je i koje godine nestala krošnja, svih 8 općina</small></span><div class="loc-switch" id="uk-sjece-switch" onclick="USKSlojevi.prekidac('sjece')"></div></div>
+      <div id="uk-sjece-opts" class="uk-opts" style="display:none"><label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-sjece-op" oninput="USKSlojevi.prozirnost(&#39;sjece&#39;,this.value)"></label><div id="uk-sjece-status" class="uk-status"></div></div>
+      <div id="su-sjece" class="su-tijelo"></div>
+      <div class="su-red" style="--acc:#f472b6"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-4"/></svg></span><span class="set-st"><b>Poremećaji šume 1985–2024</b><small>Duži niz s uzrokom: sječa, vjetar, požar · 5 općina</small></span><div class="loc-switch" id="sum-poremecaji-switch" onclick="_sumToggle('poremecaji',!_sumOn('poremecaji'))"></div></div>
+      <div id="sum-por-opts" class="uk-opts" style="display:none;">
+      <div id="sum-por-uzroci" class="sum-por-uzroci"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cbd5e1;">
+        <label for="sum-por-od">Period</label>
+        <select id="sum-por-od" onchange="_sumPorPostavi({ od: Number(this.value) })" style="padding:5px 8px;background:#1f2937;color:#e2e8f0;border:1px solid #374151;border-radius:6px;font-size:12px;">
+          <option value="1985">1985–2024 (sve)</option><option value="2000">od 2000.</option><option value="2010">od 2010.</option><option value="2015">od 2015.</option><option value="2020">od 2020.</option><option value="2024">samo 2024.</option>
+        </select>
+      </div>
+      <div id="sum-por-stat"></div>
+      <div class="izvoz-red"><span>⤓ Izvoz (vidljivi dio karte)</span><button onclick="_izvoz('poremecaji','kml')">KML</button><button onclick="_izvoz('poremecaji','geojson')">GeoJSON</button><button onclick="_izvoz('poremecaji','csv')">CSV</button></div>
+    </div>
+    </div>
+
+    <h4 class="set-grp">Podloge</h4>
+    <div class="set-okvir">
+      <div class="su-red" style="--acc:#fde68a"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="set-st"><b>Granice općina i gradova</b><small>Površina i naziv na dodir</small></span><div class="loc-switch" id="uk-granice-switch" onclick="USKSlojevi.prekidac('granice')"></div></div>
       <div id="uk-granice-opts" class="uk-opts" style="display:none">
         <div class="uk-chk"><label><input type="checkbox" id="uk-ispuna" onchange="USKSlojevi.ispuna(this.checked)"> Ispuna po općini</label><label><input type="checkbox" id="uk-nazivi" onchange="USKSlojevi.nazivi(this.checked)"> Nazivi</label></div>
         <label class="uk-kl">Prozirnost ispune <input type="range" min="5" max="70" id="uk-granice-op" oninput="USKSlojevi.prozirnost('granice',this.value)"></label>
         <div id="uk-granice-leg"></div><div id="uk-granice-status" class="uk-status"></div>
         <p class="uk-izvor">Gradovi Bihać, Cazin i Bosanska Krupa; općine Bosanski Petrovac, Bužim, Ključ, Sanski Most i Velika Kladuša — administrativne granice iz OpenStreetMap-a (© OSM saradnici, ODbL). Dodir na općinu: naziv i površina.</p>
       </div>
-      <div class="loc-row"><span>🌲 Visina krošnje</span><div class="loc-switch" id="uk-visina-switch" onclick="USKSlojevi.prekidac('visina')"></div></div>
-      <div id="uk-visina-opts" class="uk-opts" style="display:none">
-        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-visina-op" oninput="USKSlojevi.prozirnost('visina',this.value)"></label>
-        <div id="uk-visina-leg"></div><div id="uk-visina-status" class="uk-status"></div>
-        <p class="uk-izvor">Procjena gornje visine sastojine: Meta / WRI Canopy Height Maps v2 (CC BY 4.0), snimci različitih godina. Greška nekoliko metara, visoke sastojine često podcijenjene — za poređenje odsjeka, ne za zapreminu ili doznaku. Dodir na odsjek: prosjek i raspodjela.</p>
-      </div>
-      <div class="loc-row"><span>🎄 Četinari / lišćari</span><div class="loc-switch" id="uk-cet-switch" onclick="USKSlojevi.prekidac('cet')"></div></div>
-      <div id="uk-cet-opts" class="uk-opts" style="display:none">
-        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-cet-op" oninput="USKSlojevi.prozirnost('cet',this.value)"></label>
-        <div id="uk-cet-leg"></div><div id="uk-cet-status" class="uk-status"></div>
-        <p class="uk-izvor">Udio četinara izračunat iz zimskih Sentinel-2 snimaka (2018–2026, © Copernicus): četinari zimi ostaju zeleni. Ne razlikuje smrču, jelu i bor; ariš se vidi kao lišćar, a bršljan i zimzeleno grmlje mogu povećati udio. U mješovitim sastojinama udio četinara je često precijenjen. Slaganje s kartom Copernicus LC100: četinari 97 %, lišćari 95 %.</p>
-      </div>
-      <div class="loc-row"><span>🟫 Pedološka karta (FAO / HWSD)</span><div class="loc-switch" id="uk-tlo-switch" onclick="USKSlojevi.prekidac('tlo')"></div></div>
+      <div class="su-red" style="--acc:#d6a26b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0M3 18c3-2 6 2 9 0s6 2 9 0"/></svg></span><span class="set-st"><b>Pedološka karta</b><small>Tip tla, dubina, drenaža (FAO / HWSD)</small></span><div class="loc-switch" id="uk-tlo-switch" onclick="USKSlojevi.prekidac('tlo')"></div></div>
       <div id="uk-tlo-opts" class="uk-opts" style="display:none">
         <label class="uk-kl">Prozirnost <input type="range" min="15" max="95" id="uk-tlo-op" oninput="USKSlojevi.prozirnost('tlo',this.value)"></label>
         <div id="uk-tlo-leg"></div><div id="uk-tlo-status" class="uk-status"></div>
         <p class="uk-izvor">Dodir na kartu: tip tla, sastav jedinice, dubina, tekstura, drenaža, pH, skelet.</p>
       </div>
-      <div class="loc-row"><span>❄ Zimski satelitski snimak</span><div class="loc-switch" id="uk-zima-switch" onclick="USKSlojevi.prekidac('zima')"></div></div>
+      <div class="su-red" style="--acc:#93c5fd"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/></svg></span><span class="set-st"><b>Zimski satelitski snimak</b><small>Bez lišća: vide se putevi, vlake i sječine</small></span><div class="loc-switch" id="uk-zima-switch" onclick="USKSlojevi.prekidac('zima')"></div></div>
       <div id="uk-zima-opts" class="uk-opts" style="display:none">
         <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-zima-op" oninput="USKSlojevi.prozirnost('zima',this.value)"></label>
         <div id="uk-zima-status" class="uk-status"></div>
@@ -3124,39 +3166,19 @@ body.t3-izbor #map { cursor:crosshair; }
         </div>
         <p class="uk-izvor">Sentinel-2 bez lišća (decembar–mart), bez oblaka i snijega: <b>četinarske kulture tamnozelene</b>, bukva i hrast sivo-smeđi, a vidljivi su <b>putevi, vlake i sječine</b> ispod krošanja. Najbolje do zooma 14 (10 m piksel).</p>
       </div>
-    </section>
-    <div style="font-size:11px;color:#64748b;margin-bottom:10px;">Hansen/UMD Global Forest Change preko Global Forest Watch rasterskih tile servisa — besplatno, bez ključa. Rezolucija ~30m (Landsat), globalni skup podataka (nije specifičan za kanton).</div>
-    <div class="loc-row">
-      <span>🌳 Šumski pokrivač (2000)</span>
-      <div class="loc-switch" id="sum-pokrivac-switch" onclick="_sumToggle('pokrivac',!_sumOn('pokrivac'))"></div>
     </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.45;margin:2px 0 10px;">Gustina krošnje ≥30% u 2000. godini (Hansen bazna godina) — zeleno intenzivnije = gušća šuma.</div>
-    <div class="loc-row">
-      <span>🟧 Gubitak šume (2001–2025)</span>
-      <div class="loc-switch" id="sum-gubitak-switch" onclick="_sumToggle('gubitak',!_sumOn('gubitak'))"></div>
+
+    <h4 class="set-grp">Ostalo</h4>
+    <div class="set-okvir">
+      <details class="set-acc" style="--acc:#94a3b8"><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="set-st"><b>Starije svjetske karte</b><small id="su-hansen-st">Hansen / GFW · treba internet</small></span></summary>
+      <div class="set-acc-body su-bez">
+      <div class="su-red" style="--acc:#4ade80"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/></svg></span><span class="set-st"><b>Šumski pokrivač 2000.</b><small>Krošnja gustine 30 % i više</small></span><div class="loc-switch" id="sum-pokrivac-switch" onclick="_sumToggle('pokrivac',!_sumOn('pokrivac'))"></div></div>
+      <div class="su-red" style="--acc:#fb923c"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-4h4v4M14 20v-6h4v6"/><path d="m5 8 5-4 2 3-5 4z"/></svg></span><span class="set-st"><b>Gubitak šume 2001–2025</b><small>Po godini, bez uzroka</small></span><div class="loc-switch" id="sum-gubitak-switch" onclick="_sumToggle('gubitak',!_sumOn('gubitak'))"></div></div>
+      <div class="su-red" style="--acc:#60a5fa"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-4"/></svg></span><span class="set-st"><b>Rast šume 2000–2012</b><small>Noviji rast ova karta nema</small></span><div class="loc-switch" id="sum-rast-switch" onclick="_sumToggle('rast',!_sumOn('rast'))"></div></div>
+      <p class="uk-izvor">Hansen / UMD Global Forest Change preko Global Forest Watch, 30 m (Landsat). Svjetska karta, nije prilagođena kantonu — za godine od 2018. tačniji je „Otvoren sklop”.</p>
+      </div></details>
     </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.45;margin:2px 0 10px;">Godišnji gubitak krošnje (sječa, požar, vjetroizvala — ne razlikuje uzrok), obojeno po godini gubitka (GFW paleta, starije/novije).</div>
-    <div class="loc-row">
-      <span>🔵 Rast šume (2000–2012)</span>
-      <div class="loc-switch" id="sum-rast-switch" onclick="_sumToggle('rast',!_sumOn('rast'))"></div>
-    </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.45;margin:2px 0 0;">Površine gdje je krošnja NARASLA u periodu 2000–2012 (Hansen ne pokriva noviji rast).</div>
-    <div class="loc-row" style="margin-top:10px;">
-      <span>🪵 Poremećaji šume 1985–2024</span>
-      <div class="loc-switch" id="sum-poremecaji-switch" onclick="_sumToggle('poremecaji',!_sumOn('poremecaji'))"></div>
-    </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.45;margin:2px 0 6px;">Godina i uzrok zadnjeg poremećaja krošnje (Landsat, 30 m) — Bosanska Krupa, Bihać, Cazin, Bosanski Petrovac, Sanski Most. Dodir na kartu pokazuje godinu i uzrok.</div>
-    <div id="sum-por-opts" style="display:none;">
-      <div id="sum-por-uzroci" class="sum-por-uzroci"></div>
-      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cbd5e1;">
-        <label for="sum-por-od">Period</label>
-        <select id="sum-por-od" onchange="_sumPorPostavi({ od: Number(this.value) })" style="padding:5px 8px;background:#1f2937;color:#e2e8f0;border:1px solid #374151;border-radius:6px;font-size:12px;">
-          <option value="1985">1985–2024 (sve)</option><option value="2000">od 2000.</option><option value="2010">od 2010.</option><option value="2015">od 2015.</option><option value="2020">od 2020.</option><option value="2024">samo 2024.</option>
-        </select>
-      </div>
-      <div id="sum-por-stat"></div>
-      <div class="izvoz-red"><span>⤓ Izvoz (vidljivi dio karte)</span><button onclick="_izvoz('poremecaji','kml')">KML</button><button onclick="_izvoz('poremecaji','geojson')">GeoJSON</button><button onclick="_izvoz('poremecaji','csv')">CSV</button></div>
-    </div>
+    <div id="su-dno" hidden><button class="gl" onclick="switchMainTab('karta')">🗺 Vidi na karti · <b></b></button><button onclick="USFSuma.ugasi()">Isključi</button></div>
   </div>
 </div>
 
@@ -9387,7 +9409,7 @@ const _SUM_SWITCH_ID = { pokrivac: 'sum-pokrivac-switch', gubitak: 'sum-gubitak-
 function _tematskiUkljuceni() {
   const out = [];
   try { Object.keys(_SUM_LAYERS).forEach(k => { if (_sumOn(k)) out.push('sum:' + k); }); } catch(e) {}
-  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
+  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab', 'sjece'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
   try { if (window.USFOpasnost && USFOpasnost.ukljuceno()) out.push('fwi'); } catch(e) {}
   try { if (window.USFKlima && USFKlima.ukljuceno()) out.push('klima'); } catch(e) {}
@@ -9800,7 +9822,7 @@ function _driveKmlKraj(id, ok, poruka, kmz) {
   _vectorFileChosen({ target: { files: [new File([u8], ime)], value: '' } }); // KMZ: raspakivanje i slike kao ručni uvoz
   setTimeout(() => { _driveKmlRender(); if (window.USFOtv) USFOtv.render(); }, 1500);
 }
-function openSumarstvoSection() { if (!_pinOtkljucano()) { _pinTrazi(openSumarstvoSection); return; } _openStubPanel('sumarstvo-panel', 'meni'); _sumPanelOsvjezi(); }
+function openSumarstvoSection() { if (!_pinOtkljucano()) { _pinTrazi(openSumarstvoSection); return; } _openStubPanel('sumarstvo-panel', 'meni'); _sumPanelOsvjezi(); if (window.USFSuma) USFSuma.osvjezi(); }
 function openVitalnostSection() { if (!_pinOtkljucano()) { _pinTrazi(openVitalnostSection); return; } _openStubPanel('vitalnost-panel', 'meni'); _sumPanelOsvjezi(); try { if (window.USFWayback) USFWayback.render(); if (window.USFS2) USFS2.render(); } catch (e) {} if (window.USFVeg && USFVeg.osvjezi) try { USFVeg.osvjezi(); } catch (e) {} }
 function openKlimaSection() { if (!_pinOtkljucano()) { _pinTrazi(openKlimaSection); return; } _openStubPanel('klima-panel', 'meni'); if (window.USFKlima) USFKlima.render(); }
 function openSusenjeSection() { if (!_pinOtkljucano()) { _pinTrazi(openSusenjeSection); return; } _openStubPanel('susenje-panel', 'meni'); _sumPanelOsvjezi(); _susKesStat(); }
@@ -14245,6 +14267,7 @@ window.addEventListener('load', () => {
 <script src="static/js/pozar-opasnost.js"></script>
 <script src="static/js/pozari-povrsine.js"></script>
 <script src="static/js/historija.js"></script>
+<script src="static/js/sumarstvo.js"></script>
 <script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
