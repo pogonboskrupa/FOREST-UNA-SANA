@@ -1079,42 +1079,18 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .poz-hist-filters label { color:#71857b; font-size:9px; }
 .poz-hist-filters select,.poz-hist-filters input { width:100%; box-sizing:border-box; margin-top:3px; padding:8px; border:1px solid #334155; border-radius:9px; background:#0f172a; color:#e2e8f0; font-size:11px; }
 
-.karta-hub-intro { color:#9db0a7; font-size:12px; line-height:1.5; margin:0 2px 14px; }
-.kh-grupa { color:#6ee7b7; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin:8px 4px -2px; }
-.kh-grupa:first-child { margin-top:0; }
-.karta-hub-card p.kh-stat { color:#bbf7d0; font-size:12px; }
-.kh-trazi { width:100%; box-sizing:border-box; margin:0 0 9px; padding:10px 12px; border-radius:11px; border:1px solid var(--line); background:#0b1a13; color:#e2e8f0; font-size:13px; }
 #ucitajkml-panel .kh-trazi { margin:10px 0 12px; }
 .ko-red .ko-ime small { margin-left:auto; color:#86a397; font-weight:500; font-size:11px; padding-left:8px; }
 .ko-trazi { max-height:none; margin-bottom:12px; }
-.karta-hub-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
-#karte-panel .up-body { overflow-x:hidden; }
 .karta-hub-card { min-width:0; max-width:100%; box-sizing:border-box; }
 .kg-akc { flex-wrap:wrap; } .kg-akc button { min-width:0; flex:1 1 30%; }
-.ko-kar, .ks-red, .kl-red { min-width:0; }
 .karta-hub-card h3 { display:flex; align-items:center; gap:8px; }
 .kh-bedz { margin-left:auto; padding:3px 9px; border-radius:999px; background:#14532d; border:1px solid #22c55e; color:#bbf7d0; font-size:10.5px; font-weight:800; letter-spacing:.02em; white-space:nowrap; max-width:55%; overflow:hidden; text-overflow:ellipsis; }
-.kh-pregled { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.kh-pl { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; text-align:left; padding:11px 12px; border-radius:14px; border:1px solid var(--line); background:#0d1a14; color:var(--text); font:inherit; cursor:pointer; min-height:56px; }
-.kh-pl i { grid-row:1 / 3; width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:#102019; font-style:normal; font-size:18px; }
-.kh-pl b { font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
-.kh-pl small { color:#80958a; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; }
-.kh-pl.on { border-color:#22c55e; background:linear-gradient(145deg,#12402a,#0d1a14); }
-.kh-pl.on i { background:#166534; }
-.kh-pl.on small { color:#86efac; }
-.kh-iskljuci { grid-column:1 / -1; padding:10px; border-radius:12px; border:1px dashed #475569; background:transparent; color:#cbd5e1; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
-@media (min-width:700px) { .kh-pregled { grid-template-columns:repeat(4,1fr); } }
-.kh-razm .kg-top > i { color:#fde68a; } .kh-razm.sk { border-color:#f59e0b !important; } .kh-razm h3 .rz { color:#fde68a; margin-left:6px; font-variant-numeric:tabular-nums; }
-#karte-panel .set-nav { margin-bottom:10px; }
-.kh-gran { border-color:#334155 !important; }
-.kh-gran.on { border-color:#22c55e !important; background:linear-gradient(145deg,#12402a,#0d1a14) !important; }
 .kg-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
 .kg-top > i { flex:none; width:44px; height:44px; display:grid; place-items:center; border-radius:13px; background:#102019; border:1px solid #1f3b2d; font-style:normal; font-size:24px; color:#fde047; }
-.kh-gran.on .kg-top > i { background:#166534; border-color:#22c55e; }
 .kg-top > div { flex:1; min-width:0; } .kg-top h3 { margin:0 0 2px; } .kg-top p { margin:0; }
 .kg-sw.ng-switch { width:62px; height:34px; } .kg-sw.ng-switch span { border-radius:17px; } .kg-sw.ng-switch span::after { top:4px; left:4px; width:24px; height:24px; } .kg-sw.ng-switch input:checked + span::after { transform:translateX(28px); }
 .kg-akc { display:flex; gap:8px; } .kg-akc button { flex:1; padding:10px 6px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; font-size:12px; font-weight:700; }
-.kh-lista h3 { margin:0 0 8px; }
 /* Karte tab — server / moji / offline (v2.7.6) */
 
 /* Inventura šuma — koncentrični krugovi (v2.8.4) */
@@ -1194,22 +1170,7 @@ body.inv-num-on #zoom-grp { bottom:calc(var(--dock-b, 78px) + 96px) !important; 
 .inv-red > div { flex:1; min-width:0; } .inv-red b { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .inv-red small { color:#80958a; font-size:11px; }
 .inv-red button { flex:none; min-height:34px; padding:0 10px; border-radius:9px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; font-size:12px; font-weight:700; } .inv-red button.glavno { border-color:#facc15; color:#fde68a; }
 .kh-obav { border:2px solid #38bdf8 !important; background:linear-gradient(145deg,#0c3a52,#0d1a14) !important; } .kh-obav .kg-top > i { color:#7dd3fc; }
-.kh-lista-zag { display:flex; align-items:center; gap:10px; margin-bottom:8px; } .kh-lista-zag h3 { margin:0 !important; flex:1; }
-.kh-sakrij { flex:none; padding:7px 12px; border-radius:10px; border:1px solid #475569; background:#0b1220; color:#e2e8f0; font:700 12px 'DM Sans',Arial,sans-serif; cursor:pointer; } .kh-sakrij.off { border-color:#22c55e; color:#86efac; }
-.kh-grupa { scroll-margin-top:56px; } .rr-pil { position:absolute; transform:translate(-50%,-50%); padding:2px 8px; border-radius:999px; background:#1d4ed8; color:#fff; border:2px solid #fff; font:800 11px/1.2 'DM Sans',Arial,sans-serif; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.45); }
-.kh-grupa.srv { color:#7dd3fc; } .kh-grupa.moj { color:#fcd34d; }
-.kh-grupa { padding:6px 10px; border-radius:9px; background:rgba(74,222,128,.08); margin:12px 0 -2px; }
-.kh-grupa.srv { background:rgba(56,189,248,.1); } .kh-grupa.moj { background:rgba(250,204,21,.09); }
-.kh-bedz.srv { background:rgba(56,189,248,.16); border-color:#38bdf8; color:#bae6fd; }
-.kh-srv { border-left:4px solid #38bdf8 !important; } #kh-lista { border-left:4px solid #facc15 !important; } .kh-off { border-left:4px solid #22c55e !important; }
-.kh-srv h3 { color:#e0f2fe; } #kh-lista h3 { color:#fef9c3; }
-.ko-kar-lista { display:grid; gap:6px; margin-bottom:10px; }
-.ko-kar { display:flex; align-items:center; gap:10px; padding:7px; border-radius:12px; border:1px solid #1f3b2d; background:#0d1a14; }
-.ko-kar.akt { border-color:#22c55e; background:linear-gradient(145deg,#12402a,#0d1a14); }
-.ko-kar img { flex:none; width:46px; height:46px; border-radius:9px; object-fit:cover; background:#0b1a13; }
-.ko-kar-i { flex:1; min-width:0; cursor:pointer; } .ko-kar-i b { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ko-kar-i small { color:#80958a; font-size:11px; }
-.ko-kar-b, .ko-kar-z { flex:none; padding:8px 11px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; font-size:12px; font-weight:700; }
-.ko-kar-b { border-color:#22c55e; color:#86efac; } .ko-kar .kh-bedz { margin-left:0; }
+.rr-pil { position:absolute; transform:translate(-50%,-50%); padding:2px 8px; border-radius:999px; background:#1d4ed8; color:#fff; border:2px solid #fff; font:800 11px/1.2 'DM Sans',Arial,sans-serif; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.45); }
 .ks-red { display:flex; align-items:center; gap:10px; padding:9px 4px; border-top:1px solid #1a3326; } .ks-red:first-of-type { border-top:0; }
 .ks-red > i { flex:none; width:6px; align-self:stretch; border-radius:3px; background:var(--kc); }
 .ks-i { flex:1; min-width:0; cursor:pointer; } .ks-i b { display:block; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ks-i small { color:#80958a; font-size:11px; }
@@ -1227,15 +1188,6 @@ body.inv-num-on #zoom-grp { bottom:calc(var(--dock-b, 78px) + 96px) !important; 
 .kl-red > i { flex:none; width:6px; align-self:stretch; border-radius:3px; background:var(--kc); }
 .kl-red > div { flex:1; min-width:0; cursor:pointer; } .kl-red b { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .kl-red small { color:#80958a; font-size:11px; }
 .kl-red.skriven b { opacity:.55; }
-.kl-det { margin:8px 0 0; border:1px solid #1f3b2d; border-radius:12px; background:#0d1a14; overflow:hidden; }
-.kl-det > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; font-size:13px; font-weight:800; color:#fef9c3; }
-.kl-det > summary::-webkit-details-marker { display:none; }
-.kl-det > summary small { background:#1f3b2d; color:#bbf7d0; border-radius:999px; padding:1px 8px; font-size:11px; }
-.kl-det > summary em { margin-left:auto; font-style:normal; font-size:11px; color:#80958a; font-weight:600; }
-.kl-det > summary::after { content:'›'; font-size:22px; font-weight:400; color:#facc15; transition:transform .2s; margin-left:6px; }
-.kl-det > summary em + ::after, .kl-det:not(:has(em)) > summary::after { margin-left:auto; }
-.kl-det[open] > summary { border-bottom:1px solid #1f3b2d; } .kl-det[open] > summary::after { transform:rotate(90deg); }
-.kl-det > .kl-red, .kl-det > .kl-vise { margin-left:10px; margin-right:10px; }
 .kl-podnasl { margin:10px 0 2px; color:#6ee7b7; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; } .kl-podnasl small { color:#94a3b8; margin-left:4px; }
 .kl-stil { flex:none; width:34px; height:34px; border-radius:10px; border:1px solid #334155; background:#0b1220; font-size:15px; } .kl-vise { display:block; margin-top:6px; color:#94a3b8; font-size:11.5px; cursor:pointer; }
 .ul-red { border-left:5px solid var(--kc, #1f3b2d); }
@@ -1256,12 +1208,6 @@ body.inv-num-on #zoom-grp { bottom:calc(var(--dock-b, 78px) + 96px) !important; 
   width:100%; border:1px solid rgba(74,222,128,.28); border-radius:11px; padding:11px 12px;
   background:rgba(22,101,52,.24); color:#bbf7d0; font-size:12px; font-weight:700; cursor:pointer;
 }
-#karta-base-list { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
-#karta-base-list button {
-  border:1px solid var(--line); border-radius:10px; padding:10px 7px; background:#102019;
-  color:#9db0a7; font-size:12px; cursor:pointer;
-}
-#karta-base-list button.active { border-color:#4ade80; background:#14532d; color:#dcfce7; }
 
 
 /* Meni (v5.7.0): mreža 2 kolone — prva stavka grupe je široka, ostale su pločice; boja nosi samo ikona. */
@@ -1333,11 +1279,6 @@ html.desk .usf-panel .up-body::-webkit-scrollbar-thumb { background: #1f3b2d; bo
 .rdm-par, .rdm-seg button { color:#e2e8f0; }
 .rd-pin { border-width:3px; box-shadow:0 0 0 2px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.6); }
 /* Karte tab — pregled na vrhu (v3.9.0) */
-.kh-pregled { gap:10px; }
-.kh-pl { padding:13px 12px !important; border-radius:14px !important; min-height:64px; }
-.kh-pl i { width:42px; height:42px; font-size:20px; }
-.kh-pl b { font-size:15px; }
-.kh-pl small { font-size:10.5px; }
 
 /* Atributi odjela (v3.9.1) */
 .atr-ov { position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,.74); display:flex; align-items:flex-end; justify-content:center; }
@@ -2311,16 +2252,6 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 #ab-loc.active { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(74,222,128,.28), 0 12px 26px rgba(5,46,22,.55); }
 #layer-btn:active, #tem-x:active, #zoom-grp button:active { box-shadow: inset 0 0 0 2px rgba(74,222,128,.55); }
 #map-fabs { gap:14px; }
-/* ── Karte tab — redizajn (v4.10.0): sekcije kao sklopive harmonike, bez pregleda ── */
-.kh-sek { border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); --sc:#4ade80; }
-.kh-sek.srv { --sc:#38bdf8; } .kh-sek.moj { --sc:#facc15; }
-.kh-sek > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:13px 14px; font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--sc); border-left:4px solid var(--sc); border-radius:16px; }
-.kh-sek > summary::-webkit-details-marker { display:none; }
-.kh-sek > summary::after { content:'›'; margin-left:auto; font-size:20px; line-height:1; transition:transform .15s; }
-.kh-sek[open] > summary::after { transform:rotate(90deg); }
-.kh-sek[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
-.kh-sek-b { display:grid; gap:10px; padding:4px 10px 12px; }
-.kh-sek-b > .karta-hub-card { margin:0; }
 /* ── 3D teren — sekcija u Meniju (v5.1.0) ── */
 .t3p-hero { display:flex; gap:12px; align-items:center; padding:14px; border-radius:18px; background:linear-gradient(145deg,rgba(56,189,248,.18),rgba(0,0,0,.22)); border:1px solid rgba(56,189,248,.32); margin-bottom:4px; }
 .t3p-hero svg { width:92px; flex:none; } .t3p-hero b { display:block; color:#e0f2fe; font-size:15px; } .t3p-hero span { color:#9fb8c8; font-size:12px; line-height:1.4; }
@@ -2480,6 +2411,25 @@ body.t3-izbor #map { cursor:crosshair; }
 .sl-akc-opasno button { min-height: 44px; border-color: rgba(239,68,68,.45); background: rgba(127,29,29,.18); color: #fca5a5; }
 .sl-akc-opasno .ik { flex: none; }
 @media (max-width: 340px) { .sl-akc-mreza, .sl-akc-opasno { grid-template-columns: 1fr; } }
+/* Tab Karte (v5.9.0): pretraga na vrhu, pa okviri s redovima kao u Postavkama (.set-okvir, .set-acc). */
+#karte-panel .up-body { padding-top:12px; overflow-x:hidden; }
+.karta-hub-grid { display:block; }
+.kh-traz { position:relative; } .kh-traz input, #ucitajkml-panel .kh-trazi { width:100%; box-sizing:border-box; min-height:48px; padding:0 14px 0 42px; border-radius:16px; border:1px solid #2f5a42; background:#0f1d16; color:#f0fdf4; font:inherit; font-size:15px; } .kh-traz input::placeholder { color:#8fa89a; } .kh-traz input:focus { outline:2px solid #4ade80; outline-offset:1px; }
+.kh-traz > svg { position:absolute; left:14px; top:14px; width:20px; height:20px; fill:none; stroke:#86efac; stroke-width:2; stroke-linecap:round; pointer-events:none; } #ucitajkml-panel .kh-trazi { margin:10px 0 12px; padding-left:14px; }
+#kh-rez { max-height:46vh; overflow-y:auto; overscroll-behavior:contain; margin-top:8px; border-radius:16px; border:1px solid #274034; background:#14241c; } #kh-rez:empty { display:none; } #kh-rez p { margin:0; padding:12px 14px; color:#9db3a7; font-size:12.5px; line-height:1.45; }
+.kh-nadj { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; width:100%; min-height:52px; padding:7px 14px; border:0; border-top:1px solid #213a2e; background:none; color:#f0fdf4; font:inherit; text-align:left; cursor:pointer; } .kh-nadj:first-child { border-top:0; } .kh-nadj:active { background:#20392d; } .kh-nadj b { display:block; font-size:14.5px; } .kh-nadj small { display:block; color:#9db3a7; font-size:11.5px; } .kh-nadj em { font-style:normal; font-size:13px; font-weight:700; color:#bbf7d0; font-variant-numeric:tabular-nums; }
+.kh-red { display:grid; grid-template-columns:auto 1fr auto; gap:13px; align-items:center; box-sizing:border-box; width:100%; min-height:64px; padding:8px 14px 8px 12px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .kh-red + .kh-red, .set-acc + .kh-red, .kh-red + .set-acc { border-top:1px solid #213a2e; } .kh-red:hover { background:#1a2f25; } .kh-red:active { background:#20392d; } .kh-red:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+.kh-red::after { content:''; width:9px; height:9px; margin-right:3px; border-right:2.2px solid #7d9789; border-bottom:2.2px solid #7d9789; transform:rotate(-45deg); } .set-st small .kh-bedz, .kh-red .kh-bedz { display:inline; margin:0 6px 0 0; padding:0; border:0; background:none; color:#86efac; font-size:12px; letter-spacing:0; } .set-st small .kh-bedz[hidden] { display:none; }
+.kh-gran { margin-top:12px; padding:14px; border-radius:20px; border:1px solid #2f5a42; background:#14241c; } .kh-gran.on { border-color:#22c55e; background:#173527; } .kh-gran .kg-top { margin-bottom:12px; } .kh-gran h3 { margin:0 0 2px; font-size:16.5px; color:#f0fdf4; } .kh-gran p { color:#a9c4b5; font-size:12.5px; line-height:1.45; }
+#karte-panel .kg-akc button { min-height:44px; padding:0 8px; border-radius:13px; font-size:13px; } #karte-panel .kg-akc button.glavno { border-color:#22c55e; background:#166534; color:#f0fdf4; } #karte-panel .kh-obav { margin-top:12px; border-radius:20px; }
+.ko-kar { display:grid; grid-template-columns:auto 1fr auto auto; gap:12px; align-items:center; min-height:66px; padding:8px 12px; border-top:1px solid #213a2e; } .ko-kar:first-child { border-top:0; } .ko-kar.akt { background:#1b3a2a; } .ko-kar img { width:50px; height:50px; border-radius:11px; object-fit:cover; background:#0b1a13; }
+.ko-kar-i { min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .ko-kar-i b { display:block; font-size:14.5px; font-weight:750; overflow-wrap:anywhere; line-height:1.25; } .ko-kar-i small { color:#9db3a7; font-size:12px; } .ko-kar.akt small { color:#86efac; font-weight:700; }
+.ko-kar-z, .ko-kar-b { min-width:44px; min-height:42px; padding:0 12px; border-radius:12px; border:1px solid #334155; background:#0f1d16; color:#e2e8f0; font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .ko-kar-b { border-color:#22c55e; color:#bbf7d0; }
+.kh-dod { display:block; width:100%; min-height:52px; border:0; border-top:1px solid #213a2e; background:none; color:#86efac; font:inherit; font-size:14px; font-weight:750; cursor:pointer; } .kh-dod:first-child { border-top:0; } .kh-dod:active { background:#20392d; } .kh-okv-p { margin:0; padding:14px; color:#9db3a7; font-size:12.5px; line-height:1.5; }
+#karta-base-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; } #karta-base-list button { display:grid; gap:6px; justify-items:center; padding:5px 5px 9px; border-radius:15px; border:2px solid #274034; background:#14241c; color:#cfe0d6; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; } #karta-base-list svg { display:block; width:100%; height:48px; border-radius:10px; } #karta-base-list button.active { border-color:#4ade80; background:#173527; color:#f0fdf4; } .kh-nap { margin:8px 4px 0; color:#9db3a7; font-size:12px; line-height:1.45; }
+.kh-lista-zag { display:flex; align-items:center; gap:10px; margin:20px 4px 8px; } .kh-lista-zag .set-grp { flex:1; margin:0; } .kh-sakrij { min-height:38px; padding:0 13px; border-radius:12px; border:1px solid #334155; background:#14241c; color:#e2e8f0; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; } .kh-sakrij.off { border-color:#22c55e; color:#86efac; }
+#karte-panel .ks-red, #karte-panel .kl-red { min-height:52px; padding:8px 0; border-top:1px solid #1f3329; } #karte-panel .ks-red:first-of-type, #karte-panel .set-acc-body > :first-child { border-top:0; } #karte-panel .kl-red b, #karte-panel .ks-i b { font-size:14px; } #karte-panel .kl-red small, #karte-panel .ks-i small { color:#9db3a7; font-size:11.5px; } #karte-panel .kl-stil { width:42px; height:42px; } .kl-podnasl { letter-spacing:0 !important; text-transform:none !important; font-size:12.5px !important; }
+#kh-okv-moji { margin-bottom:10px; } #kh-g-teren label { font-size:13.5px; } #kh-g-teren input[type=checkbox] { width:20px; height:20px; margin-right:8px; vertical-align:-4px; accent-color:#22c55e; } #kh-g-teren p { margin:12px 0 0; color:#9db3a7; font-size:11.5px; line-height:1.5; } #kh-g-teren input[type=range] { display:block; width:100%; height:30px; accent-color:#22c55e; } #kh-g-teren .asp-broj { margin-left:0; } #kh-g-teren .asp-broj button { min-height:42px; border-radius:12px; } #kh-razmjera { margin-top:20px; } #kh-razmjera .rz { color:#fde68a; font-variant-numeric:tabular-nums; }
 /* Postavke (v5.8.0): grupe su okviri s redovima; red pokazuje TRENUTNO stanje (_setSazeci), otvara se na mjestu. */
 #postavke-panel .up-body { padding-top:12px; }
 .set-app { padding:14px; border-radius:20px; border:1px solid #2f5a42; background:#173527; }
@@ -2841,56 +2791,38 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="karte-panel" class="usf-panel">
   <div class="up-hdr"><h2>🗺 Karte i slojevi</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
-    <nav class="set-nav" aria-label="Skok na sekciju">
-      <button onclick="_khSkok('kh-gran')">▱ Granice</button><button onclick="_khSkok('kh-g-offline')">🗂 Offline</button><button onclick="_khSkok('kh-g-podloga')">🌍 Podloga</button><button onclick="_khSkok('kh-g-server')">☁ Server</button><button onclick="_khSkok('kh-g-podaci')">📁 Moji</button><button onclick="_khSkok('kh-g-teren')">⛰ Teren</button><button onclick="_khSkok('kh-razmjera')">🔭 Razmjera</button>
-    </nav>
+    <div class="kh-traz" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="kh-kml-trazi" type="search" placeholder="Nađi odjel, odsjek ili put" aria-label="Nađi odjel, odsjek ili put" enterkeyhint="search" autocomplete="off" oninput="_khTrazi()">
+      <div id="kh-rez" aria-live="polite"></div></div>
     <div class="karta-hub-grid">
-      <section class="karta-hub-card kh-gran" id="kh-gran"></section>
-      <details class="kh-sek" id="kh-g-offline" open><summary>Offline karte</summary><div class="kh-sek-b">
-      <section class="karta-hub-card kh-off" id="kh-offline-kartica"></section>
-      </div></details>      <details class="kh-sek" id="kh-g-podloga" open><summary>Podloga</summary><div class="kh-sek-b">
-      <section class="karta-hub-card">
-        <h3>🌍 Bazna karta</h3>
-        <div id="karta-base-list"></div>
-      </section>
-      </div></details><details class="kh-sek srv" id="kh-g-server"><summary>☁ Sa servera</summary><div class="kh-sek-b">
-      <section class="karta-hub-card kh-srv" id="kh-server"></section>
-      </div></details><details class="kh-sek moj" id="kh-g-podaci" open><summary>📁 Moji podaci</summary><div class="kh-sek-b">
-      <section class="karta-hub-card kh-lista" id="kh-lista"></section>
-      <section class="karta-hub-card">
-        <h3>🗺 KML — preglednik poligona <span class="kh-bedz" id="kh-b-kml" hidden></span></h3>
-        <p id="kh-kml" class="kh-stat">Odjeli, odsjeci, putevi i tačke iz .kml / .kmz / .shp</p>
-        <input id="kh-kml-trazi" class="kh-trazi" type="search" placeholder="🔎 Traži odjel, odsjek ili atribut…" enterkeyhint="search" onkeydown="if(event.key==='Enter')_khKmlTrazi()">
-        <button class="karta-hub-action" onclick="_khKmlTrazi()">Otvori preglednik poligona</button>
-      </section>
-      <section class="karta-hub-card">
-        <h3>🎨 Editor slojeva <span class="kh-bedz" id="kh-b-ozn" hidden></span></h3>
-        <p id="kh-slojevi">Linija, ispuna i natpisi za svaki KML sloj — i za one preuzete sa servera.</p>
-        <button class="karta-hub-action" onclick="_kedListaOtvori()">Otvori editor slojeva</button>
-      </section>
-      <section class="karta-hub-card">
-        <h3>📊 Tematska GeoPackage karta</h3>
-        <p>Oboji odjele ili odsjeke prema numeričkim atributima iz .gpkg fajla.</p>
-        <button class="karta-hub-action" onclick="openTematskaSection()">Otvori tematske karte</button>
-      </section>
-      </div></details><details class="kh-sek" id="kh-g-teren"><summary>Teren</summary><div class="kh-sek-b">
-      <section class="karta-hub-card ng-hub">
-        <h3>📐 Nagib terena</h3>
-        <p>Karta nagiba po rasponima i mjerenje nagiba poligona linijama niz padinu.</p>
-        <div id="nagib-hub-stat" class="ng-hub-stat"></div>
-        <button class="karta-hub-action" onclick="openNagibSection()">Otvori nagib</button>
-      </section>
-      <section class="karta-hub-card">
-        <h3>🏔 Ekspozicija i sjenčenje</h3>
+      <section class="kh-gran" id="kh-gran"></section>
+      <h4 class="set-grp">Offline karte</h4>
+      <section class="set-okvir" id="kh-g-offline"><div id="kh-offline-kartica"></div></section>
+      <h4 class="set-grp">Podloga s interneta</h4>
+      <section id="kh-g-podloga"><div id="karta-base-list"></div><p class="kh-nap" id="kh-podl-nap"></p></section>
+      <h4 class="set-grp">Sa servera</h4>
+      <div class="set-okvir"><details class="set-acc" id="kh-g-server" style="--acc:#38bdf8"><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.3A3.9 3.9 0 0 1 17.5 18.5z"/><path d="M12 11v5M9.8 14l2.2 2.2L14.2 14"/></svg></span><span class="set-st"><b>Granice i putevi</b><small id="kh-sz-server">Preuzmeš jednom, rade bez interneta</small></span></summary>
+        <div class="set-acc-body" id="kh-server"></div></details></div>
+      <section id="kh-g-podaci">
+      <div id="kh-lista"></div>
+      <div class="set-okvir">
+        <button type="button" class="kh-red" style="--acc:#38bdf8" onclick="openUcitajKmlSection()"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span><span class="set-st"><b>KML — preglednik poligona</b><small><span class="kh-bedz" id="kh-b-kml" hidden></span><span id="kh-kml"></span></small></span></button>
+        <button type="button" class="kh-red" style="--acc:#c084fc" onclick="_kedListaOtvori()"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5a2 2 0 0 1 2.9 0l.6.6a2 2 0 0 1 0 2.9L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg></span><span class="set-st"><b>Editor slojeva</b><small id="kh-slojevi"></small></span></button>
+        <button type="button" class="kh-red" style="--acc:#fbbf24" onclick="openTematskaSection()"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/><path d="M3 20h18"/></svg></span><span class="set-st"><b>Tematska GeoPackage karta</b><small>Oboji odjele po atributu iz .gpkg fajla</small></span></button>
+      </div></section>
+      <h4 class="set-grp">Teren</h4>
+      <section class="set-okvir" id="kh-g-teren">
+        <button type="button" class="kh-red" style="--acc:#4ade80" onclick="openNagibSection()"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18L16 6z"/><path d="M9 19a6 6 0 0 0-1.4-3.6"/></svg></span><span class="set-st"><b>Nagib terena</b><small id="nagib-hub-stat">Karta nagiba i mjerenje po poligonu</small></span></button>
+        <details class="set-acc" id="kh-asp" style="--acc:#fb923c"><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5.5-9 4 6 2.5-3.5L21 18z"/><circle cx="17" cy="6" r="2"/></svg></span><span class="set-st"><b>Ekspozicija i sjenčenje</b><small id="kh-sz-asp"></small></span></summary><div class="set-acc-body">
         <label style="display:block;padding:10px 0"><input id="terrain-aspect" type="checkbox" onchange="_terrainToggle('aspect',this.checked)"> Ekspozicija — strane svijeta</label>
         <div class="asp-broj" role="group" aria-label="Broj strana ekspozicije"><button data-asp-broj="4" onclick="_terrainAspectBroj(4)">4 glavne (S·I·J·Z)</button><button data-asp-broj="8" onclick="_terrainAspectBroj(8)">8 strana</button></div>
         <label style="display:block;padding:10px 0"><input id="terrain-shade" type="checkbox" onchange="_terrainToggle('shade',this.checked)"> Hillshade — sjenčenje reljefa</label>
         <label>Prozirnost dodataka <input type="range" min="15" max="85" value="55" oninput="_terrainOpacity(this.value)" aria-label="Prozirnost slojeva terena"></label>
         <div id="terrain-legend" style="font-size:12px;line-height:1.8;margin-top:12px;"></div>
         <p id="terrain-status" role="status">DEM prikaz; pregledane visinske pločice dostupne su i offline. Nagib do 5 % je ravan teren — bez ekspozicije i bez boje.</p>
+        </div></details>
       </section>
-      </div></details>
-      <section class="karta-hub-card" id="kh-razmjera"></section>
+      <section class="set-okvir" id="kh-razmjera"></section>
     </div>
   </div>
 </div>
@@ -4013,10 +3945,20 @@ function _selectBaseLayer(name) {
   const icoBtn = document.getElementById('layer-btn'); if (icoBtn) icoBtn.textContent = _layerIcon(name);
   _renderKartaBaseList();
 }
+const _bazaSvg = s => `<svg viewBox="0 0 80 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`; // mali crtež umjesto pločice s mreže: radi i offline
+const _BAZA_SLIKA = {
+  Topo: _bazaSvg('<rect width="80" height="48" fill="#dfe8c4"/><path d="M-4 40C14 18 34 44 52 22S76 8 86 14M-4 30C12 10 32 34 50 13S74 0 86 4M-4 50C18 30 38 54 56 32S78 20 86 24" fill="none" stroke="#b07a45" stroke-width="1.5"/><path d="M0 12C20 20 40 4 80 38" fill="none" stroke="#3b82c4" stroke-width="2"/>'),
+  Satelit: _bazaSvg('<rect width="80" height="48" fill="#2f5030"/><path d="M0 0h34L22 24 0 30z" fill="#6f7f45"/><path d="M80 48H46l10-20 24-8z" fill="#8a8152"/><path d="M30 48C34 30 52 26 56 0" fill="none" stroke="#c9bfa0" stroke-width="2"/><circle cx="40" cy="16" r="6" fill="#1d3a22"/><circle cx="16" cy="38" r="7" fill="#1d3a22"/>'),
+  Karta: _bazaSvg('<rect width="80" height="48" fill="#f1eee6"/><path d="M0 34h80M26 0v48M58 0 44 48" stroke="#fff" stroke-width="6"/><path d="M0 34h80" stroke="#f3c26b" stroke-width="3"/><rect x="33" y="8" width="13" height="11" fill="#d8cfc0"/><rect x="4" y="8" width="15" height="17" fill="#c5dfb0"/>'),
+  Google: _bazaSvg('<rect width="80" height="48" fill="#3a5a36"/><path d="M0 48 28 14l22 12L80 4v44z" fill="#4d6b3f"/><path d="M0 20C26 26 48 42 80 30" fill="none" stroke="#e8e2cf" stroke-width="2.5"/><path d="M52 7a6 6 0 0 1 12 0c0 5-6 10-6 10s-6-5-6-10z" fill="#ea4335"/><circle cx="58" cy="7" r="2" fill="#fff"/>')
+};
 function _renderKartaBaseList() {
   const el = document.getElementById('karta-base-list');
   if (!el) return;
-  el.innerHTML = Object.keys(TL).map(name => `<button class="${_onlineBaseActive(name) ? 'active' : ''}" onclick="_selectBaseLayer('${name.replace(/'/g,"\\'")}')">${name}</button>`).join('');
+  let off = false; try { off = _sqlmapHasActive(); } catch (e) {} // prvi poziv je pri pokretanju, prije `let _sqlLayers`
+  el.innerHTML = Object.keys(TL).map(name => { const on = _onlineBaseActive(name) && !off, t = name.replace(/^\S+ /, ''); return `<button class="${on ? 'active' : ''}" aria-pressed="${on}" onclick="_selectBaseLayer('${name.replace(/'/g,"\\'")}')">${_BAZA_SLIKA[t] || ''}${t}</button>`; }).join('');
+  const nap = document.getElementById('kh-podl-nap');
+  if (nap) nap.textContent = off ? 'Sad je na karti offline karta. Dodirni podlogu da pređeš na internet.' : navigator.onLine === false ? 'Nema interneta: vide se samo dijelovi koje si već gledao.' : 'Dijelovi koje pregledaš ostaju i za rad bez interneta.';
 }
 (function buildLayerSwitch() {
   const box = document.getElementById('layer-switch');
@@ -7273,8 +7215,7 @@ function _oznOtvori(id) { const k = id ? kmlLs.find(x => x.id === id) : kmlLs[0]
 function _kedHubRender() {
   const el = document.getElementById('kh-slojevi'); if (!el) return;
   const nat = kmlLs.filter(k => _oznCfg(k).on).length;
-  el.textContent = kmlLs.length ? kmlLs.length + (kmlLs.length === 1 ? ' sloj' : ' slojeva') + (nat ? ' · natpisi na ' + nat : '') + ' — linija, ispuna i natpisi za svaki sloj, i za preuzete sa servera.'
-    : 'Linija, ispuna i natpisi za svaki KML sloj — i za one preuzete sa servera.';
+  el.textContent = 'Boja, debljina, ispuna i natpisi' + (nat ? ' (natpisi na ' + nat + ')' : '');
 }
 // Editor slojeva: lista fajlova (pretraga ako ih je više od 6). Dodir na red = stil sloja; 👁 vidljivost, 🔍 prikaži na karti, ✏ uredi objekte fajla.
 function _kedListaOtvori() {
@@ -7757,7 +7698,14 @@ function _kmlObjektiToggle(id) {
 }
 function _kmlObjekatPrikazi(id) {
   const r = _kmlPoStampu(id); if (!r) return;
-  if (r.k.samoOdabir) { switchMainTab('karta'); try { map.fitBounds(r.l.getBounds(), { padding: [40, 40], maxZoom: 16 }); } catch(e) {} showToast('▣ Sloj je „samo za odabir poligona” — isključi tu opciju za prikaz na karti'); return; }
+  if (r.k.samoOdabir) { // sloj ostaje skriven; nađeni poligon se istakne dok je kartica otvorena
+    switchMainTab('karta');
+    try {
+      const b = r.l.getBounds(), ist = L.geoJSON(r.l.toGeoJSON(), { interactive: false, style: { color: '#facc15', weight: 4, fillColor: '#facc15', fillOpacity: 0.14, interactive: false } }).addTo(map);
+      map.fitBounds(b, { padding: [40, 40], maxZoom: 17 }); _kmlOpenPopup(r.l, b.getCenter()); map.once('popupclose', () => map.removeLayer(ist));
+    } catch(e) {}
+    return;
+  }
   if (r.k.vis === false) _kmlToggle(r.k.id);
   switchMainTab('karta');
   try {
@@ -7772,16 +7720,32 @@ function _kmlObjekatRed(l, ured, dodatak) {
 }
 // Pretraga preglednika: naziv ili bilo koja vrijednost atributa, bez obzira na č/ć/š/đ/ž.
 const _kmlNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj');
-function _kmlTraziHtml(upit) {
-  const q = _kmlNorm(upit).trim(), out = [];
-  if (!q) return '';
-  let ukupno = 0;
-  kmlLs.forEach(k => _kmlObjekti(k).forEach(l => {
-    const vr = [l._kmlName, ...Object.entries(l._kmlExtData || {}).filter(([a]) => !a.startsWith('usf_')).map(([, v]) => v)];
-    if (!vr.some(v => _kmlNorm(v).includes(q))) return;
-    ukupno++;
-    if (out.length < 100) { let ha = ''; if (l._kmlIsPolygon) { try { ha = (turf.area(l.toGeoJSON()) / 1e4).toLocaleString('bs-BA', { maximumFractionDigits: 2 }) + ' ha · '; } catch(e) {} } out.push(_kmlObjekatRed(l, !k._ugradjeno, ha + k.name)); }
+// Svaka riječ upita mora biti u nazivu ili nekom atributu („12 a” = ODJEL 12 + ODSJEK a); tačna poklapanja idu prva.
+// Jedno slovo i broj do 2 znaka traže se kao cijela riječ, inače „a” i „12” nađu pola sloja.
+function _kmlPogodak(rijeci, vrijednosti) { // 0 = ne, 1 = djelimično, 2 = sve riječi tačne
+  let tacno = true;
+  for (const r of rijeci) {
+    const cijela = vrijednosti.some(v => (v.match(/\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}]+/gu) || []).includes(r)); // „12,4 ha” nije odjel 12
+    if (cijela) continue;
+    if (rijeci.length > 1 && r.length < 3 || !vrijednosti.some(v => v.includes(r))) return 0;
+    tacno = false;
+  }
+  return tacno ? 2 : 1;
+}
+function _kmlNadji(upit, najvise) {
+  const rijeci = _kmlNorm(upit).split(/[^\p{L}\p{N}]+/u).filter(Boolean), bez = rijeci.filter(r => r !== 'odjel' && r !== 'odsjek'), trazi = bez.length ? bez : rijeci, a = [], b = [];
+  if (rijeci.length) kmlLs.forEach(k => _kmlObjekti(k).forEach(l => {
+    const vr = [l._kmlName, ...Object.entries(l._kmlExtData || {}).filter(([x]) => !x.startsWith('usf_')).map(([, v]) => v)].map(_kmlNorm), p = _kmlPogodak(trazi, vr) || (_kmlPogodak(trazi, vr.concat(_kmlNorm(k.name))) ? 1 : 0); // po imenu sloja: poslije pravih pogodaka
+    if (p) (p === 2 ? a : b).push({ k, l });
   }));
+  // tačan broj u polju ODJEL ispred istog broja u površini ili godini
+  const rang = x => { const o = _kmlNorm(_odjelOznaka(x.l, '')).split(/[^\p{L}\p{N}]+/u); return rijeci.some(r => o.includes(r)) ? 0 : 1; };
+  a.sort((x, y) => rang(x) - rang(y));
+  return { nadjeno: a.concat(b).slice(0, najvise), ukupno: a.length + b.length };
+}
+function _kmlTraziHtml(upit) {
+  if (!_kmlNorm(upit).trim()) return '';
+  const { nadjeno, ukupno } = _kmlNadji(upit, 100), out = nadjeno.map(({ k, l }) => { let ha = ''; if (l._kmlIsPolygon) { try { ha = (turf.area(l.toGeoJSON()) / 1e4).toLocaleString('bs-BA', { maximumFractionDigits: 2 }) + ' ha · '; } catch(e) {} } return _kmlObjekatRed(l, !k._ugradjeno, ha + k.name); });
   return `<div class="ul-naslov">Rezultati pretrage (${ukupno})</div><div class="ko-lista ko-trazi">${out.join('') || '<small>Ništa nije nađeno.</small>'}${ukupno > 100 ? '<small>Prikazano prvih 100 — suzi pretragu.</small>' : ''}</div>`;
 }
 // Karte tab: stanje offline karata i KML-a na karticama.
@@ -7792,14 +7756,16 @@ function _khStat() {
   const bedz = (id, t) => { const e = document.getElementById(id); if (e) { e.hidden = !t; e.textContent = t || ''; } };
   try {
     const sql = typeof _sqlLayers !== 'undefined' ? _sqlLayers : [], aktivna = sql.find(r => r.active);
-    if (off) { const n = sql.length; off.textContent = n ? (aktivna ? 'Aktivna: ' + aktivna.name + ' · ' : '') + n + (n === 1 ? ' karta' : ' karata') + ' na telefonu' : 'Još nema offline karata — .sqlitedb / .mbtiles za rad bez signala'; }
+    if (off) { const n = sql.length; off.textContent = n ? (aktivna ? 'Aktivna: ' + aktivna.name + ' · ' : '') + n + (n === 1 ? ' karta' : ' karata') + ' na telefonu' : 'Još nema offline karata'; }
     bedz('kh-b-off', aktivna ? '✓ aktivna' : '');
     const st = kmlLs.reduce((a, k) => { const s = _kmlStat(k); a.pol += s.pol; a.ha += s.ha; return a; }, { pol: 0, ha: 0 });
-    if (kml) kml.textContent = kmlLs.length ? kmlLs.length + (kmlLs.length === 1 ? ' sloj' : ' sloja') + ' · ' + st.pol + ' poligona · ' + Math.round(st.ha).toLocaleString('bs-BA') + ' ha' : 'Odjeli, odsjeci, putevi i tačke iz .kml / .kmz / .shp';
+    if (kml) kml.textContent = kmlLs.length ? st.pol + ' poligona, ' + Math.round(st.ha).toLocaleString('bs-BA') + ' ha' : 'Odjeli, putevi i tačke iz .kml, .kmz ili .shp';
     const vidljivi = kmlLs.filter(_kmlNaKarti).length;
     bedz('kh-b-kml', kmlLs.length ? vidljivi + '/' + kmlLs.length + ' na karti' : '');
     _khGranice(); _khRazmjera(); _khOffline(); _khServer(); _khSlojevi(); _khObavijest();
-    bedz('kh-b-ozn', kmlLs.length ? kmlLs.length + (kmlLs.length === 1 ? ' sloj' : ' sloja') : ''); _kedHubRender();
+    _kedHubRender(); _renderKartaBaseList();
+    const asp = document.getElementById('kh-sz-asp'), on = ['aspect', 'shade'].filter(x => document.getElementById('terrain-' + x)?.checked);
+    if (asp) asp.textContent = on.length ? 'Uključeno: ' + on.map(x => x === 'aspect' ? 'ekspozicija' : 'sjenčenje').join(' i ') : 'Strane svijeta i reljef preko karte';
   } catch(e) {}
 }
 // Granice odjela (sloj „Granice taksacije”): veliki prekidač prikaza na vrhu taba Karte; podaci za odabir ostaju dostupni i kad je skriveno.
@@ -7970,14 +7936,11 @@ function _teren3dKml(id) {
   try { map.closePopup(); } catch (e) {}
   _t3dOtvori(ring, typeof _odjelOznaka === 'function' ? _odjelOznaka(l, l._kmlName || 'Odjel') : (l._kmlName || 'Odjel'));
 }
-function _khSkok(id) { const e = document.getElementById(id); if (e && e.tagName === 'DETAILS') e.open = true; e?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 // Kartica „Prikaz po razmjeri”: trenutna razmjera i šta je zbog nje sada sakriveno; dugme vodi u Postavke
 function _khRazmjera() {
   const el = document.getElementById('kh-razmjera'); if (!el) return;
   const sk = _PR_VRSTE.filter(([k]) => _razmjeraSkriva(k)).map(([, t]) => t);
-  el.className = 'karta-hub-card kh-razm' + (sk.length ? ' sk' : '');
-  el.innerHTML = `<div class="kg-top"><i>🔭</i><div><h3>Razmjera <b class="rz">${_razmjeraTxt()}</b></h3><p>${sk.length ? 'Zbog razmjere je sakriveno: ' + sk.join(', ') : 'Svi slojevi su vidljivi pri ovoj razmjeri'}</p></div></div>
-    <button class="karta-hub-action" onclick="switchMainTab('postavke');setTimeout(()=>_setSkok('set-g-karta'),150)">Podesi prikaz po razmjeri</button>`;
+  el.innerHTML = `<button type="button" class="kh-red" style="--acc:#fde68a" onclick="switchMainTab('postavke');setTimeout(()=>_setSkok('set-s-razmjera'),150)"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10.5 9.5l2.5 2.5M14 6l2 2"/></svg></span><span class="set-st"><b>Razmjera <span class="rz">${_razmjeraTxt()}</span></b><small class="${sk.length ? 'los' : ''}">${sk.length ? 'Sada sakriveno: ' + sk.map(t => t.replace(/^\S+ /, '').toLowerCase()).join(', ') + '. Približi kartu ili promijeni granicu.' : 'Svi slojevi su vidljivi pri ovoj razmjeri'}</small></span></button>`;
 }
 // Jednokratna obavijest pri prvom otvaranju taba Karte: karte i granice se mogu preuzeti sa servera
 const _KH_OBAV_KEY = 'usf_kh_obavijest_server';
@@ -7999,13 +7962,13 @@ function _khGranice() {
   const k = kmlLs.find(x => _kmlJePoligonski(x.name)), z = _khGranicaZapis();
   const osv = z && !(_dkNapredak && _dkNapredak[z.id]) ? `<button onclick="_khSrvAkcija('${z.id}')">${_dkKljuc() ? '↻ Osvježi sa servera' : '🔒 Osvježi (PIN)'}</button>` : '';
   if (!k) {
-    el.className = 'karta-hub-card kh-gran';
-    el.innerHTML = `<div class="kg-top"><i>▱</i><div><h3>Granice odjela <span class="kh-bedz srv">☁ server</span></h3><p>Sloj „Granice taksacije” još nije na telefonu — preuzmi ga sa servera ili dodaj svoj KML.</p></div></div><div class="kg-akc">${z ? `<button class="glavno" onclick="_khSrvAkcija('${z.id}')">${_dkKljuc() ? '⬇ Preuzmi granice odjela' : '🔒 Otključaj i preuzmi'}</button>` : '<button class="glavno" onclick="openUcitajKmlSection()">☁ Učitaj granice odjela</button>'}</div>`;
+    el.className = 'kh-gran';
+    el.innerHTML = `<div class="kg-top"><div><h3>Granice odjela</h3><p>Još nisu na telefonu. Bez njih ne rade izbor odjela i pretraga.</p></div></div><div class="kg-akc">${z ? `<button class="glavno" onclick="_khSrvAkcija('${z.id}')">${_dkKljuc() ? '⬇ Preuzmi granice odjela' : '🔒 Otključaj i preuzmi'}</button>` : '<button class="glavno" onclick="openUcitajKmlSection()">☁ Učitaj granice odjela</button>'}</div>`;
     return;
   }
   const on = _kmlNaKarti(k), s = _kmlStat(k);
-  el.className = 'karta-hub-card kh-gran' + (on ? ' on' : '');
-  el.innerHTML = `<div class="kg-top"><i>▱</i><div><h3>Granice odjela <span class="kh-bedz srv">☁ server</span></h3><p>${s.pol} poligona · ${Math.round(s.ha).toLocaleString('bs-BA')} ha · ${on ? 'prikazane na karti' : 'skrivene (služe za izbor odjela)'}</p></div>
+  el.className = 'kh-gran' + (on ? ' on' : '');
+  el.innerHTML = `<div class="kg-top"><div><h3>Granice odjela</h3><p>${s.pol} poligona, ${Math.round(s.ha).toLocaleString('bs-BA')} ha. ${on ? 'Prikazane na karti.' : 'Skrivene, ali izbor odjela i pretraga rade.'}</p></div>
     <label class="ng-switch kg-sw" aria-label="Prikaži granice odjela na karti"><input type="checkbox" ${on ? 'checked' : ''} onchange="_kmlSamoOdabir('${k.id}', !this.checked)"><span></span></label></div>
     <div class="kg-akc"><button onclick="_kmlZoom('${k.id}')">🔍 Na karti</button><button onclick="_kmlPromijeniBoju('${k.id}')">🎨 Stil</button>${osv}</div>`;
 }
@@ -8013,18 +7976,13 @@ function _khGranice() {
 function _khOffline() {
   const el = document.getElementById('kh-offline-kartica'); if (!el) return;
   const sql = typeof _sqlLayers !== 'undefined' ? _sqlLayers : [];
-  const akt = sql.find(r => r.active);
-  const zoomTxt = r => (Number.isFinite(r.zmin) && Number.isFinite(r.zmax)) ? 'zoom ' + r.zmin + '–' + r.zmax : 'karta bez signala';
-  const redovi = sql.map(r => `<div class="ko-kar${r.active ? ' akt' : ''}">
+  const opis = r => [r.active ? 'Na karti' : '', Number.isFinite(r.zmin) && Number.isFinite(r.zmax) ? 'zum ' + r.zmin + '–' + r.zmax : ''].filter(Boolean).join(', ') || 'Radi bez interneta';
+  el.innerHTML = (sql.map(r => `<div class="ko-kar${r.active ? ' akt' : ''}">
       <img src="${r.thumb || _SQL_THUMB}" alt="" loading="lazy">
-      <div class="ko-kar-i" onclick="_sqlmapSelect('${r.id}', 'tiho')"><b>${_escHtml(String(r.name).replace(/\.(sqlitedb|mbtiles)$/i, ''))}</b><small>${zoomTxt(r)}${r.native ? ' · brza' : ''}</small></div>
-      ${r.active ? '<span class="kh-bedz">✓ aktivna</span>' : `<button class="ko-kar-b" onclick="_sqlmapSelect('${r.id}', 'tiho')">▶ Koristi</button>`}
-      ${r.bounds ? `<button class="ko-kar-z" onclick="_sqlmapZoom('${r.id}')" aria-label="Obuhvat karte" title="Obuhvat karte">⤢</button>` : ''}</div>`).join('');
-  el.className = 'karta-hub-card kh-off' + (akt ? ' on' : '');
-  el.innerHTML = `<div class="kg-top"><i>🗂</i><div><h3>Offline karte ${sql.length ? `<span class="kh-bedz">${sql.length}</span>` : ''}</h3>
-      <p>${sql.length ? (akt ? 'Aktivna: ' + _escHtml(akt.name) : 'Nijedna nije aktivna — izaberi jednu') : '.sqlitedb / .mbtiles — rad bez signala. Još nema karata na telefonu.'}</p></div></div>
-    ${redovi ? `<div class="ko-kar-lista">${redovi}</div>` : ''}
-    <div class="kg-akc"><button class="glavno" onclick="openUcitajKartuSection()">＋ Dodaj</button><button onclick="openUcitajKartuSection()">☁ Preuzmi sa servera</button><button onclick="openUcitajKartuSection()">⚙ Upravljaj</button></div>`;
+      <button type="button" class="ko-kar-i" onclick="_sqlmapSelect('${r.id}', 'tiho')"><b>${_escHtml(String(r.name).replace(/\.(sqlitedb|mbtiles)$/i, ''))}</b><small>${opis(r)}</small></button>
+      ${r.active ? '<span></span>' : `<button class="ko-kar-b" onclick="_sqlmapSelect('${r.id}', 'tiho')">Koristi</button>`}
+      ${r.bounds ? `<button class="ko-kar-z" onclick="_sqlmapZoom('${r.id}')" aria-label="Prikaži cijelu kartu">⤢</button>` : '<span></span>'}</div>`).join('') || '<p class="kh-okv-p">Još nema karata na telefonu. Preuzmi kartu sa servera ili učitaj .sqlitedb / .mbtiles fajl, pa radi i bez signala.</p>')
+    + `<button type="button" class="kh-dod" onclick="openUcitajKartuSection()">${sql.length ? '＋ Dodaj, preuzmi ili obriši kartu' : '＋ Preuzmi ili učitaj kartu'}</button>`;
 }
 // Serverski KML slojevi: popis iz kml_drive.json + ugrađeni; status, prekidač, preuzmi/osvježi (PIN)
 function _khServer() {
@@ -8038,10 +7996,10 @@ function _khServer() {
     return _khSrvRed(k, z, kljuc);
   });
   kmlLs.filter(k => _kmlJeServerski(k) && !pokriveni.has(k.id)).forEach(k => redovi.push(_khSrvRed(k, null, kljuc)));
-  el.className = 'karta-hub-card kh-srv';
-  el.innerHTML = `<div class="kg-top"><i>☁</i><div><h3>Serverski slojevi <span class="kh-bedz">${pokriveni.size + redovi.length - pokriveni.size > 0 ? kmlLs.filter(_kmlJeServerski).length + ' na telefonu' : ''}</span></h3><p>Granice odjela i putevi koje održava administrator. Preuzimaju se jednom, rade bez interneta.</p></div></div>
-    ${redovi.join('') || '<div class="ul-prazno">Popis sa servera se učitava…</div>'}
-    ${kljuc ? '' : '<button class="karta-hub-action" onclick="_dkOtkljucaj()">🔒 Otključaj preuzimanje (PIN)</button>'}`;
+  const sz = document.getElementById('kh-sz-server'), ima = kmlLs.filter(_kmlJeServerski).length;
+  if (sz) sz.textContent = redovi.length ? ima + ' od ' + redovi.length + ' na telefonu' : 'Preuzmeš jednom, rade bez interneta';
+  el.innerHTML = `${redovi.join('') || '<div class="ul-prazno">Popis sa servera se učitava…</div>'}
+    ${kljuc ? '' : '<button class="karta-hub-action" style="min-height:44px;margin-top:10px" onclick="_dkOtkljucaj()">🔒 Otključaj preuzimanje (PIN)</button>'}`;
 }
 function _khSrvRed(k, z, kljuc) {
   const gran = (k && _kmlJePoligonski(k.name)) || (z && _KML_POLIGONSKI.test(z.naziv));
@@ -8073,22 +8031,31 @@ document.addEventListener('toggle', e => {
 function _khSlojevi() {
   const el = document.getElementById('kh-lista'); if (!el) return;
   const l = kmlLs.filter(k => !_kmlJeServerski(k)), tr = typeof _tragRegistry !== 'undefined' ? _tragRegistry : [];
-  const tragovi = tr.length ? `<details class="kl-det" data-k="tragovi"${_khOtvoreno('tragovi') ? ' open' : ''}><summary>🥾 Tragovi <small>${tr.length}</small></summary>` + tr.slice(0, 12).map(t => { const vid = t.visible !== false;
+  const tragovi = tr.length ? `<details class="set-acc kl-det" data-k="tragovi" style="--acc:#fb923c"${_khOtvoreno('tragovi') ? ' open' : ''}><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span><span class="set-st"><b>Tragovi</b><small>${tr.filter(t => t.visible !== false).length} od ${tr.length} na karti</small></span></summary><div class="set-acc-body">` + tr.slice(0, 12).map(t => { const vid = t.visible !== false;
     return `<div class="kl-red${vid ? '' : ' skriven'}" style="--kc:${t.color || '#f97316'}"><i></i><div onclick="_tragRegZoom('${t.id}')"><b>${_escHtml(t.name)}</b><small>${_tragFmtLen(_tragCalcLen(t.pts))} · ${t.pts.length} tač.</small></div>
-      <button class="kl-stil" onclick="_tragStilUredi('${t.id}')" aria-label="Stil traga">🎨</button><label class="ng-switch"><input type="checkbox" ${vid ? 'checked' : ''} onchange="_tragRegToggle('${t.id}')"><span></span></label></div>`; }).join('') + (tr.length > 12 ? `<small class="kl-vise" onclick="openTragoviPanel()">… još ${tr.length - 12} — otvori sve tragove ›</small>` : '') + '</details>' : '';
+      <button class="kl-stil" onclick="_tragStilUredi('${t.id}')" aria-label="Stil traga">🎨</button><label class="ng-switch"><input type="checkbox" ${vid ? 'checked' : ''} onchange="_tragRegToggle('${t.id}')"><span></span></label></div>`; }).join('') + (tr.length > 12 ? `<small class="kl-vise" onclick="openTragoviPanel()">… još ${tr.length - 12} — otvori sve tragove ›</small>` : '') + '</div></details>' : '';
   const gr = l.length ? _kmlGrupisi(l) : [];
-  const kml = l.length ? `<details class="kl-det" data-k="kml"${_khOtvoreno('kml') ? ' open' : ''}><summary>🗺 KML / SHP slojevi <small>${l.length}</small><em>${l.filter(_kmlNaKarti).length} na karti</em></summary>` + gr.flatMap(g => [{ g }, ...g.slojevi]).map(k => { if (k.g) return gr.length > 1 ? `<div class="kl-podnasl">${k.g.ik} ${_escHtml(k.g.naziv)} <small>${k.g.slojevi.length}</small></div>` : ''; const s = _kmlStat(k), vid = _kmlNaKarti(k);
+  const kml = l.length ? `<details class="set-acc kl-det" data-k="kml" style="--acc:#facc15"${_khOtvoreno('kml') ? ' open' : ''}><summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="set-st"><b>KML i SHP slojevi</b><small>${l.filter(_kmlNaKarti).length} od ${l.length} na karti</small></span></summary><div class="set-acc-body">` + gr.flatMap(g => [{ g }, ...g.slojevi]).map(k => { if (k.g) return gr.length > 1 ? `<div class="kl-podnasl">${k.g.ik} ${_escHtml(k.g.naziv)} <small>${k.g.slojevi.length}</small></div>` : ''; const s = _kmlStat(k), vid = _kmlNaKarti(k);
     return `<div class="kl-red${vid ? '' : ' skriven'}" style="--kc:${k.col}"><i></i><div onclick="_kmlZoom('${k.id}')"><b>${_escHtml(k.name)}</b><small>${[s.pol ? s.pol + ' pol.' : '', s.lin ? s.lin + ' lin.' : '', s.tac ? s.tac + ' tač.' : ''].filter(Boolean).join(' · ') || 'prazno'}</small></div>
-      <button class="kl-stil" onclick="_kmlPromijeniBoju('${k.id}')" aria-label="Stil sloja">🎨</button><label class="ng-switch"><input type="checkbox" ${vid ? 'checked' : ''} onchange="_kmlToggle('${k.id}')"><span></span></label></div>`; }).join('') + '</details>' : '<p class="kh-prazno">Još nisi učitao svoj KML / KMZ / SHP. Učitani fajlovi ostaju na telefonu.</p>';
+      <button class="kl-stil" onclick="_kmlPromijeniBoju('${k.id}')" aria-label="Stil sloja">🎨</button><label class="ng-switch"><input type="checkbox" ${vid ? 'checked' : ''} onchange="_kmlToggle('${k.id}')"><span></span></label></div>`; }).join('') + '</div></details>' : '<p class="kh-okv-p">Ovdje su tvoji fajlovi: granice, putevi, tačke. Ostaju na telefonu.</p>';
   el.hidden = false;
   const svi = [...l.filter(k => !k.samoOdabir), ...tr], vidSvi = svi.filter(x => x.grp ? _kmlNaKarti(x) : x.visible !== false).length;
-  const sakrijBtn = svi.length ? `<button class="kh-sakrij${vidSvi ? '' : ' off'}" onclick="_khMojiVid(${vidSvi ? 'false' : 'true'})" aria-label="${vidSvi ? 'Sakrij sve moje slojeve' : 'Prikaži sve moje slojeve'}">${vidSvi ? '🙈 Sakrij sve' : '👁 Prikaži sve'}</button>` : '';
-  el.innerHTML = `<div class="kh-lista-zag"><h3>📁 Moji slojevi</h3>${sakrijBtn}</div>` + kml + tragovi + '<div class="kg-akc" style="margin-top:10px"><button class="glavno" onclick="document.getElementById(\'kml-file-input\').click()">＋ Dodaj KML / KMZ / SHP</button></div>';
+  const sakrijBtn = svi.length ? `<button class="kh-sakrij${vidSvi ? '' : ' off'}" onclick="_khMojiVid(${vidSvi ? 'false' : 'true'})" aria-label="${vidSvi ? 'Sakrij sve moje slojeve' : 'Prikaži sve moje slojeve'}">${vidSvi ? 'Sakrij sve' : 'Prikaži sve'}</button>` : '';
+  el.innerHTML = `<div class="kh-lista-zag"><h4 class="set-grp">Moji podaci</h4>${sakrijBtn}</div><div class="set-okvir" id="kh-okv-moji">` + kml + tragovi + '<button type="button" class="kh-dod" onclick="document.getElementById(\'kml-file-input\').click()">＋ Dodaj KML, KMZ ili SHP</button></div>';
 }
-function _khKmlTrazi() {
-  const q = document.getElementById('kh-kml-trazi')?.value || '';
-  openUcitajKmlSection();
-  const t = document.getElementById('kml-trazi'); if (t) { t.value = q; _kmlRegRender(); }
+// Pretraga u tabu Karte: rezultati dok se kuca (odjel · odsjek, sloj, ha); dodir vodi na kartu s karticom
+let _khTrT = 0;
+function _khTrazi() {
+  clearTimeout(_khTrT);
+  _khTrT = setTimeout(() => {
+    const el = document.getElementById('kh-rez'), q = document.getElementById('kh-kml-trazi')?.value || ''; if (!el) return;
+    if (!_kmlNorm(q).trim()) { el.innerHTML = ''; return; }
+    const { nadjeno, ukupno } = _kmlNadji(q, 25);
+    el.innerHTML = nadjeno.map(({ k, l }) => {
+      const oz = _odjelOznaka(l, ''); let ha = ''; if (l._kmlIsPolygon) { try { ha = (turf.area(l.toGeoJSON()) / 1e4).toLocaleString('bs-BA', { maximumFractionDigits: 1 }) + ' ha'; } catch(e) {} }
+      return `<button type="button" class="kh-nadj" onclick="_kmlObjekatPrikazi(${L.stamp(l)})"><span><b>${_escHtml(oz ? 'Odjel ' + oz : l._kmlName || '(bez imena)')}</b><small>${_escHtml(k.name.replace(/\.(kml|kmz|shp|zip)$/i, ''))}</small></span><em>${ha}</em></button>`;
+    }).join('') + (ukupno > nadjeno.length ? `<p>Prikazano ${nadjeno.length} od ${ukupno}. Upiši tačnije, npr. „12 a”.</p>` : ukupno ? '' : `<p>${kmlLs.length ? 'Ništa nije nađeno. Upiši broj odjela, npr. „12” ili „12 a”.' : 'Nema učitanih slojeva. Prvo preuzmi granice odjela ili dodaj KML.'}</p>`);
+  }, 180);
 }
 function _kmlObjektiHtml(k) {
   const svi = _kmlObjekti(k), ured = !k._ugradjeno;

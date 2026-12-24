@@ -690,7 +690,7 @@ body.razmjera-sitna .np-sv-lbl { display:none; }
     const list = svCitaj();
     const br = document.getElementById('ng-broj'); if (br) br.textContent = list.length ? '(' + list.length + ')' : '';
     const hub = document.getElementById('nagib-hub-stat');
-    if (hub) hub.textContent = list.length ? list.length + ' ' + (list.length === 1 ? 'sačuvano mjerenje' : list.length < 5 ? 'sačuvana mjerenja' : 'sačuvanih mjerenja') : '';
+    if (hub) hub.textContent = list.length ? list.length + ' ' + (list.length === 1 ? 'sačuvano mjerenje' : list.length < 5 ? 'sačuvana mjerenja' : 'sačuvanih mjerenja') : 'Karta nagiba i mjerenje po poligonu';
     const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     el.innerHTML = list.length ? list.map(z => {
       const sz = z.sazetak, k = sz ? klasaOd(sz.st) : null;
