@@ -38,7 +38,7 @@ t('modularni FIRMS stil i odvojeni oker poligoni', () => {
   assert.strictEqual(godBoja(ove - 2), '#a78bfa');
   assert.strictEqual(godBoja(ove - 10), '#94a3b8');
   assert.ok(!/_POZ_GOD_BOJE_PROSLE\s*=\s*\[[^\]]*#(?:dc2626|ef4444|f97316)/i.test(HTML), 'bez crvene u paleti godina');
-  assert.ok(HTML.includes('Lokalna oker opožarena ploha'));
+  assert.ok(HTML.includes('Opožarene površine'));
   assert.ok(!/_POZ_OPOZ_BOJE\s*=\s*\{[^}]*#(?:dc2626|ef4444)/i.test(HTML));
 });
 

@@ -538,8 +538,7 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 #terrain-map-legend .tml-ruc { display:flex; align-items:center; gap:6px; cursor:move; touch-action:none; margin-bottom:5px; }
 #terrain-map-legend .tml-ruc .tml-title { flex:1; margin:0; } #terrain-map-legend.mini .tml-ruc { margin:0; }
 #terrain-map-legend .tml-ruc button { width:26px; height:26px; border-radius:8px; border:1px solid #475569; background:#0f1f17; color:#e2e8f0; font-size:12px; padding:0; flex:none; }
-#terrain-leg-chip, #poz-leg-chip { position:fixed; bottom:84px; left:76px; z-index:590; padding:8px 12px; border-radius:999px; border:1px solid rgba(134,239,172,.4); background:rgba(10,24,18,.94); color:#d8e8df; font:700 12px system-ui; box-shadow:0 4px 14px rgba(0,0,0,.4); }
-#poz-leg-chip { bottom:auto; left:auto; right:8px; top:calc(112px + env(safe-area-inset-top)); z-index:490; display:none; }
+#terrain-leg-chip { position:fixed; bottom:84px; left:76px; z-index:590; padding:8px 12px; border-radius:999px; border:1px solid rgba(134,239,172,.4); background:rgba(10,24,18,.94); color:#d8e8df; font:700 12px system-ui; box-shadow:0 4px 14px rgba(0,0,0,.4); }
 #terrain-map-legend.mini .tml-row, #terrain-map-legend.mini .tml-akc { display:none; }
 #terrain-map-legend.mini .tml-title { margin:0; }
 #terrain-map-legend.mini .tml-title::after { content:' ▸'; }
@@ -1064,6 +1063,27 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 #odjel-modal .om-btn.on { background:rgba(245,158,11,.18); border-color:#f59e0b; color:#fde68a; }
 .poz-filter-akt { display:flex; align-items:center; gap:9px; margin:-2px 0 10px; padding:9px 11px; border-radius:10px; background:#0f172a; border:1px solid #1e293b; color:#cbd5e1; font-size:11px; cursor:pointer; }
 .poz-filter-akt input { width:18px; height:18px; flex:none; accent-color:#ef4444; }
+/* Opožarene površine po godini (static/js/pozari-povrsine.js) */
+.pp-okvir { margin:0 0 10px !important; } .pp-okvir h4 { margin:0 0 6px; color:#fff7ed; font-size:15px; }
+.pp-nap { margin:0 0 10px; color:#94a3b8; font-size:12px; line-height:1.45; } .pp-lista + .pp-nap, .pp-zbir + .pp-nap { margin-top:12px; } .pp-okvir .pp-nap:last-child { margin-bottom:0; }
+.pp-graf { display:flex; gap:3px; align-items:stretch; }
+.pp-graf button { flex:1 1 0; min-width:0; height:132px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:0 0 5px; border:1px solid transparent; border-radius:9px; background:rgba(15,23,42,.4); color:#94a3b8; cursor:pointer; }
+.pp-graf i { font:600 9.5px system-ui; font-variant-numeric:tabular-nums; margin-bottom:3px; white-space:nowrap; }
+.pp-graf u { width:62%; border-radius:4px 4px 0 0; background:var(--pb); opacity:.38; }
+.pp-graf em { width:100%; padding-top:5px; border-top:1px solid #334155; font:700 11px system-ui; text-align:center; }
+.pp-graf .on { border-color:var(--pb); background:rgba(148,163,184,.14); color:#fff; } .pp-graf .on u { opacity:1; }
+.pp-paz { color:#fcd34d; }
+.pp-red { display:flex; gap:8px; margin:10px 0; } .pp-red .pp-dug { flex:1; }
+.pp-dug { min-height:40px; padding:8px 12px; border:1px solid #334155; border-radius:10px; background:#102019; color:#d8e8df; font:600 13px system-ui; cursor:pointer; } .pp-dug:disabled { opacity:.4; }
+.pp-dug.gl { border-color:rgba(251,146,60,.5); background:rgba(154,52,18,.45); color:#fff7ed; }
+.pp-st { border-top:1px solid rgba(148,163,184,.16); padding-top:4px; } .pp-st summary { min-height:40px; display:flex; align-items:center; color:#cbd5e1; font:600 13px system-ui; cursor:pointer; } .pp-st summary::before { content:'▸'; margin-right:8px; color:#94a3b8; } .pp-st[open] summary::before { content:'▾'; }
+.pp-cip { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); gap:6px; margin-bottom:10px; }
+.pp-cip button { min-height:44px; border:1px solid #334155; border-radius:9px; background:#0f1f18; color:#cbd5e1; font:700 13px system-ui; cursor:pointer; } .pp-cip small { display:block; color:#94a3b8; font-size:10px; font-weight:500; } .pp-cip .on { border-color:var(--pb); background:rgba(148,163,184,.18); color:#fff; }
+.pp-zbir { margin-top:10px; padding:12px; border-radius:12px; background:rgba(15,23,42,.55); } .pp-zbir b { display:block; color:#fff7ed; font-size:24px; line-height:1.1; } .pp-zbir span { display:block; margin:3px 0 10px; color:#a8b8b0; font-size:12px; } .pp-zbir .pp-dug { width:100%; }
+.pp-lista h5 { margin:14px 0 6px; color:#cbd5e1; font-size:12px; } .pp-lista button:not(.pp-dug) { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; padding:6px 4px; border:0; border-bottom:1px solid rgba(148,163,184,.14); background:none; color:#e2e8f0; text-align:left; cursor:pointer; }
+.pp-lista i { width:12px; height:12px; border-radius:3px; background:var(--pb); flex:none; } .pp-lista span { flex:1; min-width:0; font-size:14px; } .pp-lista span b { font-weight:600; } .pp-lista small { display:block; color:#94a3b8; font-size:12px; } .pp-lista em { font:700 14px system-ui; font-variant-numeric:tabular-nums; } .pp-lista .pp-dug { width:100%; margin-top:8px; }
+.pp-nat { display:flex !important; flex-direction:column; align-items:center; justify-content:center; color:#fff; font:600 11px/1.15 system-ui; text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000; white-space:nowrap; } .pp-nat b { font-size:13px; }
+.pp-kar { min-width:210px; padding:11px 13px; border-radius:12px; border-top:4px solid var(--pb); background:#0f172a; color:#e2e8f0; } .pp-kar h4 { margin:0 0 7px; font-size:15px; } .pp-kar div { display:flex; justify-content:space-between; gap:14px; padding:3px 0; font-size:13px; } .pp-kar div span { color:#94a3b8; } .pp-kar div b { text-align:right; } .pp-kar small { display:block; margin-top:7px; color:#94a3b8; font-size:11px; line-height:1.4; }
 .poz-layer-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
 .poz-layer-grid .loc-row { margin:0; min-height:38px; padding:8px 9px; }
 .poz-proz { margin-top:9px; display:grid; gap:6px; }
@@ -1340,7 +1360,7 @@ html.desk .usf-panel .up-body::-webkit-scrollbar-thumb { background: #1f3b2d; bo
 </style>
 <style>
 #poz-legends { position:fixed; top:calc(112px + env(safe-area-inset-top)); right:8px; z-index:490; width:210px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 150px); overflow:auto; background:#0f172a; border:1px solid #475569; border-radius:12px; }
-#poz-legends[hidden] { display:none; }
+#poz-legends[hidden], body.pop-open #poz-legends { display:none; }
 #poz-legends #poz-opoz-legend, #poz-legends #poz-god-legend { position:static !important; max-width:none !important; border:0 !important; pointer-events:auto !important; }
 #poz-legend-handle { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; cursor:move; touch-action:none; color:#e2e8f0; font-size:12px; }
 #poz-legend-handle button { min-width:36px; min-height:36px; border:0; border-radius:8px; background:#334155; color:white; cursor:pointer; }
@@ -2525,9 +2545,8 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="sl-ured"></div>
 <div id="loc-dist-badge"></div>
 
-<button type="button" id="poz-leg-chip" onclick="_poziLegendaToggle(true)">🔥 Legenda požara</button>
 <div id="poz-legends">
-<div id="poz-legend-handle"><span>⠿ Legenda požara</span><button aria-label="Sakrij legendu" onclick="_poziLegendaToggle(false)">✕</button></div>
+<div id="poz-legend-handle"><span>⠿ Legenda požara</span><button aria-label="Sakrij legendu" onclick="_poziLegendaUgasi()">✕</button></div>
 <!-- Legenda projekcije opožarene površine (Požari) — vidi _poziOpozAzuriraj -->
 <div id="poz-opoz-legend" style="display:none;position:absolute;right:10px;top:64px;z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;pointer-events:none;max-width:220px;">
   <div style="font-size:10.5px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">OPOŽARENO (PROCJENA)</div>
@@ -2539,13 +2558,15 @@ body.t3-izbor #map { cursor:crosshair; }
 
 <!-- Legenda godišnjeg pregleda (Požari) — vidi _povGodRenderSve -->
 <div id="poz-god-legend" style="display:none;position:absolute;right:10px;top:194px;z-index:800;background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:10px;padding:9px 12px;pointer-events:none;max-width:190px;">
-  <div style="font-size:10.5px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">POŽARI — LEGENDA</div>
+  <div style="font-size:10.5px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">PO GODINAMA</div>
+  <div id="poz-god-legend-godine"></div>
+  <div id="poz-god-legend-zivo">
   <div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="width:14px;height:11px;border-radius:2px;background:#d99a32;flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">zadnja 24 sata</span></div>
   <div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="width:14px;height:11px;border-radius:2px;background:#c98527;flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">zadnjih 7 dana</span></div>
   <div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="width:14px;height:11px;border-radius:2px;background:#b9781d;flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">tekuća godina</span></div>
-  <div id="poz-god-legend-godine"></div>
   <div style="display:flex;align-items:center;gap:7px;padding:4px 0 1px;border-top:1px solid #334155;margin-top:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#fff;border:1px solid #64748b;flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">satelitska detekcija</span></div>
   <div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="font-size:14px;color:#fb923c;line-height:12px;">▲</span><span style="font-size:10.5px;color:#cbd5e1;">veći požar · detalji / simulacija</span></div>
+  </div>
 </div>
 
 </div>
@@ -2558,7 +2579,7 @@ body.t3-izbor #map { cursor:crosshair; }
 
 <div id="layer-switch"></div>
 <!-- ✕ ispod 🗂: gasi slojeve Šumarstva i Sušenja-potkornjaka → vidi se učitana offline karta -->
-<button id="tem-x" class="map-ctl" hidden onclick="_tematskiIskljuci()" title="Isključi slojeve Šumarstva i Sušenja" aria-label="Isključi slojeve Šumarstva i Sušenja"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<button id="tem-x" class="map-ctl" hidden onclick="_tematskiIskljuci()" title="Isključi slojeve praćenja šume" aria-label="Isključi slojeve praćenja šume (šumarstvo, sušenje, klima, požari)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
 <!-- Zoom — donji lijevi ugao -->
 <div id="zoom-grp" class="map-ctl">
@@ -2979,12 +3000,13 @@ body.t3-izbor #map { cursor:crosshair; }
       <span>Prikaz požara na karti</span>
       <div class="loc-switch" id="poz-on-switch" onclick="_poziToggle(!_poziOn)"></div>
     </div>
+    <div class="poz-section-card pp-okvir"><h4>Šta je izgorjelo po godinama</h4><div id="poz-god-izbor"></div></div>
     <div class="poz-section-card" style="margin:0 0 10px !important;">
       <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Prikaz na karti</div>
       <div class="poz-layer-grid">
         <label class="loc-row"><span>Aktivni požari — FIRMS tačke</span><input id="poz-layer-points" type="checkbox" onchange="_poziSlojToggle('tacke',this.checked)"></label>
         <label class="loc-row"><span>Grupne oznake požara</span><input id="poz-layer-main" type="checkbox" onchange="_poziSlojToggle('oznake',this.checked)"></label>
-        <label class="loc-row"><span>Lokalna oker opožarena ploha</span><input id="poz-layer-area" type="checkbox" onchange="_poziOpozToggle(this.checked)"></label>
+        <label class="loc-row"><span>Opožarene površine</span><input id="poz-layer-area" type="checkbox" onchange="_poziOpozToggle(this.checked)"></label>
         <label class="loc-row"><span>Legenda</span><input type="checkbox" id="poz-legend-check" checked onchange="_poziLegendaToggle(this.checked)"></label>
       </div>
       <div class="poz-proz">
@@ -3000,10 +3022,6 @@ body.t3-izbor #map { cursor:crosshair; }
     </div>
     <div class="poz-panel-note" style="font-size:11px;color:#94a3b8;line-height:1.45;margin:-4px 0 10px;">"30 dana" treba FIRMS ili GFW ključ (Napredni izvori) — besplatna FIRMS arhiva ide samo do 7 dana unazad. S FIRMS ključem godišnji pregled dobija i zadnjih 60 dana.</div>
     <div id="poz-god-kpi" class="poz-kpi-grid"></div>
-    <div class="poz-section-card" style="margin:0 0 10px !important;">
-      <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">📅 Opožarene plohe po godinama</div>
-      <div id="poz-god-izbor"></div>
-    </div>
     <div id="poz-status" style="color:#94a3b8;font-size:12px;margin-bottom:10px;"></div>
     <div id="poz-source-status"></div>
     <div class="izvoz-red"><span>⤓ Izvoz požara</span><button onclick="_izvoz('pozari','kml')">KML</button><button onclick="_izvoz('pozari','geojson')">GeoJSON</button><button onclick="_izvoz('pozari','csv')">CSV</button></div>
@@ -9125,14 +9143,20 @@ function _poziLegendaVid() {
   const box = document.getElementById('poz-legends'); if (!box) return;
   let sloj = false; try { sloj = !!_poziOn; } catch(e) {} // _poziOn je let deklarisan niže (TDZ pri učitavanju)
   let pref = true; try { pref = localStorage.getItem('usf_poz_legenda') !== '0'; } catch(e) {}
-  box.hidden = !(pref && sloj);
-  const cip = document.getElementById('poz-leg-chip'); if (cip) cip.style.display = (!pref && sloj) ? 'block' : 'none';
+  const prije = box.hidden;
+  // Bez ijedne stavke nema ni okvira (samo naslov i ✕ na karti ničemu ne služe)
+  const ima = ['poz-opoz-legend', 'poz-god-legend'].some(id => document.getElementById(id)?.style.display === 'block');
+  box.hidden = !(pref && sloj && ima);
+  if (prije && !box.hidden) _poziLegendaMjesto(); // dok je skrivena nema širinu, pa se položaj ne može provjeriti
 }
+let _poziLegendaMjesto = () => {};
 function _poziLegendaToggle(on) {
   document.getElementById('poz-legend-check').checked = !!on;
   try { localStorage.setItem('usf_poz_legenda', on ? '1' : '0'); } catch(e) {}
   _poziLegendaVid();
 }
+// ✕ na legendi je gasi do kraja — ništa ne ostaje na karti; vraća se u sekciji Požari.
+function _poziLegendaUgasi() { _poziLegendaToggle(false); showToast('Legenda je isključena. Vraća se u Požari → Prikaz na karti → Legenda.'); }
 (function () {
   const box = document.getElementById('poz-legends');
   const handle = document.getElementById('poz-legend-handle');
@@ -9145,6 +9169,7 @@ function _poziLegendaToggle(on) {
     box.style.top = Math.max(minY, Math.min(y, Math.max(minY, maxY))) + 'px';
     box.style.right = 'auto';
   }
+  _poziLegendaMjesto = () => { const r = box.getBoundingClientRect(); place(r.left, r.top); };
   try {
     _poziLegendaToggle(localStorage.getItem('usf_poz_legenda') !== '0');
     const pos = JSON.parse(localStorage.getItem('usf_poz_legenda_pos') || 'null');
@@ -9177,10 +9202,14 @@ function _poziLegendeAzuriraj() {
   const legEl = document.getElementById('poz-god-legend');
   if (!legEl) return;
   const imaGodina = _povGodOznaceneGodine().some(g => _povGodPodaci[g]?.evts?.length);
-  legEl.style.display = _poziOn && imaGodina ? 'block' : 'none';
+  const izmjereno = window.USFPozari ? USFPozari.legenda() : [];
+  legEl.style.display = _poziOn && (imaGodina || izmjereno.length) ? 'block' : 'none';
+  const zivo = document.getElementById('poz-god-legend-zivo'); if (zivo) zivo.hidden = !imaGodina;
   const god = document.getElementById('poz-god-legend-godine');
-  if (god) god.innerHTML = _povGodOznaceneGodine().filter(g => g < new Date().getUTCFullYear()).sort((a, b) => b - a)
-    .map(g => `<div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="width:14px;height:11px;border-radius:2px;background:${_poziGodBoja(g)};flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">${g}.</span></div>`).join('');
+  const red = (boja, txt) => `<div style="display:flex;align-items:center;gap:7px;padding:1px 0;"><span style="width:14px;height:11px;border-radius:2px;background:${boja};flex-shrink:0;"></span><span style="font-size:10.5px;color:#cbd5e1;">${txt}</span></div>`;
+  if (god) god.innerHTML = izmjereno.map(x => red(x.boja, `izgorjelo ${x.g}. · ${Math.round(x.ha).toLocaleString('de-DE')} ha`)).join('')
+    + (izmjereno.some(x => x.tacke) ? '<div style="font-size:10px;color:#94a3b8;padding-top:3px;">tačka = zabilježena vatra, bez izmjerenog obrisa</div>' : '');
+  _poziLegendaVid();
 }
 
 // ── Šumarstvo — Hansen/UMD Global Forest Change preko GFW dinamičkih tile
@@ -9362,6 +9391,7 @@ function _tematskiUkljuceni() {
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
   try { if (window.USFOpasnost && USFOpasnost.ukljuceno()) out.push('fwi'); } catch(e) {}
   try { if (window.USFKlima && USFKlima.ukljuceno()) out.push('klima'); } catch(e) {}
+  try { if (_poziOn) out.push('pozari'); } catch(e) {}
   return out;
 }
 function _tematskiXOsvjezi() { const b = document.getElementById('tem-x'); if (b) b.hidden = !_tematskiUkljuceni().length; }
@@ -9369,7 +9399,7 @@ function _tematskiIskljuci() {
   const lista = _tematskiUkljuceni();
   lista.forEach(k => {
     const [a, b] = k.split(':');
-    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); else if (a === 'fwi') USFOpasnost.naKarti(false); else if (a === 'klima') USFKlima.prekidac(false); } catch(e) {}
+    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); else if (a === 'fwi') USFOpasnost.naKarti(false); else if (a === 'klima') USFKlima.prekidac(false); else if (a === 'pozari') _poziToggle(false); } catch(e) {}
   });
   let karta = '';
   if (_sqlLayers.length && !_sqlLayers.some(x => x.active && map.hasLayer(x.layer))) {
@@ -10273,11 +10303,14 @@ function _povGodToggleGodina(godina, on) {
   const set = new Set(_povGodOznaceneGodine());
   if (on) set.add(godina); else set.delete(godina);
   _povGodSetOznaceneGodine([...set]);
-  if (on) {
-    if (!_povGodPodaci[godina]) _povGodObnoviIzKesa(godina);
-    _povGodLoadGodina(godina, true);
-  }
+  if (on) _povGodUcitajIzabranu(godina);
   _povGodRenderSve();
+}
+// Žive detekcije (GFW/FIRMS) postoje samo za zadnjih pet godina; starije imaju samo ugrađene obrise.
+function _povGodUcitajIzabranu(godina) {
+  if (!_povGodDostupneGodine().includes(godina)) return;
+  if (!_povGodPodaci[godina]) _povGodObnoviIzKesa(godina);
+  _povGodLoadGodina(godina, true);
 }
 async function _povGodLoadGodina(godina, tiho) {
   const stanje = _povGodPodaci[godina] || (_povGodPodaci[godina] = { evts: [], meta: null, busy: false });
@@ -10333,13 +10366,14 @@ let _povGodLayer = null;
 // (u pozadini), a ne pri svakom crtanju (otvaranje panela je crtalo 3× i svaki put iznova).
 const _povGodPloheKes = {};
 function _povGodPloheZa(godina) {
+  const doD = window.USFPozari ? USFPozari.mjerenoDo(godina) : 0;
   const evts = _povGodPodaci[godina].evts, iskEvts = _poziEvts || [];
   // Ključ po sadržaju: _poziEvts se pri svakom učitavanju zamijeni novim nizom (i praznim).
   const isk = iskEvts.map(e => Number(e.la).toFixed(3) + ',' + Number(e.lo).toFixed(3)).join(';');
   const k = _povGodPloheKes[godina];
   if (k && k.evts === evts && k.isk === isk) return k.plohe; // null = računa se
   const zapis = _povGodPloheKes[godina] = { evts, isk, plohe: null };
-  const pts = evts.filter(g => !iskEvts.some(e => dst(e.la, e.lo, g.la, g.lo) < _POZ_DUPLIKAT_M)).flatMap(g => g.pts || []);
+  const pts = evts.filter(g => !doD || (g.zadnji ?? Date.parse(g.dt)) > doD).filter(g => !iskEvts.some(e => dst(e.la, e.lo, g.la, g.lo) < _POZ_DUPLIKAT_M)).flatMap(g => g.pts || []);
   setTimeout(() => {
     _poziPloheAsync(pts, () => _povGodPloheKes[godina] !== zapis).then(pl => {
       if (!pl || _povGodPloheKes[godina] !== zapis) return;
@@ -10352,7 +10386,11 @@ function _povGodPloheZa(godina) {
 function _povGodRenderSve() {
   if (_povGodLayer) { try { map.removeLayer(_povGodLayer); } catch(e) {} _povGodLayer = null; }
   const ref = _poziRefTacka();
-  const oznacene = _povGodOznaceneGodine().filter(g => _povGodPodaci[g]?.evts?.length);
+  // Gdje postoji izmjeren obris (USFPozari), krugovi i oznake oko detekcija bi ga samo prekrili —
+  // žive detekcije ostaju za dane poslije zadnjeg obrađenog snimka.
+  const zivi = g => { const doD = window.USFPozari ? USFPozari.mjerenoDo(g) : 0; return (_povGodPodaci[g]?.evts || []).filter(e => !doD || (e.zadnji ?? Date.parse(e.dt)) > doD); };
+  const oznacene = _povGodOznaceneGodine().filter(g => zivi(g).length);
+  if (window.USFPozari) USFPozari.crtaj();
   _poziLegendeAzuriraj();
   if (_poziOn && oznacene.length) {
     const grp = L.layerGroup([], { pane: 'pozariPane' });
@@ -10370,7 +10408,7 @@ function _povGodRenderSve() {
           } catch(e) {}
         });
       }
-      _povGodPodaci[godina].evts.forEach(g => {
+      zivi(godina).forEach(g => {
         // Svaka stvarna satelitska detekcija ostaje vidljiva po defaultu i stilizovana je prema pouzdanosti.
         if (_poziSlojOn('tacke')) (g.pts || []).forEach(p => {
           L.circleMarker([p.la,p.lo], { ..._poziTackaStil(p, bojaPlohe), pane:'pozariDetectionsPane' })
@@ -10396,22 +10434,11 @@ function _povGodZoom(godina, i) {
   setTimeout(() => map.setView([g.la, g.lo], Math.max(map.getZoom(), zoom)), 80);
 }
 
-// Checkbox po godini + puna lista požara (ne samo mjesečni zbir) za svaku
-// OZNAČENU godinu — prijavljeni bug je bio da se prikazivao samo mjesečni
-// zbir, ne i stvarni požari, pa je izgledalo kao da nedostaju.
-function _povGodPanelHtml() {
-  const dostupne = _povGodDostupneGodine();
-  const oznaceneSet = new Set(_povGodOznaceneGodine());
-  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${dostupne.slice().reverse().map(godina => `
-    <label style="display:flex;align-items:center;justify-content:center;gap:5px;color:${oznaceneSet.has(godina)?'#fff7ed':'#94a3b8'};font-size:11px;font-weight:700;padding:9px 4px;border:1px solid ${oznaceneSet.has(godina)?'#fb923c':'#334155'};border-radius:10px;background:${oznaceneSet.has(godina)?'rgba(154,52,18,.45)':'#102019'};cursor:pointer;">
-      <input type="checkbox" ${oznaceneSet.has(godina) ? 'checked' : ''} onchange="_povGodToggleGodina(${godina}, this.checked)"> ${godina}.
-    </label>`).join('')}</div>`;
-}
-
 function _povGodKpiHtml() {
   const godina = new Date().getUTCFullYear();
   const stanje = _povGodPodaci[godina];
   const kartica = (label, value, sub) => `<div class="poz-kpi-card"><span class="poz-kpi-label">${label}</span><span class="poz-kpi-value">${value}</span>${sub ? `<span class="poz-kpi-sub">${sub}</span>` : ''}</div>`;
+  if (window.USFPozari && !stanje?.evts?.length) return ''; // izgorjelo po godinama ima vlastitu karticu; bez živih detekcija ovdje nema šta
   if (!stanje || (stanje.busy && !stanje.evts.length)) return kartica('Opožareno ' + godina + '.', 'Učitavam…', 'GFW godišnji podaci') + kartica('Satelitske detekcije', '—', 'VIIRS tačke');
   if (stanje.meta?.greska) {
     if (stanje.meta.greska === 'nema-kljuca') return kartica('Opožareno ' + godina + '.', '—', 'Treba GFW ili FIRMS ključ') + kartica('Satelitske detekcije', '—', 'Treba GFW ili FIRMS ključ');
@@ -10576,7 +10603,8 @@ async function _poziLoad(tiho) {
         _poziPts = []; _poziEvts = [];
         _poziRender();
         _poziStatusSet('❌ Nijedan izvor nije dostupan');
-        if (!tiho) showToast('❌ Požari: ' + r.greska);
+        // Puni razlog po izvoru stoji u panelu; u toastu bi prekrio pola ekrana.
+        if (!tiho) showToast('⚠ Nema veze sa servisom za aktivne požare. Izgorjelo po godinama radi i bez interneta.');
         return;
       }
       _poziPts = _poziFilterZaOkvir(c.pts || [], ref);
@@ -10876,6 +10904,7 @@ function _poziProzirnostPostavi(k, v) {
   [_poziOpozLayer, _povGodLayer].forEach(grp => grp && grp.eachLayer(l => {
     if (l.options?.renderer === _pozProjRenderer && l.setStyle) l.setStyle(stil);
   }));
+  if (typeof USFPozari !== 'undefined') USFPozari.osviStil();
 }
 function _poziOpozOn() { try { const v = localStorage.getItem(_POZ_OPOZ_KEY); return v === null ? true : v === '1'; } catch(e) { return true; } }
 function _poziOpozToggle(on) {
@@ -10893,6 +10922,7 @@ function _poziOpozAzuriraj() {
   const prikazane = _poziPrikazaneGrupe();
   const nacrtano = _poziOpozOn() && _poziOn && prikazane.length && typeof turf !== 'undefined';
   if (legEl) legEl.style.display = nacrtano ? 'block' : 'none';
+  _poziLegendaVid();
   if (!nacrtano) return;
   const grp = L.layerGroup();
   // Plohe iz svih prikazanih detekcija zajedno; boja = starost najnovije
@@ -11194,6 +11224,7 @@ function _poziToggle(on) {
   _poziAutoSync();
   if (!_poziOn) {
     [_poziLayer, _poziHeatLayer, _poziOpozLayer, _povGodLayer].forEach(layer => { try { if (layer && map.hasLayer(layer)) map.removeLayer(layer); } catch(e) {} });
+    if (window.USFPozari) USFPozari.crtaj();
     const opozLegenda = document.getElementById('poz-opoz-legend'); if (opozLegenda) opozLegenda.style.display = 'none';
     _poziStatusSet('—');
     _poziLegendeAzuriraj();
@@ -11564,7 +11595,7 @@ function _poziRenderPanel() {
   const status = document.getElementById('poz-status'); if (status) status.style.display = _poziOn ? '' : 'none';
   const meteo = document.getElementById('poz-meteo'); if (meteo) meteo.innerHTML = _poziOn ? _poziMeteoHtml() : '';
   const godKpi = document.getElementById('poz-god-kpi'); if (godKpi) godKpi.innerHTML = _povGodKpiHtml();
-  const godIzbor = document.getElementById('poz-god-izbor'); if (godIzbor) godIzbor.innerHTML = _povGodPanelHtml();
+  if (window.USFPozari) USFPozari.render();
   const opozSw = document.getElementById('poz-opoz-switch'); if (opozSw) opozSw.classList.toggle('on', _poziOpozOn());
   document.querySelectorAll('.poz-hist-sort-btn').forEach(b => b.classList.toggle('on', b.dataset.sort === _poziHistSort()));
   _poziHistFilterControlsSync();
@@ -11590,7 +11621,7 @@ async function openPozariSection() {
   const gfwSw = document.getElementById('poz-gfw-switch'); if (gfwSw) gfwSw.classList.toggle('on', _poziGfwOn());
   _poziLegendeAzuriraj();
   const trenutnaGodina = new Date().getUTCFullYear();
-  const godineZaUcitati = [...new Set([..._povGodOznaceneGodine(), trenutnaGodina])];
+  const godineZaUcitati = [...new Set([..._povGodOznaceneGodine(), trenutnaGodina])].filter(g => _povGodDostupneGodine().includes(g));
   godineZaUcitati.forEach(godina => {
     if (!_povGodPodaci[godina]) _povGodObnoviIzKesa(godina);
   });
@@ -14212,6 +14243,7 @@ window.addEventListener('load', () => {
 <script src="static/js/otvorenost.js"></script>
 <script src="static/js/put-teren.js"></script>
 <script src="static/js/pozar-opasnost.js"></script>
+<script src="static/js/pozari-povrsine.js"></script>
 <script src="static/js/historija.js"></script>
 <script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>

@@ -136,7 +136,7 @@ t('Karte tab: Granice → Offline karte → Podloga → … → Razmjera na dnu'
 });
 t('legenda ima checkbox, zatvaranje i pomjeranje dodirom', () => {
   assert.ok(HTML.includes('id="poz-legend-check"'));
-  assert.ok(HTML.includes('onclick="_poziLegendaToggle(false)"'));
+  assert.ok(HTML.includes('onclick="_poziLegendaUgasi()"'));
   assert.ok(HTML.includes("handle.setPointerCapture(e.pointerId)"));
   assert.ok(HTML.includes("usf_poz_legenda_pos"));
 });

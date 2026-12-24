@@ -1,0 +1,191 @@
+// Opožarene površine po godini — stvarni obrisi, ne krugovi oko detekcija. Podaci su u aplikaciji
+// (static/data/pozari_usk.json, prave ih tools/pozari_*.py), pa rade bez interneta i bez ključa:
+//   0 = Sentinel-2 (20 m, sve što je izgorjelo), 1 = Landsat atlas EFDA (30 m, samo šuma, 5 općina), 2 = EFFIS (grub obris).
+// Prije 2017. za travu i šikaru nema mjerenog obrisa, pa se uz EFDA prikazuju mjesta gdje je satelit vidio vatru.
+(function (root) {
+  'use strict';
+  const FAJL = 'static/data/pozari_usk.json', KLJUC = 'usf_pozari_god_godine', PANE = 'pozPovrsPane';
+  const MJERENE_OD = 2017;
+  const BOJE = ['#fff3b0', '#ffe066', '#ffc53d', '#ffa62b', '#ff8533', '#ff5c39', '#f43f5e', '#ec4899', '#c026d3', '#8b5cf6'];
+  const IZVORI = [
+    { ime: 'Sentinel-2', opis: 'obris izmjeren na snimku, tačnost ~20 m' },
+    { ime: 'Landsat (EFDA)', opis: 'samo izgorjela šuma, tačnost ~30 m; godina može odstupiti za jednu' },
+    { ime: 'EFFIS', opis: 'grub obris, obično širi od stvarno izgorjelog' }
+  ];
+
+  // ── Čiste funkcije (test pozari-povrsine.test.js) ─────────────────────
+  function boja(g) {
+    if (g >= MJERENE_OD) return g - MJERENE_OD < BOJE.length ? BOJE[g - MJERENE_OD] : '#6366f1';
+    return g >= 2010 ? '#2dd4bf' : g >= 2000 ? '#38bdf8' : '#a5b4fc';
+  }
+  // Prsten: [la, lo, dla, dlo, …] u 1e-5 stepena, poslije prve tačke razlike
+  function prsten(a) {
+    const o = []; let la = 0, lo = 0;
+    for (let i = 0; i + 1 < a.length; i += 2) { la += a[i]; lo += a[i + 1]; o.push([la / 1e5, lo / 1e5]); }
+    return o;
+  }
+  function obuhvat(prsteni) {
+    let s = 90, w = 180, n = -90, e = -180;
+    prsteni.forEach(r => r.forEach(([la, lo]) => { if (la < s) s = la; if (la > n) n = la; if (lo < w) w = lo; if (lo > e) e = lo; }));
+    return { s, w, n, e };
+  }
+  function unutra(la, lo, prsteni) { // par/nepar kroz sve prstenove: rupe i više dijelova rade isto
+    let u = false;
+    prsteni.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[0] > la) !== (b[0] > la) && lo < (b[1] - a[1]) * (la - a[0]) / (b[0] - a[0]) + a[1]) u = !u; } });
+    return u;
+  }
+  // Prstenovi → [[vanjski, rupa, …], …] (KML/GeoJSON traži da rupa pripada svom vanjskom prstenu)
+  function poligoni(prsteni) {
+    const d = prsteni.map((r, i) => prsteni.map((q, k) => k).filter(k => k !== i && unutra(r[0][0], r[0][1], [prsteni[k]])));
+    return prsteni.map((r, i) => i).filter(i => d[i].length % 2 === 0).map(i => [prsteni[i], ...prsteni.filter((q, k) => d[k].length === d[i].length + 1 && d[k].includes(i))]);
+  }
+  const danUDatum = (g, d) => new Date(Date.UTC(g, 0, d));
+  function raspakuj(j) {
+    const pozari = (j.p || []).map(([g, od, doD, ha, suma, iz, opc, det, rr], i) => {
+      const prsteni = rr.map(prsten);
+      return { i, g, od, do: doD, ha, suma, iz, opc: (j.opcine || [])[opc] || '', det, prsteni, bb: obuhvat(prsteni) };
+    });
+    const tacke = {};
+    Object.keys(j.t || {}).forEach(g => { const a = j.t[g], o = []; for (let i = 0; i + 1 < a.length; i += 2) o.push([a[i] / 1e4, a[i + 1] / 1e4]); tacke[g] = o; });
+    return { godine: j.godine || {}, pozari, tacke };
+  }
+  // Udio površine odsjeka zahvaćen po godini (uzorak mreže tačaka u odsjeku)
+  function uPoligonu(pozari, prsteni, n = 40) {
+    const b = obuhvat(prsteni), kand = pozari.filter(p => p.bb.s <= b.n && p.bb.n >= b.s && p.bb.w <= b.e && p.bb.e >= b.w);
+    if (!kand.length) return [];
+    const po = {}; let sve = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const la = b.s + (y + 0.5) / n * (b.n - b.s), lo = b.w + (x + 0.5) / n * (b.e - b.w);
+      if (!unutra(la, lo, prsteni)) continue;
+      sve++;
+      const god = new Set(kand.filter(p => la >= p.bb.s && la <= p.bb.n && lo >= p.bb.w && lo <= p.bb.e && unutra(la, lo, p.prsteni)).map(p => p.g));
+      god.forEach(g => { po[g] = (po[g] || 0) + 1; });
+    }
+    return Object.keys(po).map(g => ({ g: +g, udio: po[g] / sve })).sort((a, b2) => b2.g - a.g);
+  }
+  const haTxt = h => h >= 100 ? Math.round(h).toLocaleString('bs-BA').replace(/,/g, '.') : h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString().replace('.', ',');
+  function datumi(p) {
+    if (!p.od) return p.g + '. godina';
+    const f = d => { const x = danUDatum(p.g, d); return x.getUTCDate() + '. ' + (x.getUTCMonth() + 1) + '.'; };
+    return (p.do > p.od ? f(p.od) + ' – ' : '') + f(p.do || p.od) + ' ' + p.g + '.';
+  }
+
+  // ── Stanje i podaci ───────────────────────────────────────────────────
+  let kljuc = ''; // šta je trenutno nacrtano — crtanje se zove više puta pri otvaranju
+  let D = null, uToku = null, greska = '', starije = false, listaN = 6, grupa = null, crtac = null, oznake = null;
+  function izabrane() {
+    try { const s = JSON.parse(localStorage.getItem(KLJUC) || 'null'); if (Array.isArray(s)) return s.map(Number).filter(Number.isFinite); } catch (e) { /* zadano */ }
+    return [new Date().getUTCFullYear()];
+  }
+  const spremi = l => { try { localStorage.setItem(KLJUC, JSON.stringify([...new Set(l)].sort((a, b) => a - b))); } catch (e) { /* bez prostora */ } };
+  const jeUkljucen = () => { try { return !!_poziOn; } catch (e) { return false; } };
+  const imaMjereno = g => !!(D && D.godine[g] && D.godine[g].iz === 0);
+  // Dan do kojeg su obrisi izmjereni; poslije njega vrijede žive detekcije
+  const mjerenoDo = g => imaMjereno(g) ? Date.parse(D.godine[g].do || (g + '-12-31')) + 86400000 : 0;
+  function ucitaj() {
+    if (D) return Promise.resolve(D);
+    if (!uToku) uToku = fetch(FAJL).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => { D = raspakuj(j); greska = ''; return D; })
+      .catch(e => { greska = e.message || 'greška'; throw e; }).finally(() => { uToku = null; });
+    return uToku;
+  }
+
+  // ── Karta ─────────────────────────────────────────────────────────────
+  const stil = p => { const s = typeof _poziProzStil === 'function' ? _poziProzStil() : { fillOpacity: 0.25, opacity: 0.9 }; return { color: boja(p.g), fillColor: boja(p.g), weight: 1.6, opacity: Math.max(0.15, s.opacity), fillOpacity: s.fillOpacity, dashArray: p.iz === 2 ? '6 5' : null }; };
+  const prikazani = () => { if (!D || !jeUkljucen() || (typeof _poziOpozOn === 'function' && !_poziOpozOn())) return []; const s = new Set(izabrane()); return D.pozari.filter(p => s.has(p.g)); };
+  function crtaj() {
+    if (typeof map === 'undefined' || typeof L === 'undefined') return;
+    const s = izabrane(), novi = [!!D, jeUkljucen(), typeof _poziOpozOn === 'function' && _poziOpozOn(), s].join('|');
+    if (novi === kljuc) return;
+    kljuc = novi;
+    if (grupa) { map.removeLayer(grupa); grupa = null; }
+    if (!D) { if (jeUkljucen() && s.length && !greska) ucitaj().then(osvjezi, render); return; }
+    const lista = prikazani();
+    if (lista.length || (jeUkljucen() && s.some(g => D.tacke[g]))) {
+      if (!map.getPane(PANE)) { const p = map.createPane(PANE); p.style.zIndex = 438; p.style.pointerEvents = 'none'; crtac = L.canvas({ pane: PANE, padding: 0.5 }); }
+      grupa = L.layerGroup();
+      s.forEach(g => (D.tacke[g] || []).forEach(q => L.circleMarker(q, { renderer: crtac, pane: PANE, interactive: false, radius: 2.2, weight: 0.6, color: '#111827', opacity: 0.7, fillColor: boja(g), fillOpacity: 0.9 }).addTo(grupa)));
+      lista.forEach(p => L.polygon(p.prsteni, { renderer: crtac, pane: PANE, interactive: false, smoothFactor: 1.8, ...stil(p) }).addTo(grupa));
+      oznake = L.layerGroup().addTo(grupa);
+      grupa.addTo(map);
+      natpisi();
+    }
+    if (typeof _poziLegendeAzuriraj === 'function') _poziLegendeAzuriraj();
+  }
+  // Godina i ha na požarima koji su na ekranu dovoljno veliki — boja nikad nije jedini znak godine
+  function natpisi() {
+    if (!oznake || !grupa || !map.hasLayer(grupa)) return;
+    oznake.clearLayers();
+    const v = map.getBounds(), z = map.getZoom();
+    if (z < 11) return;
+    prikazani().filter(p => p.bb.n >= v.getSouth() && p.bb.s <= v.getNorth() && p.bb.e >= v.getWest() && p.bb.w <= v.getEast())
+      .map(p => { const a = map.project([p.bb.n, p.bb.w], z), b = map.project([p.bb.s, p.bb.e], z); return { p, vel: Math.min(b.x - a.x, (b.y - a.y) * 2) }; })
+      .filter(x => x.vel >= 60).sort((a, b) => b.p.ha - a.p.ha).slice(0, 40)
+      .forEach(({ p }) => L.marker([(p.bb.n + p.bb.s) / 2, (p.bb.e + p.bb.w) / 2], { pane: PANE, interactive: false, keyboard: false, icon: L.divIcon({ className: 'pp-nat', iconSize: [70, 28], html: `<b>${p.g}.</b><span>${haTxt(p.ha)} ha</span>` }) }).addTo(oznake));
+  }
+  function osviStil() { if (grupa) { kljuc = ''; crtaj(); } }
+  function kartica(p, at) {
+    const iz = IZVORI[p.iz], ps = p.ha > 0 ? Math.round(p.suma / p.ha * 100) : 0;
+    const redovi = [['Izgorjelo', haTxt(p.ha) + ' ha'], ['Kada', datumi(p)]];
+    if (p.iz === 0) redovi.push(['Od toga šuma', p.suma >= 0.1 ? haTxt(p.suma) + ' ha (' + ps + ' %)' : 'nema']);
+    if (p.opc) redovi.push(['Općina', p.opc]);
+    if (p.det) redovi.push(['Potvrđeno', p.det + (p.det === 1 ? ' toplotna detekcija' : ' toplotnih detekcija')]);
+    const isti = D.pozari.filter(q => q !== p && q.g !== p.g && at.lat >= q.bb.s && at.lat <= q.bb.n && at.lng >= q.bb.w && at.lng <= q.bb.e && unutra(at.lat, at.lng, q.prsteni)).map(q => q.g);
+    if (isti.length) redovi.push(['Gorjelo i', [...new Set(isti)].sort().join('., ') + '.']);
+    L.popup({ maxWidth: 290 }).setLatLng(at).setContent(`<div class="pp-kar" style="--pb:${boja(p.g)}"><h4>🔥 Požar ${p.g}.</h4>${redovi.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}<small>${iz.ime} — ${iz.opis}. Nije službeno izmjerena granica.</small></div>`).openOn(map);
+  }
+
+  // ── Izbor godina u panelu Požari ──────────────────────────────────────
+  function stubci(god, s) {
+    const naj = Math.max(1, ...god.map(g => D.godine[g].ha));
+    return `<div class="pp-graf" role="group" aria-label="Izgorjelo po godini, hektari">${god.map(g => { const x = D.godine[g], on = s.has(g);
+      return `<button type="button" class="${on ? 'on' : ''}" style="--pb:${boja(g)}" aria-pressed="${on}" aria-label="${g}. godina, ${haTxt(x.ha)} hektara" onclick="USFPozari.prebaci(${g})"><i>${haTxt(x.ha)}</i><u style="height:${Math.max(3, Math.round(x.ha / naj * 84))}px"></u><em>${g}</em></button>`; }).join('')}</div>`;
+  }
+  function html() {
+    if (!D) return `<p class="pp-nap">${greska ? '⚠ Podaci nisu učitani (' + greska + ') <button type="button" class="pp-dug" onclick="USFPozari.ponovo()">Pokušaj ponovo</button>' : 'Učitavam opožarene površine…'}</p>`;
+    const s = new Set(izabrane()), sve = Object.keys(D.godine).map(Number).sort((a, b) => a - b);
+    const nove = sve.filter(g => g >= MJERENE_OD), stare = sve.filter(g => g < MJERENE_OD).reverse(), iz = sve.filter(g => s.has(g));
+    const pz = D.pozari.filter(p => s.has(p.g)).sort((a, b) => b.ha - a.ha), ha = pz.reduce((a, p) => a + p.ha, 0), sm = pz.reduce((a, p) => a + p.suma, 0);
+    const otv = starije || stare.some(g => s.has(g)), samoStare = iz.length && iz.every(g => g < MJERENE_OD);
+    return `<p class="pp-nap">Dodirni godinu da se na karti pokaže šta je te godine izgorjelo. Možeš izabrati više godina.</p>
+      ${stubci(nove, s)}
+      <div class="pp-red"><button type="button" class="pp-dug" onclick="USFPozari.postavi('sve')">Sve od ${MJERENE_OD}.</button><button type="button" class="pp-dug" onclick="USFPozari.postavi('nista')"${s.size ? '' : ' disabled'}>Poništi izbor</button></div>
+      <details class="pp-st"${otv ? ' open' : ''} ontoggle="USFPozari.starije(this.open)"><summary>Starije godine (${stare[stare.length - 1] || ''}–${stare[0] || ''})</summary>
+        <p class="pp-nap">Obris postoji samo za izgorjelu šumu (bez Cazina, Bužima i Velike Kladuše). Od 2001. se vide i tačke gdje je satelit zabilježio vatru — njihova granica nije mjerena.</p>
+        <div class="pp-cip">${stare.map(g => `<button type="button" class="${s.has(g) ? 'on' : ''}" style="--pb:${boja(g)}" aria-pressed="${s.has(g)}" onclick="USFPozari.prebaci(${g})">${g}<small>${D.godine[g].ha >= 1 ? haTxt(D.godine[g].ha) + ' ha' : 'tačke'}</small></button>`).join('')}</div></details>
+      ${iz.filter(g => D.godine[g].bs > 0.15).map(g => `<p class="pp-nap pp-paz">⚠ ${g}.: za ${Math.round(D.godine[g].bs * 100)} % požara nema čistog snimka. Tamo je prikazan grub obris EFFIS (crtkano) ili samo mjesto detekcije, pa je godina potcijenjena.</p>`).join('')}
+      ${iz.length ? `<div class="pp-zbir"><b>${haTxt(ha)} ha</b><span>požara: ${pz.length} · ${iz.length > 4 ? iz.length + ' godina' : iz.join('., ') + '.'}${samoStare ? ' · samo šuma' : ' · šuma ' + haTxt(sm) + ' ha'}</span>
+        <button type="button" class="pp-dug gl" onclick="USFPozari.naKartu()">🗺 Prikaži na karti</button></div>
+        ${pz.length ? `<div class="pp-lista"><h5>Najveći požari</h5>${pz.slice(0, listaN).map(p => `<button type="button" style="--pb:${boja(p.g)}" onclick="USFPozari.idi(${p.i})"><i></i><span><b>${p.opc || 'USK'}</b><small>${datumi(p)}</small></span><em>${haTxt(p.ha)} ha</em></button>`).join('')}${pz.length > listaN ? `<button type="button" class="pp-dug" onclick="USFPozari.jos()">Prikaži još (${pz.length - listaN})</button>` : ''}</div>` : ''}` : ''}
+      <p class="pp-nap">Od 2017. obris je izmjeren na snimcima Sentinel-2 i zadržan samo gdje ga potvrđuje toplotna detekcija (NASA FIRMS) ili EFFIS. Dio manjih ploha može biti njiva ili sječina uz mjesto detekcije. Obuhvata šumu, šikaru i travu; površine ispod pola hektara nisu uključene.${nove.length ? ' Zadnji snimak: ' + (D.godine[nove[nove.length - 1]].do || '').split('-').reverse().map(Number).join('. ') + '.' : ''}</p>`;
+  }
+  function render() { const h = typeof document !== 'undefined' && document.getElementById('poz-god-izbor'); if (h) { h.innerHTML = html(); if (!D && !greska) ucitaj().then(osvjezi, render); } }
+  function osvjezi() { crtaj(); render(); }
+  function promjena(l) {
+    spremi(l);
+    if (l.length && !jeUkljucen() && typeof _poziToggle === 'function') _poziToggle(true);
+    if (typeof _poziOpozOn === 'function' && l.length && !_poziOpozOn()) _poziOpozToggle(true);
+    if (typeof _povGodRenderSve === 'function') _povGodRenderSve(); else osvjezi();
+  }
+  function prebaci(g) { const s = new Set(izabrane()); if (s.has(g)) s.delete(g); else { s.add(g); if (typeof _povGodUcitajIzabranu === 'function') _povGodUcitajIzabranu(g); } promjena([...s]); }
+  function postavi(sta) { promjena(sta === 'sve' ? [...izabrane().filter(g => g < MJERENE_OD), ...Object.keys(D.godine).map(Number).filter(g => g >= MJERENE_OD)] : []); }
+  function granice(l) { const b = { s: 90, w: 180, n: -90, e: -180 }; l.forEach(p => { b.s = Math.min(b.s, p.bb.s); b.w = Math.min(b.w, p.bb.w); b.n = Math.max(b.n, p.bb.n); b.e = Math.max(b.e, p.bb.e); }); return [[b.s, b.w], [b.n, b.e]]; }
+  function pogled(l) { switchMainTab('karta'); if (l.length) setTimeout(() => map.fitBounds(granice(l), { padding: [40, 60], maxZoom: 15 }), 80); }
+  function idi(i) { const p = D && D.pozari[i]; if (!p) return; promjena([...izabrane(), p.g]); pogled([p]); }
+
+  root.USFPozari = {
+    ucitaj, crtaj, render, osviStil, prebaci, postavi, idi, izabrane, mjerenoDo, imaMjereno, boja,
+    naKartu: () => { if (!jeUkljucen()) _poziToggle(true); pogled(prikazani()); },
+    starije: o => { starije = o; }, jos: () => { listaN += 20; render(); }, ponovo: () => { greska = ''; render(); },
+    legenda: () => D && jeUkljucen() ? izabrane().filter(g => D.godine[g]).sort((a, b) => b - a).map(g => ({ g, boja: boja(g), ha: D.godine[g].ha, tacke: !!D.tacke[g] })) : [],
+    zaOdsjek: prsteni => ucitaj().then(d => uPoligonu(d.pozari, prsteni)),
+    izvoz: () => prikazani().map(p => ({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: poligoni(p.prsteni).map(pl => pl.map(r => { const c = r.map(([la, lo]) => [lo, la]); return c.concat([c[0]]); })) },
+      properties: { naziv: 'Požar ' + datumi(p), tip: 'opožarena površina', godina: p.g, ha: p.ha, suma_ha: p.suma, opcina: p.opc, izvor: IZVORI[p.iz].ime, _boja: boja(p.g) } })),
+    _test: { boja, prsten, obuhvat, unutra, raspakuj, poligoni, uPoligonu, haTxt, datumi }
+  };
+  if (typeof map !== 'undefined' && typeof _kartaKlikIzvor === 'function') {
+    _kartaKlikIzvor(ll => prikazani().filter(p => ll.lat >= p.bb.s && ll.lat <= p.bb.n && ll.lng >= p.bb.w && ll.lng <= p.bb.e && unutra(ll.lat, ll.lng, p.prsteni)).sort((a, b) => b.g - a.g).slice(0, 1).map(p => ({ vrsta: 'poligon', pov: 0, otvori: at => kartica(p, at) })));
+    map.on('moveend', natpisi);
+  }
+  if (typeof module !== 'undefined') module.exports = root.USFPozari;
+})(typeof window !== 'undefined' ? window : globalThis);

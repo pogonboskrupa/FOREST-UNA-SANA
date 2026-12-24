@@ -92,6 +92,7 @@ function _izvozPozari() {
       properties: { naziv: String(p.dt).slice(0, 16).replace('T', ' '), tip: 'satelitska detekcija', satelit: p.sat || '', pouzdanost: _poziPouzdanost(p.conf).txt, frp_mw: isFinite(p.frp) ? p.frp : '', odjel: _odjelNaTacki(p.la, p.lo)?.ime || '' } });
     return [String(p.dt).slice(0, 10), String(p.dt).slice(11, 16), p.la.toFixed(5), p.lo.toFixed(5), p.sat || '', _poziPouzdanost(p.conf).txt, isFinite(p.frp) ? p.frp : '', _odjelNaTacki(p.la, p.lo)?.ime || ''];
   });
+  if (window.USFPozari) f.unshift(...USFPozari.izvoz());
   return { naziv: 'Pozari', fc: _fc(f), csv: { kolone: ['datum', 'vrijeme_utc', 'lat', 'lon', 'satelit', 'pouzdanost', 'frp_mw', 'odjel'], redovi } };
 }
 function _izvozSusenje() {
@@ -331,13 +332,14 @@ async function _odjelIzvjestajZa(o) {
   try { const [lo, la] = turf.centroid(o.gj).geometry.coordinates, m = typeof wgsToMGI5 === 'function' ? wgsToMGI5(la, lo) : null; _odjelRez.centar = m ? 'MGI5 Y ' + m.y + ', X ' + m.x : la.toFixed(5) + ', ' + lo.toFixed(5); } catch (e) {}
   _odjelModal().classList.add('show');
   _odjelRender();
-  const [teren, por, sast] = await Promise.all([
+  const [teren, por, sast, gor] = await Promise.all([
     _odjelTeren(o.gj).catch(e => ({ greska: e.message })),
     _odjelPoremecaji(o.gj).catch(e => ({ greska: e.message })),
-    window.USFSastojina ? USFSastojina.zaPrstene(USFSastojina.prsteniGj(o.gj)).then(USFSastojina.html).catch(() => '') : ''
+    window.USFSastojina ? USFSastojina.zaPrstene(USFSastojina.prsteniGj(o.gj)).then(USFSastojina.html).catch(() => '') : '',
+    window.USFPozari && window.USFSastojina ? USFPozari.zaOdsjek(USFSastojina.prsteniGj(o.gj)).catch(() => null) : null // izmjerene opožarene površine
   ]);
   if (_odjelAkt !== o) return;
-  Object.assign(_odjelRez, { teren, por, sast, poz: _odjelPozari(o), alarmi: _odjelAlarmiIzKesa(o), ucitava: false });
+  Object.assign(_odjelRez, { teren, por, sast, gor, poz: _odjelPozari(o), alarmi: _odjelAlarmiIzKesa(o), ucitava: false });
   _odjelRender();
 }
 async function _odjelSusenjeRacunaj() {
@@ -370,6 +372,7 @@ function _odjelRender() {
   let poz = cekaj;
   if (r.poz) poz = !r.poz.broj ? '<div class="om-gr">Nema detekcija požara u učitanim podacima (zadnjih 12 mjeseci).</div>'
     : red('Požara', r.poz.broj) + red('Detekcija', r.poz.detekcija) + red('Period', _datum(r.poz.prva) + ' – ' + _datum(r.poz.zadnja)) + red('Procjena iz piksela', '~' + r.poz.ha + ' ha');
+  if (r.poz && r.gor) poz = (r.gor.length ? r.gor.map(x => red('Izgorjelo ' + x.g + '.', '~' + _r1(x.udio * r.ha) + ' ha (' + Math.max(1, Math.round(x.udio * 100)) + ' %)')).join('') : red('Izgorjelo 1985–danas', 'nije zabilježeno')) + poz;
   const sus = !r.sus ? `<button class="om-btn" onclick="_odjelSusenjeRacunaj()">Izračunaj (treba internet)</button>`
     : r.sus.ucitava ? cekaj : r.sus.greska ? greska(r.sus.greska)
     : red('Godina', r.sus.god) + red('Udio suhog ≥ 20 %', r.sus.ha20 + ' ha') + red('Prosječan udio suhog', r.sus.udioSr + ' %');
@@ -397,6 +400,7 @@ function _izvozOdjel() {
   }
   if (r.por && !r.por.greska) [3, 1, 2].forEach(u => { const n = USFEfda.UZROCI[u].naziv; s.push([n + ' 1985-2024 ha', r.por.po[u].ha], [n + ' od 2015 ha', r.por.po[u].ha10], [n + ' zadnja godina', r.por.po[u].zadnja || '']); });
   if (r.poz) s.push(['pozari_12mj_broj', r.poz.broj], ['pozari_12mj_detekcija', r.poz.detekcija], ['pozari_12mj_ha', r.poz.ha ?? 0]);
+  if (r.gor) r.gor.forEach(x => s.push(['izgorjelo_' + x.g + '_ha', _r1(x.udio * r.ha)]));
   if (r.sus && !r.sus.greska && !r.sus.ucitava) s.push(['susenje_godina', r.sus.god], ['susenje_20pct_ha', r.sus.ha20], ['susenje_udio_sr_pct', r.sus.udioSr]);
   if (r.alarmi) s.push(['gfw_alarmi_30_dana', r.alarmi.length]);
   const props = { naziv: r.ime, _boja: '#e2e8f0' };
