@@ -1,6 +1,6 @@
 // Opožarene površine po godini — stvarni obrisi, ne krugovi oko detekcija. Podaci su u aplikaciji
 // (static/data/pozari_usk.json, prave ih tools/pozari_*.py), pa rade bez interneta i bez ključa:
-//   0 = Sentinel-2 (20 m, sve što je izgorjelo), 1 = Landsat atlas EFDA (30 m, samo šuma, 5 općina), 2 = EFFIS (grub obris).
+//   0 = Sentinel-2 (20 m, sve što je izgorjelo), 1 = Landsat atlas EFDA (30 m, samo šuma, 5 općina), 2 = EFFIS (grub obris), 3 = prizemna vatra potvrđena s terena.
 // Prije 2017. za travu i šikaru nema mjerenog obrisa, pa se uz EFDA prikazuju mjesta gdje je satelit vidio vatru.
 (function (root) {
   'use strict';
@@ -10,7 +10,8 @@
   const IZVORI = [
     { ime: 'Sentinel-2', opis: 'obris izmjeren na snimku, tačnost ~20 m' },
     { ime: 'Landsat (EFDA)', opis: 'samo izgorjela šuma, tačnost ~30 m; godina može odstupiti za jednu' },
-    { ime: 'EFFIS', opis: 'grub obris, obično širi od stvarno izgorjelog' }
+    { ime: 'EFFIS', opis: 'grub obris, obično širi od stvarno izgorjelog' },
+    { ime: 'Prizemna vatra', opis: 'gorjelo je po tlu, krošnja je uglavnom ostala; obris EFFIS, potvrđen s terena' }
   ];
 
   // ── Čiste funkcije (test pozari-povrsine.test.js) ─────────────────────
@@ -91,7 +92,7 @@
   }
 
   // ── Karta ─────────────────────────────────────────────────────────────
-  const stil = p => { const s = typeof _poziProzStil === 'function' ? _poziProzStil() : { fillOpacity: 0.25, opacity: 0.9 }; return { color: boja(p.g), fillColor: boja(p.g), weight: 1.6, opacity: Math.max(0.15, s.opacity), fillOpacity: s.fillOpacity, dashArray: p.iz === 2 ? '6 5' : null }; };
+  const stil = p => { const s = typeof _poziProzStil === 'function' ? _poziProzStil() : { fillOpacity: 0.25, opacity: 0.9 }; return { color: boja(p.g), fillColor: boja(p.g), weight: 1.6, opacity: Math.max(0.15, s.opacity), fillOpacity: s.fillOpacity, dashArray: p.iz >= 2 ? '6 5' : null }; };
   const prikazani = () => { if (!D || !jeUkljucen() || (typeof _poziOpozOn === 'function' && !_poziOpozOn())) return []; const s = new Set(izabrane()); return D.pozari.filter(p => s.has(p.g)); };
   function crtaj() {
     if (typeof map === 'undefined' || typeof L === 'undefined') return;
@@ -127,7 +128,7 @@
   function kartica(p, at) {
     const iz = IZVORI[p.iz], ps = p.ha > 0 ? Math.round(p.suma / p.ha * 100) : 0;
     const redovi = [['Izgorjelo', haTxt(p.ha) + ' ha'], ['Kada', datumi(p)]];
-    if (p.iz === 0) redovi.push(['Od toga šuma', p.suma >= 0.1 ? haTxt(p.suma) + ' ha (' + ps + ' %)' : 'nema']);
+    if (p.iz === 0 || p.iz === 3) redovi.push(['Od toga šuma', p.suma >= 0.1 ? haTxt(p.suma) + ' ha (' + ps + ' %)' : 'nema']);
     if (p.opc) redovi.push(['Općina', p.opc]);
     if (p.det) redovi.push(['Potvrđeno', p.det + (p.det === 1 ? ' toplotna detekcija' : ' toplotnih detekcija')]);
     const isti = D.pozari.filter(q => q !== p && q.g !== p.g && at.lat >= q.bb.s && at.lat <= q.bb.n && at.lng >= q.bb.w && at.lng <= q.bb.e && unutra(at.lat, at.lng, q.prsteni)).map(q => q.g);

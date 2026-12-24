@@ -36,6 +36,13 @@ t('ugrađeni podaci: 2017–2026 izmjereno, zbir po godini = zbir požara, sve u
   d.pozari.forEach(p => { assert.ok(p.bb.s > 44 && p.bb.n < 45.4 && p.bb.w > 15.5 && p.bb.e < 17.2, 'van kantona'); assert.ok(p.suma <= p.ha + 0.1); assert.ok(p.iz !== 0 || (p.od >= 1 && p.do >= p.od && p.do <= 366)); });
   assert.ok(Object.keys(d.tacke).every(g => g >= 2001));
 });
+t('požar 2026. kod odjela 18–27 (potvrđen s terena): čistina izgorjela, u 26/27 prizemna vatra', () => {
+  const d = T.raspakuj(JSON.parse(cita('static/data/pozari_usk.json')));
+  const na = (la, lo) => d.pozari.filter(p => p.g === 2026 && T.unutra(la, lo, p.prsteni));
+  assert.ok(na(44.8942, 16.0669).some(p => p.iz === 3), 'plamen 24. 8. u odjelu 27');
+  const a = d.pozari.filter(p => p.g === 2026 && p.iz === 0 && p.ha > 20 && p.ha < 25 && p.bb.s < 44.896 && p.bb.n > 44.892 && p.bb.w > 16.04 && p.bb.e < 16.08);
+  assert.strictEqual(a.length, 1, 'ljetni požar ne smije ispasti (filter za snijeg)');
+});
 t('legenda požara: ✕ je gasi do kraja (bez zaostalog dugmeta) i sloj se gasi s karte', () => {
   assert.ok(!HTML.includes('poz-leg-chip'), 'čip se nije mogao skloniti');
   assert.ok(/aria-label="Sakrij legendu" onclick="_poziLegendaUgasi\(\)"/.test(HTML));
