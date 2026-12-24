@@ -1,0 +1,19 @@
+name: Pozari izvori
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/pozari-izvori.yml', 'tools/pozari_izvori.py']
+permissions:
+  contents: write
+jobs:
+  izvori:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p paketi/pozari && python3 tools/pozari_izvori.py paketi/pozari
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paketi/pozari; git commit -m "data: detekcije FIRMS i granice EFFIS za USK (automatski)" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep $((i * 5)); done
