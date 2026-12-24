@@ -35,7 +35,7 @@ def citaj(a):
     if ok.sum()<100:return None
     of=1000 if np.percentile(m[ok],.5)>=950 else 0;n-=of;m-=of;ok&=(n>80)&(m>20)
     N=np.full((h,w),np.nan,np.float32);I=N.copy();sl=np.s_[b0-y:b1-y,a0-x:a1-x]
-    ok&=~((n>3600)&((n-m)/(n+m+1)>.5)) # ostaci snijega
+    if not 100<=dt.date.fromordinal(q).timetuple().tm_yday<=315:ok&=~((n>3600)&((n-m)/(n+m+1)>.5)) # ostaci snijega; ljeti bi ovo odbacilo zdravu šumu
     N[sl]=np.where(ok,(n-m)/(n+m+1),np.nan);I[sl]=np.where(ok,n/1e4,np.nan);return q,N,I
 def slozi(L,k):
     """prvih k čistih vrijednosti po pikselu, redom liste → medijan"""
