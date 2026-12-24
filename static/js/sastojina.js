@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const O = 20037508.342789244, NEMA = 255, B = 256;
-  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif', trend: 'static/data/trend_usk.tif', susa: 'static/data/susa_usk.tif', susab: 'static/data/susab_usk.tif', sjece: 'static/data/sjece_usk.tif' };
+  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif', trend: 'static/data/trend_usk.tif', susa: 'static/data/susa_usk.tif', susab: 'static/data/susab_usk.tif', sjece: 'static/data/sjece_usk.tif', potk: 'static/data/potk_usk.tif' };
   const SUMA_OD = 5; // m — niže od ovoga se ne računa kao sastojina
   const VISINE = [ // od, do (m, do nije uključeno)
     { od: 2, do: 5, boja: [254, 240, 138], naziv: '2–5 m', opis: 'podmladak, šikara' },
@@ -40,7 +40,9 @@
   // Otvorena krošnja po godini, kod = godina − 2017 (tools/sjece); svijetlo = starije, tamno = novije
   const SJECE = [[254, 240, 160], [254, 217, 118], [254, 178, 76], [253, 141, 60], [252, 90, 50], [227, 30, 40], [235, 20, 120], [225, 50, 205], [165, 70, 255]]
     .map((boja, i) => ({ od: i + 1, do: i + 2, boja, naziv: String(2018 + i), opis: '' }));
-  const LISTE = { visina: VISINE, cet: TIPOVI, trend: TREND, susa: SUSA, susab: SUSA, sjece: SJECE };
+  // Pad vlage krošnje u zrelim četinarima 2025–2026 (tools/potkornjak), isti pragovi u iz.py
+  const POTK = [{ od: 1, do: 2, boja: [250, 204, 21], naziv: 'Blag pad', opis: 'pratiti' }, { od: 2, do: 3, boja: [251, 146, 60], naziv: 'Izražen pad', opis: 'obići' }, { od: 3, do: 4, boja: [239, 68, 68], naziv: 'Jak pad', opis: 'obići prvo' }];
+  const LISTE = { visina: VISINE, cet: TIPOVI, trend: TREND, susa: SUSA, susab: SUSA, sjece: SJECE, potk: POTK };
   const klasa = (lista, v) => v === NEMA || !(v >= 0) ? -1 : lista.findIndex(k => v >= k.od && v < k.do);
 
   // ── Geometrija mreže (čiste funkcije, test sastojina.test.js) ─────────
@@ -75,7 +77,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   // ── Čitanje: cijeli fajl u memoriji (komprimovan), blokovi 256×256 po potrebi ──
-  const izvori = {}; let sjNivoi = null; // nivoi sječa čim se učitaju (za sjecaOdmah)
+  const izvori = {}, spremno = {}; // spremno = nivoi čim se učitaju (za odmah)
   function ucitaj(k) {
     if (izvori[k]) return izvori[k];
     const p = izvori[k] = (async () => {
@@ -86,7 +88,7 @@
       for (let i = 0; i < n; i++) { const im = await t.getImage(i); nivoi.push({ im, ox, oy, res: res * W0 / im.getWidth(), W: im.getWidth(), H: im.getHeight(), kes: new Map() }); }
       return nivoi;
     })();
-    p.then(n => { if (k === 'sjece') sjNivoi = n; }, () => { delete izvori[k]; });
+    p.then(n => { spremno[k] = n; }, () => { delete izvori[k]; });
     return p;
   }
   function blok(g, bx, by) {
@@ -169,9 +171,9 @@
     return n ? { sada: s / n * SUSA_MM, bud: t / n * SUSA_MM, visok: v / n, ha: !!prsteni } : null;
   }
   // Očitanje bez čekanja (samo već dekodirani blokovi) — klik na kartu mora odmah znati pogađa li plohu
-  function sjecaOdmah(lat, lng) {
-    if (!sjNivoi) return 0;
-    for (const g of sjNivoi) {
+  const sjecaOdmah = (lat, lng) => odmah('sjece', lat, lng);
+  function odmah(k, lat, lng) {
+    for (const g of spremno[k] || []) {
       const [x, y] = piksel(g, lat, lng).map(Math.floor), p = g.kes.get((x >> 8) + ',' + (y >> 8)), b = p && p.val;
       if (b) { const v = b.d[(y & 255) * b.w + (x & 255)]; return v === NEMA ? 0 : v || 0; }
     }
@@ -233,5 +235,5 @@
         redovi: [['Visina krošnje', r.v >= 2 ? '~ ' + r.v + ' m' : '< 2 m']].concat(t ? [['Udio četinara', '~ ' + r.c + ' %']] : []), vise: '<div class="sas"><small>' + NAPOMENA + '</small></div>' })).openOn(map);
     }).catch(() => {});
   }
-  root.USFSastojina = { SJECE, sjece, sjecaOdmah, sjecaPloha, VISINE, TIPOVI, rgb, ucitaj, napraviSloj, naTacki, zaPrstene, promjena, susa, SUSA, klasaSuse, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
+  root.USFSastojina = { SJECE, sjece, sjecaOdmah, odmah, sjecaPloha, VISINE, TIPOVI, rgb, ucitaj, napraviSloj, naTacki, zaPrstene, promjena, susa, SUSA, klasaSuse, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
 })(typeof window !== 'undefined' ? window : globalThis);

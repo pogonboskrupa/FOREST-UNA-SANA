@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('assert'), fs = require('fs'), R = __dirname + '/../../', cit = f => fs.readFileSync(R + f, 'utf8');
+const { poredaj, savjet, kljuc, km, JACINA } = require(R + 'static/js/potkornjak.js');
+const M = [[44.7, 16.4, 2, 0, 3, 2024, 1], [44.8, 16.4, 9, 1, 1, 2025, 1], [44.71, 16.4, 5, 0, 2, 2026, 1]];
+assert.deepStrictEqual(poredaj(M, -1, {}, null).map(x => x.m[2]), [9, 5, 2]);
+assert.deepStrictEqual(poredaj(M, 0, {}, [44.7, 16.4]).map(x => x.m[2]), [2, 5], 'općina + najbliža');
+assert.deepStrictEqual(poredaj(M, -1, { [kljuc(M[1])]: 'potk' }, null).map(x => x.m[2]), [5, 2, 9], 'obiđena idu na kraj');
+assert(Math.abs(km(44.7, 16.4, 44.8, 16.4) - 11.05) < 0.05);
+for (let m = 1; m <= 12; m++) assert(savjet(m).s.length === 3);
+assert(savjet(12) === savjet(1) && savjet(3) !== savjet(2) && savjet(7).t.startsWith('Ljeto') && savjet(11).t.startsWith('Jesen'));
+const d = JSON.parse(cit('static/data/potk_usk.json')), U = d.opcine[d.opcine.length - 1];
+assert(U.ime === 'USK' && U.n === d.mjesta.length && d.opcine.slice(0, -1).reduce((a, o) => a + o.n, 0) === U.n);
+d.mjesta.forEach(m => assert(m[0] > 44.2 && m[0] < 45.3 && m[1] > 15.7 && m[1] < 17 && m[2] > 0.2 && JACINA[m[4]] && m[5] >= 2023 && m[5] <= d.god && d.opcine[m[3]]));
+assert(new Set(d.mjesta.map(kljuc)).size === d.mjesta.length, 'ključ nalaza jedinstven');
+const H = cit('index.html'), S = H.slice(H.indexOf('id="susenje-panel"'), H.indexOf('<!-- Projektovanje šumskog puta -->'));
+for (const x of ['uk-potk-switch', 'uk-potk-opts', 'uk-potk-op', 'uk-potk-leg', 'pk-mjesta', 'pk-savjet', 'tp-osvjezi', 'tp-rez', 'sum-susenje-status', 'sum-susenje-legenda', 'sum-sus-proj-opts', 'sum-sus-proj-rez', 'sus-kes-stat']) assert(S.includes(`id="${x}"`), x);
+for (const f of ['static/js/potkornjak.js', 'static/data/potk_usk.json', 'static/data/potk_usk.tif']) assert(cit('sw.js').includes(f) && cit('android/copy-assets.sh').includes(f) && fs.statSync(R + f).size > 1000, f);
+console.log('potkornjak ok');

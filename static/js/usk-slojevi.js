@@ -12,7 +12,7 @@
   const fmtBr = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   const st = (() => {
-    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 }, susa: { on: false, op: 80 }, susab: { on: false, op: 80 }, sjece: { on: false, op: 95, skr: [] } };
+    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 }, susa: { on: false, op: 80 }, susab: { on: false, op: 80 }, sjece: { on: false, op: 95, skr: [] }, potk: { on: false, op: 90 } };
     try { const s = JSON.parse(localStorage.getItem(KLJUC) || '{}'); for (const k in pod) Object.assign(pod[k], s[k] || {}); } catch (e) {}
     return pod;
   })();
@@ -204,12 +204,12 @@
     if (!st[k].on || !root.USFSastojina) return;
     const leg = k !== 'sjece' && document.getElementById('uk-' + k + '-leg'); if (leg) leg.innerHTML = root.USFSastojina.legenda(k);
     status('uk-' + k + '-status', '');
-    sast[k] = root.USFSastojina.napraviSloj(k, { pane: 'ukSastPane', zIndex: k === 'sjece' ? 5 : 1, vidi: k === 'sjece' ? i => !st.sjece.skr.includes(2018 + i) : null, opacity: st[k].op / 100, bounds: L.latLngBounds([44.24, 15.71], [45.24, 16.92]),
+    sast[k] = root.USFSastojina.napraviSloj(k, { pane: 'ukSastPane', zIndex: k === 'sjece' ? 5 : k === 'potk' ? 6 : 1, vidi: k === 'sjece' ? i => !st.sjece.skr.includes(2018 + i) : null, opacity: st[k].op / 100, bounds: L.latLngBounds([44.24, 15.71], [45.24, 16.92]),
       onGreska: e => status('uk-' + k + '-status', '⚠ ' + (e.message || e)) }).addTo(map);
   }
 
   function status(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
-  const SVI = ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab', 'sjece'];
+  const SVI = ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab', 'sjece', 'potk'];
   function uiSync() {
     for (const k of SVI) {
       document.getElementById('uk-' + k + '-switch')?.classList.toggle('on', !!st[k].on);
@@ -219,7 +219,7 @@
     const i = document.getElementById('uk-ispuna'); if (i) i.checked = st.granice.ispuna;
     const n = document.getElementById('uk-nazivi'); if (n) n.checked = st.granice.nazivi;
   }
-  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu, visina: () => crtajSast('visina'), cet: () => crtajSast('cet'), trend: () => crtajSast('trend'), susa: () => crtajSast('susa'), susab: () => crtajSast('susab'), sjece: () => crtajSast('sjece') };
+  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu, visina: () => crtajSast('visina'), cet: () => crtajSast('cet'), trend: () => crtajSast('trend'), susa: () => crtajSast('susa'), susab: () => crtajSast('susab'), sjece: () => crtajSast('sjece'), potk: () => { crtajSast('potk'); if (root.USFPotk) root.USFPotk.crtaj(); } };
   function prekidac(k, on) {
     st[k].on = on === undefined ? !st[k].on : !!on;
     // visina, četinari i promjena vitalnosti su obojene plohe na istom mjestu — uključena je jedna od njih

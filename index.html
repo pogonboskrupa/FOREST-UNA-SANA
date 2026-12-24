@@ -2290,7 +2290,8 @@ body.t3-izbor #map { cursor:crosshair; }
 .t3p-ned > summary { cursor:pointer; list-style:none; } .t3p-ned > summary::-webkit-details-marker { display:none; } .t3p-ned > summary::before { content:'▸'; display:inline-block; transition:transform .15s; } .t3p-ned[open] > summary::before { transform:rotate(90deg); }
 .t3p-prazno { padding:12px; border-radius:14px; border:1px dashed var(--line); color:#9fb8c8; font-size:12.5px; }
 /* 3D — realizam, tačke i mjerenje (v5.1.1) */
-.t3-mjb { top:172px; } .t3-mjb.on { background:#92400e; border-color:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.35); }
+.t3-zum { position:absolute; right:12px; top:226px; width:46px; border-radius:23px; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,.4); } .t3-zum button { display:block; width:100%; height:46px; border:0; background:none; color:#ecfdf3; font:600 24px/1 system-ui; cursor:pointer; } .t3-zum button + button { border-top:1px solid rgba(255,255,255,.18); } .t3-zum button:active { background:rgba(74,222,128,.25); }
+.t3-profb.t3-mjb { top:172px; } .t3-mjb.on { background:#92400e; border-color:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.35); }
 .t3-mjer { border-color:rgba(251,191,36,.5); }
 .t3-mj-n { display:flex; gap:6px; margin:6px 0; } .t3-mj-n button.on { background:#92400e; border-color:#fbbf24; color:#fef3c7; }
 .t3-mj-v { font-size:22px; font-weight:800; color:#fde68a; font-variant-numeric:tabular-nums; } .t3-mj-v small { font-size:11px; font-weight:600; color:#a7b8ad; }
@@ -2497,6 +2498,17 @@ body.t3-izbor #map { cursor:crosshair; }
 .su-pl > div button { display:flex; align-items:center; gap:11px; width:100%; min-height:50px; padding:6px 2px; border:0; border-top:1px solid #1f3329; background:none; color:#e2f0e8; font:inherit; font-size:14px; text-align:left; cursor:pointer; } .su-pl > div i { flex:none; width:12px; height:12px; border-radius:3px; } .su-pl > div span { flex:1; min-width:0; } .su-pl > div small { display:block; color:#9db3a7; font-size:12px; } .su-pl > div em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; }
 #su-dno { position:sticky; bottom:0; z-index:5; display:flex; gap:8px; margin-top:18px; padding:10px 0; background:linear-gradient(transparent,var(--pn-bg,#0b1812) 30%); } #su-dno[hidden] { display:none; } #su-dno button { min-height:48px; padding:0 16px; border-radius:14px; border:1px solid #334155; background:#14241c; color:#e2f0e8; font:700 14px system-ui; cursor:pointer; } #su-dno .gl { flex:1; border-color:#16a34a; background:#15803d; color:#fff; }
 .sas-sj { margin-top:8px; font-size:11.5px; line-height:1.7; color:#cbd5e1; } .sas-sj > b { color:#f0fdf4; } .sas-sj span { margin-left:8px; white-space:nowrap; } .sas-sj i { display:inline-block; width:9px; height:9px; margin-right:4px; border-radius:2px; } .sas-sj span b { color:#f0fdf4; }
+/* Sušenje-potkornjak (v6.2.0): dijeli .su-* sa Šumarstvom */
+.pk-kart { min-height:420px; border-radius:18px 18px 0 0; border-bottom:0; } .pk-okv { border-radius:0 0 18px 18px; } #susenje-panel .su-kart { box-sizing:border-box; } .pk-sav, .pk-tlo, .pk-kes { min-height:0; }
+#susenje-panel .uk-opts { padding:10px 14px 14px; background:#101d17; border-top:1px solid #213a2e; } #susenje-panel .uk-izvor { color:#a3b8ad; font-size:12px; } #susenje-panel .uk-kl input { height:28px; }
+.pk-red2 { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 4px; } .pk-red2 h5 { margin:0 !important; font-size:14px !important; } .pk-seg { display:flex; padding:3px; border-radius:12px; background:#0f1c16; border:1px solid #2b4637; } .pk-seg button { min-height:36px; padding:0 11px; border:0; border-radius:9px; background:none; color:#a7bfb2; font:650 12.5px system-ui; cursor:pointer; } .pk-seg .on { background:#24473a; color:#fff; }
+.pk-lista button { display:flex; align-items:center; gap:11px; width:100%; min-height:54px; padding:6px 2px; border:0; border-top:1px solid #213a2e; background:none; color:#e2f0e8; font:inherit; font-size:14.5px; text-align:left; cursor:pointer; } .pk-lista button:first-child { border-top:0; } .pk-lista i { flex:none; width:12px; height:12px; border-radius:50%; } .pk-lista span { flex:1; min-width:0; } .pk-lista small { display:block; color:#9db3a7; font-size:12px; } .pk-lista em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; } .pk-lista .ob { color:#a7bfb2; } .pk-lista .ob i { opacity:.35; }
+.pk-jos { width:100%; min-height:44px; margin:4px 0 6px; border-radius:12px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 13px system-ui; cursor:pointer; }
+.pk-sav > b { display:block; color:#f0fdf4; font-size:15px; } .pk-sav ul { margin:8px 0 0; padding-left:18px; color:#cfe3d8; font-size:13px; line-height:1.5; } .pk-sav li + li { margin-top:6px; } .pk-sav li::marker { color:#fb923c; }
+.pk-izb { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .pk-izb label { display:grid; gap:4px; color:#a7bfb2; font-size:12px; font-weight:650; } .pk-izb select, .pk-prag select { min-height:44px; padding:0 10px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#f0fdf4; font:600 14px system-ui; }
+.pk-ramp { display:flex; align-items:center; gap:8px; margin-top:10px; color:#a7bfb2; font-size:12px; } .pk-ramp div { flex:1; height:10px; border-radius:5px; }
+.pk-chk { cursor:pointer; } .pk-prag { align-items:center; gap:9px; padding:0 14px 12px; color:#cbd5e1; font-size:13px; } .pk-prag button { min-height:44px; margin-left:auto; padding:0 13px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 12.5px system-ui; } #susenje-panel .sum-proj-card { margin:0 12px 12px; }
+.pk-kes #sus-kes-stat { margin-top:8px; } .pk-ozn { display:grid; place-items:center; border-radius:50%; background:#0f1c16; border:2px solid #fff; color:#86efac; font-size:13px; font-weight:800; }
 /* 3D — profil, prelet, sunce (v5.0.1) */
 .t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
 .t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
@@ -3281,39 +3293,43 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="susenje-panel" class="usf-panel">
   <div class="up-hdr"><h2>🪲 Sušenje-potkornjak</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
-    <div class="sus-kes"><b>💾 Sve što učitaš u USK ostaje na telefonu</b><small>Očitanja tla i potkornjaka, NDVI pločice i karte sušenja koje si vidio rade i bez interneta (samo unutar Unsko-sanskog kantona).</small><div id="sus-kes-stat"></div></div>
-    <section class="uk-grupa">
-      <h3>Tlo i potkornjak <small>vlažnost i temperatura tla, razvoj potkornjaka · zadnji rezultat radi bez interneta</small></h3>
-      <div class="tp-kartica">
-        <div class="tp-zag"><span>🪲 Očitanje za lokaciju</span><button id="tp-osvjezi" class="zp-glavno" onclick="USFTlo.osvjezi()">↻ Očitaj</button></div>
-        <p class="uk-izvor">Za GPS poziciju (ako je Moja lokacija uključena), inače za centar karte. Vlažnost tla 0–7 / 7–28 / 28–100 cm prema višegodišnjem prosjeku, temperatura tla i razvoj potkornjaka na smrči (<i>Ips typographus</i>).</p>
-        <div id="tp-rez"></div>
+    <div class="su-kart pk-kart">
+      <div id="pk-mjesta"></div>
+    </div>
+    <div class="set-okvir pk-okv">
+      <div class="su-red" style="--acc:#ef4444"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M9 9a3 3 0 0 1 6 0M12 9v10M8 12H4M8 16l-3 2M16 12h4M16 16l3 2M9 6 7 4M15 6l2-2"/></svg></span><span class="set-st"><b>Sumnjiva mjesta na karti</b><small>Dodir na mjesto: podaci i nalaz s terena</small></span><div class="loc-switch" id="uk-potk-switch" onclick="USKSlojevi.prekidac('potk')"></div></div>
+      <div id="uk-potk-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-potk-op" oninput="USKSlojevi.prozirnost('potk',this.value)"></label>
+        <div id="uk-potk-leg"></div><div id="uk-potk-status" class="uk-status"></div>
       </div>
-    </section>
-    <section class="uk-grupa">
-      <h3>Sušenje šume <small>udio stojećeg suhog drveta, Sentinel-2 (deadtrees.earth)</small></h3>
-    <div class="loc-row">
-      <span>🟨 Prikaži na karti</span>
-      <div class="loc-switch" id="sum-susenje-switch" onclick="_sumToggle('susenje',!_sumOn('susenje'))"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;margin:4px 0 2px;">
-      <label for="sum-susenje-god" style="font-size:12px;color:#cbd5e1;">Godina</label>
-      <select id="sum-susenje-god" onchange="_sumSusenjeGodina(this.value)" style="flex:0 0 auto;padding:5px 8px;background:#1f2937;color:#e2e8f0;border:1px solid #374151;border-radius:6px;font-size:12px;"></select>
-      <label for="sum-susenje-boja" style="font-size:12px;color:#cbd5e1;">Boja</label>
-      <select id="sum-susenje-boja" onchange="_sumSusenjePaleta(this.value)" style="flex:0 0 auto;padding:5px 8px;background:#1f2937;color:#e2e8f0;border:1px solid #374151;border-radius:6px;font-size:12px;"></select>
-      <span id="sum-susenje-status" style="font-size:11px;color:#94a3b8;"></span>
+
+    <h4 class="set-grp">Šta sada raditi</h4>
+    <div id="pk-savjet" class="su-kart pk-sav"></div>
+
+    <h4 class="set-grp">Razvoj potkornjaka i vlaga tla</h4>
+    <div class="su-kart pk-tlo">
+      <div class="tp-zag"><span>Očitanje za lokaciju</span><button id="tp-osvjezi" class="zp-glavno" onclick="USFTlo.osvjezi()">↻ Očitaj</button></div>
+      <p class="uk-izvor">Za GPS poziciju, a kad je isključena za centar karte. Treba internet; očitana mjesta u kantonu ostaju zapamćena.</p>
+      <div id="tp-rez"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;margin:6px 0 6px;font-size:11px;color:#94a3b8;">
-      <span>malo</span><div id="sum-susenje-legenda" style="flex:1;height:10px;border-radius:5px;border:1px solid #141414;"></div><span>puno</span>
+
+    <h4 class="set-grp">Suho drveće</h4>
+    <div class="set-okvir">
+      <div class="su-red" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8M12 13 7 9M12 11l5-4M12 8 9 4M12 8l2-4"/><path d="M8 21h8"/></svg></span><span class="set-st"><b>Karta stojećeg suhog drveta</b><small>Udio suhih krošanja, 10 m · treba internet</small></span><div class="loc-switch" id="sum-susenje-switch" onclick="_sumToggle('susenje',!_sumOn('susenje'))"></div></div>
+      <div class="su-tijelo">
+        <div class="pk-izb"><label>Godina<select id="sum-susenje-god" onchange="_sumSusenjeGodina(this.value)"></select></label><label>Boja<select id="sum-susenje-boja" onchange="_sumSusenjePaleta(this.value)"></select></label></div>
+        <span id="sum-susenje-status" class="uk-status"></span>
+        <div class="pk-ramp"><span>malo</span><div id="sum-susenje-legenda"></div><span>puno</span></div>
+      </div>
+      <label class="su-red pk-chk" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M8 14l3-5 3 3 2-3"/></svg></span><span class="set-st"><b>Površine sušenja u hektarima</b><small>Parcele u vidljivom dijelu karte</small></span><input type="checkbox" id="sum-sus-proj-chk" onchange="_sumProjToggle(this.checked)"></label>
+      <div id="sum-sus-proj-opts" class="pk-prag" style="display:none"><label for="sum-sus-proj-prag">Udio suhog ≥</label><select id="sum-sus-proj-prag" onchange="_sumProjPostaviPrag(this.value)"><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select><button onclick="_sumProjRacunaj()">↻ Preračunaj</button></div>
+      <div id="sum-sus-proj-rez"></div>
     </div>
-    <label class="sum-proj-row"><input type="checkbox" id="sum-sus-proj-chk" onchange="_sumProjToggle(this.checked)"><span><b>📐 Projekcija površine sušenja</b><small>Parcele sa sušenjem u vidljivom dijelu karte, sa površinom svake</small></span></label>
-    <div id="sum-sus-proj-opts" style="display:none;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;color:#cbd5e1;">
-      <label for="sum-sus-proj-prag">Udio suhog ≥</label>
-      <select id="sum-sus-proj-prag" onchange="_sumProjPostaviPrag(this.value)" style="padding:5px 8px;background:#1f2937;color:#e2e8f0;border:1px solid #374151;border-radius:6px;font-size:12px;"><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select>
-      <button onclick="_sumProjRacunaj()" style="margin-left:auto;border:1px solid #334155;border-radius:7px;padding:5px 9px;background:#0f172a;color:#cbd5e1;font-size:11px;">↻ Preračunaj</button>
-    </div>
-    <div id="sum-sus-proj-rez"></div>
-    </section>
+    <p class="uk-izvor">Suho drveće: deadtrees.earth iz Sentinel-2 snimaka. Pokazuje šta je već suho; sumnjiva mjesta gore pokazuju gdje krošnja tek slabi.</p>
+
+    <h4 class="set-grp">Rad bez interneta</h4>
+    <div class="su-kart pk-kes"><p class="uk-izvor">Sumnjiva mjesta su ugrađena u aplikaciju. Očitanja tla i karte suhog drveća koje si već gledao ostaju na telefonu (samo u kantonu).</p><div id="sus-kes-stat"></div></div>
   </div>
 </div>
 
@@ -9409,7 +9425,7 @@ const _SUM_SWITCH_ID = { pokrivac: 'sum-pokrivac-switch', gubitak: 'sum-gubitak-
 function _tematskiUkljuceni() {
   const out = [];
   try { Object.keys(_SUM_LAYERS).forEach(k => { if (_sumOn(k)) out.push('sum:' + k); }); } catch(e) {}
-  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab', 'sjece'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
+  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab', 'sjece', 'potk'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
   try { if (window.USFOpasnost && USFOpasnost.ukljuceno()) out.push('fwi'); } catch(e) {}
   try { if (window.USFKlima && USFKlima.ukljuceno()) out.push('klima'); } catch(e) {}
@@ -9825,7 +9841,7 @@ function _driveKmlKraj(id, ok, poruka, kmz) {
 function openSumarstvoSection() { if (!_pinOtkljucano()) { _pinTrazi(openSumarstvoSection); return; } _openStubPanel('sumarstvo-panel', 'meni'); _sumPanelOsvjezi(); if (window.USFSuma) USFSuma.osvjezi(); }
 function openVitalnostSection() { if (!_pinOtkljucano()) { _pinTrazi(openVitalnostSection); return; } _openStubPanel('vitalnost-panel', 'meni'); _sumPanelOsvjezi(); try { if (window.USFWayback) USFWayback.render(); if (window.USFS2) USFS2.render(); } catch (e) {} if (window.USFVeg && USFVeg.osvjezi) try { USFVeg.osvjezi(); } catch (e) {} }
 function openKlimaSection() { if (!_pinOtkljucano()) { _pinTrazi(openKlimaSection); return; } _openStubPanel('klima-panel', 'meni'); if (window.USFKlima) USFKlima.render(); }
-function openSusenjeSection() { if (!_pinOtkljucano()) { _pinTrazi(openSusenjeSection); return; } _openStubPanel('susenje-panel', 'meni'); _sumPanelOsvjezi(); _susKesStat(); }
+function openSusenjeSection() { if (!_pinOtkljucano()) { _pinTrazi(openSusenjeSection); return; } _openStubPanel('susenje-panel', 'meni'); _sumPanelOsvjezi(); _susKesStat(); if (window.USFPotk) USFPotk.osvjezi(); }
 // Pregled offline keša sekcije (tlo: usf_tlo_mjesta, NDVI: Cache 'usf-veg', sušenje: Cache 'usf-susenje').
 async function _susKesStat() {
   const el = document.getElementById('sus-kes-stat'); if (!el) return;
@@ -14268,6 +14284,7 @@ window.addEventListener('load', () => {
 <script src="static/js/pozari-povrsine.js"></script>
 <script src="static/js/historija.js"></script>
 <script src="static/js/sumarstvo.js"></script>
+<script src="static/js/potkornjak.js"></script>
 <script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>

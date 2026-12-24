@@ -20,6 +20,12 @@ console.log('teren3d ok');
 { const g = T.dvaPrsta({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 10 }); if (Math.abs(g.ugao - Math.PI / 2) > 1e-9) throw new Error('ugao'); }
 { const g = T.dvaPrsta({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: -5, y: 0 }, { x: 15, y: 0 }); if (Math.abs(g.k - 2) > 1e-9 || g.dx !== 0) throw new Error('zum'); }
 { const g = T.dvaPrsta({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 7 }, { x: 10, y: 7 }); if (g.dy !== 7 || Math.abs(g.ugao) > 1e-9) throw new Error('nagib'); }
+// zum i okretanje oko tačke: W ostaje na istom mjestu ekrana, bilo gdje na maketi
+{ const oko = (t, y, p, d) => [t[0] + d * Math.cos(p) * Math.sin(y), t[1] + d * Math.sin(p), t[2] + d * Math.cos(p) * Math.cos(y)];
+  const ekran = (t, y, p, d, W) => { const m = T.mul(T.perspektiva(0.87, 1.4, 1, 9000), T.lookAt(oko(t, y, p, d), t, [0, 1, 0])), k = r => m[r] * W[0] + m[4 + r] * W[1] + m[8 + r] * W[2] + m[12 + r]; return [k(0) / k(3), k(1) / k(3)]; };
+  const t = [10, 40, -20], W = [420, 95, 310], a = ekran(t, 0.7, 0.6, 1500, W), b = ekran(T.zumOko(t, W, 0.2), 0.7, 0.6, 300, W);
+  if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-6) throw new Error('zum pomjera mjesto');
+  const c = ekran(T.okreniOko(t, W, 0.5), 1.2, 0.6, 1500, W); if (Math.hypot(a[0] - c[0], a[1] - c[1]) > 1e-6) throw new Error('okretanje pomjera mjesto'); }
 { const r = T.rubIndeksi(3, 3); if (r.length !== 8 || new Set(r).size !== 8 || r.includes(4)) throw new Error('rub'); }
 // sjever: pogled s juga (yaw 0) ⇒ sjever gore (ugao ≈ 0)
 { const m = T.mul(T.perspektiva(1, 1, 1, 1000), T.lookAt([0, 50, 100], [0, 0, 0], [0, 1, 0])); if (Math.abs(T.ugaoSjevera(m, [0, 0, 0], 10)) > 1e-6) throw new Error('sjever'); }

@@ -21,6 +21,6 @@ const H = cit('index.html'), S = H.slice(H.indexOf('id="sumarstvo-panel"'), H.in
 for (const k of ['granice', 'visina', 'cet', 'tlo', 'zima', 'sjece']) for (const x of ['switch', 'opts', 'op']) assert(S.includes(`id="uk-${k}-${x}"`), k + x);
 for (const k of ['pokrivac', 'gubitak', 'rast', 'poremecaji']) assert(S.includes(`id="sum-${k}-switch"`), k);
 for (const k of ['sum-por-uzroci', 'sum-por-od', 'sum-por-stat', 'zp-pod', 'zp-zoom', 'zp-preuzmi', 'zp-napredak', 'zp-lista', 'su-kratko', 'su-sjece']) assert(S.includes(`id="${k}"`), k);
-assert(/'susab', 'sjece'\]\.forEach/.test(H), 'gasi se i dugmetom ✕ na karti');
+assert(/'sjece', 'potk'\]\.forEach/.test(H), 'gasi se i dugmetom ✕ na karti');
 for (const f of ['static/js/sumarstvo.js', 'static/data/sume_usk.json', 'static/data/sjece_usk.tif']) { assert(cit('sw.js').includes(f) && cit('android/copy-assets.sh').includes(f) && fs.statSync(R + f).size > 1000, f); }
 console.log('sumarstvo ok');
