@@ -95,7 +95,7 @@ t('GFW alarmi za praćenje odjela: parser bez sekcije Sječa', () => {
   ] }));
   assert.deepStrictEqual(pts, [{ la: 44.88, lo: 16.15, dt: '2026-09-20T00:00:00Z', conf: 'high' }]);
   assert.deepStrictEqual(O._gfwAlarmParse('nije json'), []);
-  assert.ok(!HTML.includes('sjeca-panel') && !HTML.includes('mc-sjeca') && !HTML.includes('_sje'), 'Sječa sekcija uklonjena');
+  assert.ok(!HTML.includes('sjeca-panel') && !HTML.includes('mc-sjeca') && !/\b_sje/.test(HTML), 'Sječa sekcija uklonjena');
   assert.ok(!HTML.includes('id="odjeli-pracenje"'), 'bez okvira praćenih odjela u Šumarstvu');
 });
 

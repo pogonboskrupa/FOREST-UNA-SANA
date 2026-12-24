@@ -676,11 +676,6 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 
 /* Meni: grupe, kartice sa SVG ikonom u boji kategorije (--mc), status desno */
 
-.set-app { display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:center; }
-.set-ikona { width:48px; height:48px; border-radius:13px; display:block; box-shadow:0 2px 10px rgba(0,0,0,.35); }
-.set-app-txt h3 { margin:0 0 2px; }
-.set-app-txt small { color:#80958a; font-size:12px; }
-.set-app-txt b { color:#4ade80; }
 .set-veza { padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800; white-space:nowrap; border:1px solid currentColor; }
 .set-mem { margin:2px 0 8px; }
 .set-mem-bar { height:8px; border-radius:5px; background:#0b1a13; border:1px solid #1f3b2d; overflow:hidden; }
@@ -724,47 +719,11 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .set-det summary { cursor:pointer; color:var(--text); font-size:13px; font-weight:700; }
 .set-input { width:100%; box-sizing:border-box; padding:11px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; margin:6px 0 8px; }
 .set-dugme { width:100%; padding:10px; border-radius:10px; border:1px solid rgba(74,222,128,.3); background:rgba(22,101,52,.3); color:#bbf7d0; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
-.set-grp { display:flex; align-items:baseline; gap:8px; margin:20px 2px 8px; color:#6ee7b7; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
-.set-grp small { color:#6b8277; font-size:10.5px; font-weight:500; letter-spacing:0; text-transform:none; }
-#postavke-panel .ng-card { margin-bottom:10px; }
-/* Postavke — harmonika (v2.7.5): sekcije su sklopive, jedna otvorena odjednom; svaka ima svoju boju */
-#postavke-panel .set-grp { margin:18px 0 8px; padding:7px 12px; border-radius:10px; background:rgba(74,222,128,.09); border:1px solid rgba(74,222,128,.22); color:#86efac; font-size:11.5px; }
-#postavke-panel .set-grp small { margin-left:auto; text-align:right; }
-.set-acc { padding:0 !important; overflow:hidden; border:1px solid #1f3b2d; border-left:4px solid var(--acc,#4ade80); background:#0f1d16; }
-.set-acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-height:52px; padding:0 14px; font-size:15px; font-weight:800; color:#f0fdf4; }
-.set-acc > summary::-webkit-details-marker { display:none; }
-.set-acc > summary::after { content:'›'; margin-left:auto; font-size:24px; font-weight:400; color:var(--acc,#4ade80); transition:transform .2s; }
-.set-acc[open] > summary { background:linear-gradient(90deg, color-mix(in srgb, var(--acc) 18%, transparent), transparent); border-bottom:1px solid #1f3b2d; }
-.set-acc[open] > summary::after { transform:rotate(90deg); }
-.set-acc-body { padding:12px 14px 14px; }
 
 .set-nav { position:sticky; top:-1px; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:8px 0; margin:0 0 6px; background:linear-gradient(var(--bg,#08140e) 80%, transparent); scrollbar-width:none; }
 .set-nav::-webkit-scrollbar { display:none; }
 .set-nav button { flex:none; padding:7px 12px; border-radius:999px; border:1px solid #1f3b2d; background:#0d1a14; color:#cbd5e1; font:inherit; font-size:12px; font-weight:700; white-space:nowrap; }
 /* Postavke — dizajn (v2.9.4): hero kartica, grupe s linijom, sekcije s bojom/sjajem, bolji redovi i kontrole */
-#postavke-panel .set-app { background:linear-gradient(135deg,#1c3a2b,#12261c 70%); border:1px solid rgba(74,222,128,.28); border-radius:20px; box-shadow:0 8px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); }
-#postavke-panel .set-app .set-ikona { border-radius:16px; box-shadow:0 0 0 2px rgba(74,222,128,.35), 0 6px 14px rgba(0,0,0,.35); }
-#postavke-panel .set-nav { padding:10px 0; }
-#postavke-panel .set-nav button { padding:8px 14px; background:linear-gradient(180deg,#14281e,#0d1a14); box-shadow:0 2px 6px rgba(0,0,0,.25); transition:border-color .15s, color .15s; }
-#postavke-panel .set-nav button:active { border-color:#4ade80; color:#86efac; }
-#postavke-panel .set-grp { display:flex; align-items:center; gap:9px; margin:22px 2px 10px; padding:0; background:none; border:0; border-radius:0; color:#86efac; font-size:11px; letter-spacing:.12em; }
-#postavke-panel .set-grp::before { content:''; flex:none; width:9px; height:9px; border-radius:3px; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.2); }
-#postavke-panel .set-grp::after { content:''; order:1; flex:1; height:1px; min-width:12px; background:linear-gradient(90deg,rgba(74,222,128,.4),transparent); }
-#postavke-panel .set-grp small { order:2; margin-left:0; max-width:48%; font-size:10px; color:#6b8277; text-align:right; }
-#postavke-panel .set-acc { border-radius:18px; border:1px solid color-mix(in srgb,var(--acc) 22%,#1f3b2d); border-left:4px solid var(--acc,#4ade80); background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 7%,#12231a),#0f1d16 65%); box-shadow:0 6px 16px rgba(0,0,0,.2); transition:box-shadow .2s, border-color .2s; }
-#postavke-panel .set-acc[open] { box-shadow:0 10px 26px rgba(0,0,0,.32), 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent); }
-#postavke-panel .set-acc > summary { min-height:58px; padding:0 16px; gap:10px; font-size:15.5px; }
-#postavke-panel .set-acc > summary::after { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:color-mix(in srgb,var(--acc) 16%,transparent); font-size:20px; line-height:1; }
-#postavke-panel .set-acc-body { padding:14px 16px 16px; }
-#postavke-panel .set-red { padding:10px 0; border-bottom:1px solid rgba(148,163,184,.1); }
-#postavke-panel .set-red:last-child { border-bottom:0; }
-#postavke-panel .set-red button, #postavke-panel .set-uid button { min-height:36px; border-radius:12px; background:#101c2a; }
-#postavke-panel .set-dugme { min-height:44px; border-radius:12px; }
-#postavke-panel .set-klizac input { height:28px; }
-#postavke-panel .set-nap { padding:8px 10px; border-radius:10px; background:rgba(148,163,184,.06); border-left:2px solid rgba(148,163,184,.25); }
-#postavke-panel .set-sel, #postavke-panel .set-input { border-radius:12px; min-height:40px; }
-#postavke-panel .update-card { border-radius:18px; }
-[id^='set-s-'], [id^='set-g-'], #set-update-card { scroll-margin-top:54px; }
 .set-pregled { width:100%; height:56px; display:block; margin:2px 0 10px; border-radius:10px; background:#0b1a13; border:1px solid #1f3b2d; }
 .set-klizac { display:block; margin:8px 0; } .set-klizac span { display:flex; justify-content:space-between; font-size:12.5px; color:#cbd5e1; margin-bottom:4px; } .set-klizac b { color:#4ade80; } .set-klizac input { width:100%; accent-color:#22c55e; }
 .set-sel { padding:8px 10px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; font-size:12.5px; }
@@ -823,10 +782,6 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
   box-shadow:inset 0 1px rgba(255,255,255,.035);
 }
 .update-card-head { display:flex; align-items:center; gap:11px; }
-.update-card-icon {
-  display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:13px;
-  background:rgba(74,222,128,.11); color:#4ade80; font-size:21px;
-}
 .update-card-copy { flex:1; min-width:0; }
 .update-card-copy b { display:block; font-size:14px; color:#e8f5ed; }
 .update-card-copy small { display:block; color:#89a398; margin-top:3px; line-height:1.35; }
@@ -2525,22 +2480,30 @@ body.t3-izbor #map { cursor:crosshair; }
 .sl-akc-opasno button { min-height: 44px; border-color: rgba(239,68,68,.45); background: rgba(127,29,29,.18); color: #fca5a5; }
 .sl-akc-opasno .ik { flex: none; }
 @media (max-width: 340px) { .sl-akc-mreza, .sl-akc-opasno { grid-template-columns: 1fr; } }
-/* Postavke — redizajn (v5.0.4): pločice za skok, sekcije s ikonom i opisom, korisnik na dnu */
-#postavke-panel .set-app { position:relative; padding:18px 16px; gap:14px; border-radius:22px; background:radial-gradient(120% 140% at 0% 0%, rgba(74,222,128,.22), transparent 55%), linear-gradient(135deg,#1c3a2b,#0f2217 75%); }
-#postavke-panel .set-app .set-ikona { width:62px; height:62px; }
-#postavke-panel .set-app h3 { font-size:19px; letter-spacing:.01em; }
-#postavke-panel .set-app small { display:inline-flex; align-items:center; gap:6px; margin-top:4px; padding:2px 10px; border-radius:999px; background:rgba(0,0,0,.28); border:1px solid rgba(134,239,172,.25); font-size:11.5px; }
-.set-pl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 4px; }
-.set-pl button { display:flex; align-items:center; gap:10px; min-height:60px; padding:8px 10px; border-radius:16px; text-align:left; font:inherit; color:#e8f5ee; cursor:pointer; border:1px solid color-mix(in srgb,var(--c) 30%,#1f3b2d); background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,#10201a),#0d1a14 80%); box-shadow:0 3px 10px rgba(0,0,0,.22); }
-.set-pl button:active { transform:scale(.97); border-color:var(--c); }
-.set-pl .ik { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:12px; font-size:19px; background:color-mix(in srgb,var(--c) 24%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent); }
-.set-pl .tx { min-width:0; } .set-pl b { display:block; font-size:13.5px; font-weight:800; } .set-pl small { display:block; font-size:10.5px; color:#80958a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-@media (min-width:700px) { html:not(.desk) .set-pl { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-#postavke-panel .set-acc > summary { gap:12px; }
-.set-ik { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:13px; font-size:20px; background:color-mix(in srgb,var(--acc) 20%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 38%,transparent); }
-.set-st { min-width:0; display:flex; flex-direction:column; gap:1px; }
-.set-st b { font-size:15.5px; font-weight:800; color:#f0fdf4; line-height:1.2; }
-.set-st small { font-size:11px; font-weight:500; color:#80958a; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Postavke (v5.8.0): grupe su okviri s redovima; red pokazuje TRENUTNO stanje (_setSazeci), otvara se na mjestu. */
+#postavke-panel .up-body { padding-top:12px; }
+.set-app { padding:14px; border-radius:20px; border:1px solid #2f5a42; background:#173527; }
+.set-app-red { display:grid; grid-template-columns:56px 1fr auto; gap:13px; align-items:center; }
+.set-ikona { width:56px; height:56px; border-radius:15px; display:block; }
+.set-app-txt h3 { margin:0; font-size:17.5px; } .set-app-txt small { color:#a9c4b5; font-size:12.5px; } .set-app-txt b { color:#86efac; }
+#postavke-panel .update-card { margin:13px 0 0; padding:0; border:0; background:none; box-shadow:none; }
+#postavke-panel .update-btns { display:grid; grid-template-columns:1fr auto; gap:8px; } #postavke-panel .update-btns button { min-height:44px; border-radius:13px; font-size:13.5px; box-shadow:none; }
+#set-paznja:empty { display:none; } #set-paznja { display:grid; gap:8px; margin-top:12px; }
+.set-pz { display:grid; grid-template-columns:auto 1fr auto; gap:11px; align-items:center; padding:11px 12px; border-radius:16px; border:1px solid #7c5a1a; background:#2b2210; } .set-pz svg { width:22px; height:22px; fill:none; stroke:#fbbf24; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.set-pz b { display:block; font-size:13.5px; color:#fef3c7; } .set-pz small { display:block; margin-top:1px; font-size:11.5px; line-height:1.35; color:#d6c79c; } .set-pz button { min-height:40px; padding:0 14px; border-radius:12px; border:1px solid #fbbf24; background:#fbbf24; color:#241a04; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.set-grp { margin:20px 4px 8px; color:#dcefe3; font-size:14px; font-weight:800; letter-spacing:-.1px; }
+.set-okvir { border-radius:18px; border:1px solid #274034; background:#14241c; overflow:hidden; }
+.set-acc { scroll-margin-top:12px; } .set-acc + .set-acc { border-top:1px solid #213a2e; }
+.set-acc > summary { display:grid; grid-template-columns:auto 1fr auto; gap:13px; align-items:center; box-sizing:border-box; min-height:64px; padding:8px 14px 8px 12px; cursor:pointer; list-style:none; } .set-acc > summary::-webkit-details-marker { display:none; }
+.set-acc > summary::after { content:''; width:9px; height:9px; margin-right:3px; border-right:2.2px solid #7d9789; border-bottom:2.2px solid #7d9789; transform:rotate(-45deg); transition:transform .2s var(--ease-out); } .set-acc[open] > summary::after { transform:rotate(45deg); }
+.set-acc > summary:hover, .set-acc[open] > summary { background:#1a2f25; } .set-acc > summary:active { background:#20392d; } .set-acc > summary:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+.set-ik { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:color-mix(in srgb,var(--acc) 20%,#0f1c16); color:var(--acc); } .set-ik svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.set-st { min-width:0; } .set-st b { display:block; font-size:15px; font-weight:750; color:#f0fdf4; line-height:1.25; } .set-st small { display:block; margin-top:1px; font-size:12px; line-height:1.35; color:#9db3a7; } .set-st small.los { color:#fbbf24; font-weight:700; }
+.set-acc-body { padding:12px 14px 16px; border-top:1px solid #213a2e; background:#101d17; }
+#postavke-panel .set-red { padding:12px 0; border-top:1px solid #1f3329; } #postavke-panel .set-red:first-child { border-top:0; padding-top:2px; } #postavke-panel .set-seg + .set-red { margin-top:12px; } #postavke-panel .set-red + .set-seg { margin-top:-2px; margin-bottom:12px; } #postavke-panel .set-red b { font-size:13.5px; } #postavke-panel .set-red small { color:#9db3a7; font-size:11.5px; }
+#postavke-panel .set-red button, #postavke-panel .set-uid button { min-height:42px; border-radius:12px; } #postavke-panel .set-seg button { min-height:42px; } #postavke-panel .set-dugme { min-height:44px; border-radius:12px; } #postavke-panel .set-klizac input { height:28px; } #postavke-panel .set-sel, #postavke-panel .set-input { border-radius:12px; min-height:42px; }
+#postavke-panel .set-nap { display:block; margin:8px 0 0; color:#9db3a7; font-size:11.5px; line-height:1.5; }
+#postavke-panel .set-grid b { font-variant-numeric:tabular-nums; } #postavke-panel .set-grid .nema b { color:#5f7a6c; } #postavke-panel .set-grid small { color:#9db3a7; font-size:11px; } #postavke-panel .rd-akc button { min-height:44px; }
 .set-kor-kartica { margin:26px 0 10px; padding:16px 16px 14px; border-radius:22px; background:radial-gradient(130% 120% at 50% 0%, rgba(74,222,128,.16), transparent 60%), linear-gradient(160deg,#143826,#0c1f16 80%); border:1px solid rgba(74,222,128,.3); box-shadow:0 10px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
 .set-kor-nasl { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; color:#86efac; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
 .set-kor-kartica .set-hero { margin:0; padding:2px 0; background:none; border:0; box-shadow:none; }
@@ -2936,45 +2899,34 @@ body.t3-izbor #map { cursor:crosshair; }
 <div id="postavke-panel" class="usf-panel">
   <div class="up-hdr"><h2>⚙ Postavke</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
-    <section class="ng-card set-app">
-      <img src="icon-192.png" alt="" class="set-ikona">
-      <div class="set-app-txt"><h3>Grmeč Navigator</h3><small>Verzija <b id="set-ver-txt"></b></small></div>
-      <span id="set-mreza-txt" class="set-veza" role="status"></span>
-    </section>
-    <nav class="set-pl" aria-label="Skok na sekciju">
-      <button style="--c:#4ade80" onclick="_setSkok('set-update-card')"><span class="ik">⇩</span><span class="tx"><b>Ažuriranje</b><small>Provjeri i preuzmi</small></span></button>
-      <button style="--c:#38bdf8" onclick="_setSkok('set-s-razmjera')"><span class="ik">🔭</span><span class="tx"><b>Razmjera</b><small>Kada se slojevi kriju</small></span></button>
-      <button style="--c:#a78bfa" onclick="_setSkok('set-s-ui')"><span class="ik">🎛</span><span class="tx"><b>Dugmad</b><small>Koordinate, izgled</small></span></button>
-      <button style="--c:#22d3ee" onclick="_setSkok('set-s-prikaz')"><span class="ik">🖥</span><span class="tx"><b>Prikaz</b><small>Računar / štednja</small></span></button>
-      <button style="--c:#fb923c" onclick="_setSkok('set-s-trag')"><span class="ik">🥾</span><span class="tx"><b>Trag</b><small>Linija i tačnost</small></span></button>
-      <button style="--c:#f472b6" onclick="_setSkok('set-s-gps')"><span class="ik">📍</span><span class="tx"><b>GPS</b><small>Baterija, pozadina</small></span></button>
-      <button style="--c:#facc15" onclick="_setSkok('set-s-podaci')"><span class="ik">💾</span><span class="tx"><b>Podaci</b><small>Kopija i vraćanje</small></span></button>
-      <button style="--c:#34d399" onclick="_setSkok('set-s-karte')"><span class="ik">🗺</span><span class="tx"><b>Memorija</b><small>Keš karata</small></span></button>
-    </nav>
-    <h4 class="set-grp" id="set-g-app">Aplikacija<small>verzija i ažuriranje</small></h4>
-    <section class="update-card" id="set-update-card" data-phase="idle">
-      <div class="update-card-head">
-        <div class="update-card-icon">⇩</div>
-        <div class="update-card-copy"><b>Ažuriranje aplikacije</b><small>Provjeri, preuzmi APK i pokreni instalaciju direktno iz aplikacije</small></div>
-        <div class="update-btns"><button id="set-update-btn" onclick="checkForUpdate()">Provjeri</button><button id="set-apk-btn" onclick="preuzmiApk()" title="Preuzmi zadnji APK direktno">⬇ APK</button></div>
+    <section class="set-app" id="set-g-app">
+      <div class="set-app-red">
+        <img src="icon-192.png" alt="" class="set-ikona">
+        <div class="set-app-txt"><h3>Grmeč Navigator</h3><small>Verzija <b id="set-ver-txt"></b></small></div>
+        <span id="set-mreza-txt" class="set-veza" role="status"></span>
       </div>
-      <div id="set-update-status" role="status" aria-live="polite">
-        <div class="update-status-line"><span class="update-spinner"></span><span id="set-update-message">Priprema…</span></div>
-        <div class="update-progress-track"><div id="set-update-progress"></div></div>
-        <div class="update-progress-meta"><span id="set-update-size"></span><span id="set-update-percent"></span></div>
+      <div class="update-card" id="set-update-card" data-phase="idle">
+        <div class="update-btns"><button id="set-update-btn" onclick="checkForUpdate()">Provjeri ažuriranje</button><button id="set-apk-btn" onclick="preuzmiApk()" title="Preuzmi zadnji APK direktno">⬇ APK</button></div>
+        <div id="set-update-status" role="status" aria-live="polite">
+          <div class="update-status-line"><span class="update-spinner"></span><span id="set-update-message">Priprema…</span></div>
+          <div class="update-progress-track"><div id="set-update-progress"></div></div>
+          <div class="update-progress-meta"><span id="set-update-size"></span><span id="set-update-percent"></span></div>
+        </div>
       </div>
     </section>
-    <h4 class="set-grp" id="set-g-karta">Izgled i prikaz<small>razmjera, koordinate, dugmad, štednja</small></h4>
-    <details class="ng-card set-acc" id="set-s-razmjera" style="--acc:#38bdf8">
-      <summary><span class="set-ik">🔭</span><span class="set-st"><b>Prikaz po razmjeri</b><small>Kada se slike, tragovi i KML sakriju</small></span></summary>
+    <div id="set-paznja" aria-live="polite"></div>
+    <h4 class="set-grp" id="set-g-karta">Izgled i prikaz</h4>
+    <div class="set-okvir">
+    <details class="set-acc" id="set-s-razmjera" style="--acc:#38bdf8">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10.5 9.5l2.5 2.5M14 6l2 2"/></svg></span><span class="set-st"><b>Prikaz po razmjeri</b><small id="set-sz-razmjera">Kada se slike, tragovi i KML sakriju</small></span></summary>
       <div class="set-acc-body">
       <p class="set-nap" style="margin-top:0">Sloj se sakrije kad zumiraš dalje od odabrane razmjere (npr. 1:50 000 = sitnija od toga). Izbor se pamti.</p>
       <div id="set-razmjera"></div>
       <div class="set-nap" id="set-razmjera-sad"></div>
       </div>
     </details>
-    <details class="ng-card set-acc" id="set-s-ui" style="--acc:#a78bfa">
-      <summary><span class="set-ik">🎛</span><span class="set-st"><b>Koordinate i dugmad</b><small>Izgled, šabloni, koordinatni sistem</small></span></summary>
+    <details class="set-acc" id="set-s-ui" style="--acc:#a78bfa">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="set-st"><b>Koordinate i dugmad</b><small id="set-sz-ui">Izgled, šabloni, koordinatni sistem</small></span></summary>
       <div class="set-acc-body">
       <div class="ui-pregled-okv"><div id="ui-pregled" class="ui-pregled"></div><span id="ui-sab-stanje" class="ui-sab-stanje"></span></div>
       <div class="set-red"><div><b>Tema podloge</b><small>Tamna, svijetla ili grafit podloga (tekst, akcenti i ikone se prilagode).</small></div></div>
@@ -3000,20 +2952,22 @@ body.t3-izbor #map { cursor:crosshair; }
       </div>
     </details>
 
-    <details class="ng-card set-acc" id="set-s-prikaz" style="--acc:#22d3ee">
-      <summary><span class="set-ik">🖥</span><span class="set-st"><b>Prikaz aplikacije</b><small>Računar / telefon, štedljivi način</small></span></summary>
+    <details class="set-acc" id="set-s-prikaz" style="--acc:#22d3ee">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="set-st"><b>Prikaz aplikacije</b><small id="set-sz-prikaz">Računar / telefon, štedljivi način</small></span></summary>
       <div class="set-acc-body">
       <div class="set-seg" id="set-prikaz"><button data-v="auto" onclick="_prikazPostavi('auto')">Automatski</button><button data-v="desktop" onclick="_prikazPostavi('desktop')">Računar</button><button data-v="mobilni" onclick="_prikazPostavi('mobilni')">Telefon</button></div>
       <small class="set-nap" id="set-prikaz-txt"></small>
-      <h4 style="margin:14px 0 0;font-size:13px;color:#cbd5d1">⚡ Štedljivi način (slabiji telefoni)</h4>
+      <div class="set-red" style="margin-top:12px"><div><b>Štedljivi način</b><small>Za slabije telefone: bez animacija, sjenki i zamućenja.</small></div></div>
       <div class="set-seg" id="set-perf"><button data-v="auto" onclick="_perfPostavi('auto')">Automatski</button><button data-v="on" onclick="_perfPostavi('on')">Uključen</button><button data-v="off" onclick="_perfPostavi('off')">Isključen</button></div>
-      <small class="set-nap">Isključuje animacije, sjenke i zamućenje i animaciju zuma karte. Automatski se uključuje na uređajima s ≤ 3 GB RAM-a ili ≤ 4 jezgre. Promjena ponovo učitava aplikaciju.</small>
+      <small class="set-nap">Automatski se uključuje na uređajima s najviše 3 GB RAM-a ili 4 jezgre. Promjena ponovo učitava aplikaciju.</small>
       </div>
     </details>
 
-    <h4 class="set-grp" id="set-g-snimanje">Snimanje<small>trag, GPS i baterija</small></h4>
-    <details class="ng-card set-acc" id="set-s-trag" style="--acc:#fb923c">
-      <summary><span class="set-ik">🥾</span><span class="set-st"><b>Snimanje traga</b><small>Debljina, boja i GPS tačnost</small></span></summary>
+    </div>
+    <h4 class="set-grp" id="set-g-snimanje">Snimanje na terenu</h4>
+    <div class="set-okvir">
+    <details class="set-acc" id="set-s-trag" style="--acc:#fb923c">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span><span class="set-st"><b>Snimanje traga</b><small id="set-sz-trag">Debljina, boja i GPS tačnost</small></span></summary>
       <div class="set-acc-body">
       <svg id="set-trag-pregled" class="set-pregled" viewBox="0 0 320 64" aria-hidden="true"><path d="M8 48 C60 8 110 60 160 30 S260 8 312 40" fill="none" stroke-linecap="round"/></svg>
       <label class="set-klizac"><span>Debljina <b id="set-trag-w-v"></b></span><input type="range" id="set-trag-w" min="1" max="10" step="1" oninput="_setTragStil()"></label>
@@ -3024,40 +2978,47 @@ body.t3-izbor #map { cursor:crosshair; }
       <button class="set-dugme" style="margin-top:10px" onclick="_setTragZadano()">↺ Vrati zadano</button>
       </div>
     </details>
-    <details class="ng-card set-acc" id="set-s-gps" style="--acc:#f472b6">
-      <summary><span class="set-ik">📍</span><span class="set-st"><b>GPS i baterija</b><small>Rad u pozadini i zaključan ekran</small></span></summary>
+    <details class="set-acc" id="set-s-gps" style="--acc:#f472b6">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3M7 11v3M10.5 11v3"/></svg></span><span class="set-st"><b>GPS i baterija</b><small id="set-sz-gps">Rad u pozadini i zaključan ekran</small></span></summary>
       <div class="set-acc-body">
       <div class="set-red"><div><b>Rad bez ograničenja baterije</b><small id="set-bat-txt">Da poziv ili druga aplikacija ne prekine GPS snimanje u pozadini.</small></div><button id="set-bat-btn" onclick="_setBaterija()">Podesi</button></div>
       <div class="set-red" id="set-autostart" hidden><div><b>Autostart (Xiaomi/Redmi)</b><small>Uključi Autostart za Grmeč Navigator — inače HyperOS može ugasiti snimanje traga dok je ekran zaključan.</small></div><button onclick="window.AndroidGps&&AndroidGps.otvoriAutostart&&AndroidGps.otvoriAutostart()">Otvori</button></div>
       </div>
     </details>
-    <h4 class="set-grp" id="set-g-podaci">Podaci i memorija<small>kopija, keš karata</small></h4>
-    <details class="ng-card set-acc" id="set-s-podaci" style="--acc:#facc15">
-      <summary><span class="set-ik">💾</span><span class="set-st"><b>Podaci na uređaju</b><small>Rezervna kopija i vraćanje</small></span></summary>
+    </div>
+    <h4 class="set-grp" id="set-g-podaci">Podaci i memorija</h4>
+    <div class="set-okvir">
+    <details class="set-acc" id="set-s-podaci" style="--acc:#facc15">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10.5l4 4 4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span class="set-st"><b>Rezervna kopija</b><small id="set-sz-podaci">Rezervna kopija i vraćanje</small></span></summary>
       <div class="set-acc-body">
       <div class="set-grid" id="set-podaci"></div>
-      <div class="rd-akc"><button class="glavno" onclick="_setBackup()">⤓ Rezervna kopija</button><button onclick="document.getElementById('set-restore-input').click()">⤒ Vrati iz kopije</button></div>
+      <div class="rd-akc"><button class="glavno" onclick="_setBackup()">⤓ Napravi kopiju</button><button onclick="document.getElementById('set-restore-input').click()">⤒ Vrati iz kopije</button></div>
       <input type="file" id="set-restore-input" accept=".json,application/json" style="display:none" onchange="_setRestore(event)">
-      <div class="rd-akc"><button id="set-pin-zakljucaj" hidden onclick="_pinZakljucaj()">🔒 Zaključaj zaštićene sekcije</button></div>
-      <p class="set-nap">Kopija (.json) sadrži tragove, mjerenja, KML slojeve, trase, mjerenja nagiba, postavke i API ključeve — ne dijeli je. Offline karte (.mbtiles) nisu u kopiji; to su već fajlovi na telefonu. Korisno pri prelasku na novi telefon.</p>
+      <p class="set-nap">U kopiji (.json) su tragovi, mjerenja, tačke, KML slojevi, sjekačke linije, primke, inventura, trase i postavke. Nosi i ključeve i otključane PIN-ove, pa je ne šalji drugima.</p>
+      <div class="set-red" style="margin-top:12px"><div><b>Fotografije s tačaka</b><small id="set-foto-txt">Nisu u kopiji. Izvezi ih posebno s tačkama (KMZ).</small></div><button id="set-foto-btn" onclick="USFTacke.izvozKmz()">⤓ KMZ</button></div>
+      <p class="set-nap">Ni offline karte nisu u kopiji. Na novom telefonu ih ponovo preuzmi ili učitaj.</p>
       </div>
     </details>
-    <details class="ng-card set-acc" id="set-s-karte" style="--acc:#4ade80">
-      <summary><span class="set-ik">🗺</span><span class="set-st"><b>Karte i memorija</b><small>Zauzeće i čišćenje keša</small></span></summary>
+    <details class="set-acc" id="set-s-karte" style="--acc:#4ade80">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span class="set-st"><b>Memorija i keš karata</b><small id="set-sz-karte">Zauzeće i čišćenje keša</small></span></summary>
       <div class="set-acc-body">
       <div class="set-mem"><div class="set-mem-bar"><i id="set-mem-fill"></i></div><small id="set-mem-txt">Računam zauzeće…</small></div>
       <div class="set-red"><div><b>Pločice karata</b><small id="set-kes-plocice">Topo / Satelit / Karta pregledane online</small></div><button onclick="clearTileCache()">Očisti</button></div>
       <div class="set-red"><div><b>Visinske pločice</b><small id="set-kes-teren">Nagib, sjenčenje, profil van 5 općina</small></div><button onclick="_setOcistiTeren()">Očisti</button></div>
       </div>
     </details>
-    <h4 class="set-grp" id="set-g-napredno">Napredno<small>za administratora</small></h4>
-    <details class="ng-card set-acc" id="set-s-napredno" style="--acc:#94a3b8">
-      <summary><span class="set-ik">🛠</span><span class="set-st"><b>Napredno</b><small>Uređaj ID za dijeljene ključeve</small></span></summary>
+    </div>
+    <h4 class="set-grp" id="set-g-napredno">Zaštita i uređaj</h4>
+    <div class="set-okvir">
+    <details class="set-acc" id="set-s-napredno" style="--acc:#94a3b8">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></span><span class="set-st"><b>PIN i ID uređaja</b><small id="set-sz-napredno">Uređaj ID za dijeljene ključeve</small></span></summary>
       <div class="set-acc-body">
-        <p class="set-nap" style="margin-top:0">Uređaj ID — pošalji administratoru za pristup dijeljenim ključevima.</p>
+        <div class="set-red"><div><b>Zaštićene sekcije i karte</b><small id="set-pin-txt"></small></div><button id="set-pin-zakljucaj" hidden onclick="_pinZakljucaj()">🔒 Zaključaj</button></div>
+        <div class="set-red"><div><b>ID uređaja</b><small>Pošalji ga administratoru za pristup dijeljenim ključevima.</small></div></div>
         <div class="set-uid"><code id="set-uid-txt">nema interneta / Firebase nije podešen</code><button onclick="_copyUid()">Kopiraj</button></div>
       </div>
     </details>
+    </div>
     <section class="set-kor-kartica" id="set-kor-kartica" aria-label="Korisnik aplikacije">
       <div class="set-kor-nasl"><span>👤</span> Korisnik aplikacije</div>
       <div id="set-profil"></div>
@@ -9665,7 +9626,7 @@ function _pinZakljucaj() {
   if (typeof _meniStatusRender === 'function') _meniStatusRender();
   _pinPostavkeUi(); _driveKarteRender(); showToast('🔒 Sekcije i karte zaključane');
 }
-function _pinPostavkeUi() { const b = document.getElementById('set-pin-zakljucaj'); let k = false; try { k = !!localStorage.getItem('usf_karte_kljuc'); } catch(e) {} if (b) b.hidden = !_pinOtkljucano() && !k; }
+function _pinPostavkeUi() { const b = document.getElementById('set-pin-zakljucaj'); let k = false; try { k = !!localStorage.getItem('usf_karte_kljuc'); } catch(e) {} if (b) b.hidden = !_pinOtkljucano() && !k; const t = document.getElementById('set-pin-txt'); if (t) t.textContent = (_pinOtkljucano() ? 'Sekcije su otključane' : 'Sekcije su zaključane') + ', karte sa servera su ' + (k ? 'otključane.' : 'zaključane.'); if (typeof _setSazeci === 'function') _setSazeci(); }
 
 // ── Karte za preuzimanje s Drive-a (static/js/drive-karte.js) ─────────────────────
 // Lista sa GitHub-a (nove karte bez novog APK-a), rezerva ugrađena kopija. Drive ID je
@@ -13894,7 +13855,7 @@ function _korisnikUi() {
   if (dno) dno.hidden = !k;
   if (box && k) box.innerHTML = _korisnikEdit
     ? `<div class="set-korisnik"><input id="set-korisnik-ime" type="text" maxlength="60" autocomplete="name" placeholder="Ime i prezime" value="${_escHtml(k.ime)}" onkeydown="if(event.key==='Enter')_korisnikSpremi()"><button onclick="_korisnikSpremi()">Sačuvaj</button></div><button class="set-kor-odustani" onclick="_korisnikUredi(false)">Odustani</button><button class="set-kor-ukloni" onclick="_korisnikUkloni()">🗑 Ukloni korisnika</button>`
-    : `<div class="set-dno-red"><div><b>${_escHtml(k.ime)}</b><small>Zapisano ${new Date(k.datum).toLocaleString('bs-BA')}</small></div><button onclick="_korisnikUredi(true)">✏ Uredi</button></div>`;
+    : `<div class="set-dno-red"><div><small>Zapisano ${new Date(k.datum).toLocaleDateString('bs-BA')}</small></div><button onclick="_korisnikUredi(true)">✏ Uredi</button></div>`;
   if (_korisnikEdit && k) { const i = document.getElementById('set-korisnik-ime'); if (i) { i.focus(); i.select(); } }
 }
 function _korisnikUkloni() {
@@ -13962,6 +13923,8 @@ document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.matches || !d.matches('details.set-acc') || !d.open) return;
   document.querySelectorAll('#postavke-panel details.set-acc[open]').forEach(o => { if (o !== d) o.open = false; });
+  // zatvorena sekcija iznad povuče stranicu: vrati naslov u vid
+  requestAnimationFrame(() => { const r = d.getBoundingClientRect(); if (r.top < 64 || r.bottom > innerHeight - 90) d.scrollIntoView({ behavior: _LITE ? 'auto' : 'smooth', block: r.height > innerHeight - 170 || r.top < 64 ? 'start' : 'nearest' }); });
 }, true);
 const _PR_VRSTE = [['slike', '📷 Slike i tačke'], ['tragovi', '🥾 Tragovi'], ['mjerenja', '📏 Mjerenja'], ['kml', '🗺 KML / SHP slojevi']];
 const _PR_PRESETI = [0, 10000, 25000, 50000, 100000, 250000];
@@ -14037,13 +14000,44 @@ function _renderPostavke() {
   _setBaterijaStatus();
   _setPodaci();
   _setMemorija();
+  _setSazeci();
 }
+// Dana od zadnje rezervne kopije (null = nikad); upozorenje tek kad ima šta da se izgubi
+const _SET_KOPIJA_KEY = 'usf_kopija_zadnja', _SET_KOPIJA_DANA = 30;
+function _setKopijaStanje(zadnja, zapisa, sad) {
+  const t = Date.parse(zadnja || ''), dana = Number.isFinite(t) ? Math.max(0, Math.floor((sad - t) / 864e5)) : null;
+  const txt = dana === null ? 'Kopija još nije napravljena' : 'Zadnja kopija ' + (dana === 0 ? 'danas' : dana === 1 ? 'jučer' : 'prije ' + dana + ' dana');
+  return { dana, txt, upozori: zapisa > 0 && (dana === null || dana > _SET_KOPIJA_DANA) };
+}
+let _setZauzece = '', _setZauzeceUdio = 0;
+// Redovi Postavki pokazuju trenutno stanje; upozorenja stoje na vrhu, samo dok ima šta da se uradi
+function _setSazeci() {
+  if (!document.getElementById('set-sz-ui')) return;
+  const s = (k, t, los) => { const e = document.getElementById('set-sz-' + k); if (e) { e.textContent = t; e.classList.toggle('los', !!los); } }, pz = [];
+  const og = _PR_VRSTE.filter(([k]) => _prRazmjera[k]).map(([k, t]) => t.replace(/^\S+ /, '') + ' do 1:' + _prBroj(_prRazmjera[k]));
+  s('razmjera', og.length ? og.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(', ') : 'Sve je uvijek vidljivo');
+  const sab = _uiSablonAktivan(); s('ui', (sab ? 'Šablon ' + _UI_SABLONI[sab].naz : 'Tvoj izgled') + ', ' + ({ mgi5: 'MGI 5', mgi6: 'MGI 6', wgs: 'WGS84' }[_uiPrikaz.koord] || 'MGI 5'));
+  s('prikaz', (_prikazJeDesktop() ? 'Računar' : 'Telefon') + (_prikazNacin() === 'auto' ? ' (automatski)' : '') + ', štedljivi način ' + (_LITE ? 'uključen' : 'isključen'));
+  s('trag', 'Linija ' + _lineStyle.tragW + ' px, prima tačke do ±' + _tragAcMax + ' m');
+  const apk = typeof AndroidGps !== 'undefined' && typeof AndroidGps.hasBatteryOptExemption === 'function'; let bat = false; try { bat = apk && !!AndroidGps.hasBatteryOptExemption(); } catch (e) {}
+  s('gps', !apk ? 'Podešava se u Android aplikaciji' : bat ? 'Snima i s ugašenim ekranom' : 'Android može prekinuti snimanje', apk && !bat);
+  if (apk && !bat) pz.push(['Snimanje traga može stati', 'Android štedi bateriju i može ugasiti GPS kad ugasiš ekran.', '_setBaterija()', 'Dozvoli']);
+  let zadnja = null; try { zadnja = localStorage.getItem(_SET_KOPIJA_KEY); } catch (e) {}
+  const k = _setKopijaStanje(zadnja, _setZapisa, Date.now()); s('podaci', k.txt, k.upozori);
+  if (k.upozori) pz.push([k.dana === null ? 'Nemaš rezervnu kopiju' : 'Rezervna kopija je stara ' + k.dana + ' dana', 'Bez nje se tragovi, tačke i projekti gube ako izgubiš telefon ili obrišeš aplikaciju.', '_setBackup()', 'Napravi']);
+  s('karte', _setZauzece ? 'Zauzeto ' + _setZauzece : 'Zauzeće i čišćenje', _setZauzeceUdio > 0.9);
+  if (_setZauzeceUdio > 0.9) pz.push(['Memorija je skoro puna', 'Očisti keš karata da se novi podaci mogu sačuvati.', "_setSkok('set-s-karte')", 'Otvori']);
+  s('napredno', _pinOtkljucano() ? 'Zaštićene sekcije su otključane' : 'Zaštićene sekcije su zaključane');
+  const el = document.getElementById('set-paznja'); if (el) el.innerHTML = pz.map(([n, o, f, d]) => `<div class="set-pz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><div><b>${n}</b><small>${o}</small></div><button onclick="${f}">${d}</button></div>`).join('');
+}
+['click', 'change'].forEach(v => document.getElementById('postavke-panel')?.addEventListener(v, () => requestAnimationFrame(_setSazeci)));
 const _setMb = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.max(0.1, b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB';
 async function _setMemorija() {
   const fill = document.getElementById('set-mem-fill'), txt = document.getElementById('set-mem-txt');
   try {
     const e = await navigator.storage.estimate();
     if (fill && e.quota) fill.style.width = Math.min(100, e.usage / e.quota * 100).toFixed(1) + '%';
+    _setZauzece = _setMb(e.usage || 0); _setZauzeceUdio = e.quota ? e.usage / e.quota : 0; _setSazeci();
     if (txt) txt.textContent = `Aplikacija zauzima ${_setMb(e.usage || 0)}${e.quota ? ' od dostupnih ' + _setMb(e.quota) : ''} (offline karte, keš, podaci).`;
   } catch(e) { if (txt) txt.textContent = 'Zauzeće memorije nije dostupno.'; }
   const broj = async (ime, id, opis) => {
@@ -14079,18 +14073,26 @@ function _setBaterija() {
   try { AndroidGps.requestBatteryOptExemption(); } catch(e) {}
   setTimeout(_setBaterijaStatus, 1500);
 }
+const _setLsNiz = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : (v && Array.isArray(v.skupovi) ? v.skupovi : []); } catch(e) { return []; } };
+function _setBrojevi() {
+  const d = (fn) => { try { return fn() || 0; } catch(e) { return 0; } }, tacke = d(() => USFTacke.citaj()) || [];
+  return { polja: [
+    ['tragova', d(() => _tragRegistry.length)], ['mjerenja', d(() => _msrRegistry.length)], ['tačaka', tacke.length],
+    ['KML slojeva', d(() => kmlLs.filter(k => k && !k._ugradjeno).length)], ['sjekačkih projekata', _setLsNiz('usf_sjekacke').length], ['primki', _setLsNiz('usf_primka').length],
+    ['skupova inventure', _setLsNiz('usf_inventura').length], ['trasa puta', _setLsNiz(_RD_ROUTES_KEY).length], ['mjerenja nagiba', _setLsNiz('usf_nagib_mjerenja').length]
+  ], foto: tacke.reduce((s, t) => s + (Array.isArray(t.foto) ? t.foto.length : 0), 0) };
+}
+let _setZapisa = 0; // broji se pri otvaranju taba, ne pri svakom dodiru
 function _setPodaci() {
   const el = document.getElementById('set-podaci'); if (!el) return;
-  const d = (fn) => { try { return fn(); } catch(e) { return 0; } };
-  const n = (k) => d(() => (JSON.parse(localStorage.getItem(k) || '[]') || []).length);
-  const polja = [
-    ['tragova', d(() => _tragRegistry.length)], ['mjerenja', d(() => _msrRegistry.length)], ['KML slojeva', d(() => kmlLs.length)],
-    ['trasa puta', n(_RD_ROUTES_KEY)], ['nagib mjerenja', n('usf_nagib_mjerenja')], ['offline karata', d(() => _sqlLayers.length)]
-  ];
-  el.innerHTML = polja.map(([t, v]) => `<div><b>${v}</b><small>${t}</small></div>`).join('');
+  const { polja, foto } = _setBrojevi(); _setZapisa = polja.reduce((s, [, v]) => s + v, 0);
+  el.innerHTML = polja.map(([t, v]) => `<div class="${v ? '' : 'nema'}"><b>${v}</b><small>${t}</small></div>`).join('');
+  const ft = document.getElementById('set-foto-txt'), fb = document.getElementById('set-foto-btn');
+  if (ft) ft.textContent = foto ? `Imaš ih ${foto}. Nisu u kopiji, izvezi ih posebno s tačkama (KMZ).` : 'Nema fotografija.';
+  if (fb) fb.hidden = !foto;
 }
 // ── Rezervna kopija: localStorage ključevi aplikacije (bez keševa) ──
-const _SET_BACKUP_BEZ = /^(usf_pozari_kes|usf_pozari_god_cache|usf_crash_trag|usf_batt_hint|usf_pozari_notif_seen)/;
+const _SET_BACKUP_BEZ = /^(usf_pozari_kes|usf_pozari_god_cache|usf_crash_trag|usf_batt_hint|usf_pozari_notif_seen|usf_kopija_zadnja|usf_poz_fwi|usf_wb_lista|usf_wb_meta|usf_t3_voda|usf_tlo_klima_)/;
 function _setBackupKljucevi() {
   const out = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -14112,7 +14114,8 @@ async function _setBackup() {
   const sadrzaj = JSON.stringify({ app: 'grmec-navigator', v: 1, verzija: APP_VER, datum: new Date().toISOString(), kljucevi });
   if (typeof _izvozFajl !== 'function') { showToast('⚠ Izvoz nije dostupan'); return; }
   _izvozFajl('grmec_navigator_kopija_' + new Date().toISOString().slice(0, 10) + '.json', sadrzaj, 'application/json', 'Grmeč Navigator — rezervna kopija');
-  showToast('💾 Kopija: ' + Object.keys(kljucevi).length + ' stavki');
+  try { localStorage.setItem(_SET_KOPIJA_KEY, new Date().toISOString()); } catch(e) {}
+  _setSazeci(); showToast('💾 Kopija: ' + Object.keys(kljucevi).length + ' stavki');
 }
 function _setRestore(ev) {
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
@@ -14197,7 +14200,7 @@ function _azurirajStatus(msg, pct, phase, downloaded, total) {
   const btn = document.getElementById('set-update-btn');
   if (btn) {
     btn.disabled = radi;
-    btn.textContent = phase === 'downloading' ? 'Skidanje…' : phase === 'checking' ? 'Provjera…' : phase === 'permission' ? 'Dozvola…' : phase === 'installing' || phase === 'ready' ? 'Instalacija…' : phase === 'error' ? 'Pokušaj opet' : 'Provjeri';
+    btn.textContent = phase === 'downloading' ? 'Skidanje…' : phase === 'checking' ? 'Provjera…' : phase === 'permission' ? 'Dozvola…' : phase === 'installing' || phase === 'ready' ? 'Instalacija…' : phase === 'error' ? 'Pokušaj opet' : 'Provjeri ažuriranje';
   }
   if (phase === 'error' || phase === 'latest') showToast(msg);
 }
