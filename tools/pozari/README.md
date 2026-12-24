@@ -6,3 +6,4 @@ Opožarene površine USK po godini → `static/data/pozari_usk.json` (kopirati n
 4. `VISINA=<visina_usk.tif> python vektor.py pozari_usk.json` — traži d2017.pkl … u radnom direktoriju; godinu dodati u petlju.
 
 Arhiva sentinel-cogs nema cijele snimke za dio 2017. i proljeće 2018.; tamo ostaje EFFIS obris ili samo mjesto detekcije.
+5. `python provjereno.py pozari_usk.json` — obrisi potvrđeni s terena zamjenjuju mjerene.
