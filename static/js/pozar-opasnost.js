@@ -100,7 +100,7 @@
   }
   const opcine = () => gj || (gj = fetch('static/data/opcine_usk.geojson').then(r => { if (!r.ok) throw new Error('nema granica općina'); return r.json(); }).catch(e => { gj = null; throw e; }));
   async function ucitaj(sila) {
-    if (uToku) return uToku;
+    if (uToku) return uToku.catch(() => podaci); // greška ide prvom pozivu
     if (!sila && podaci && Date.now() - podaci.ts < SVJEZE) return podaci;
     greska = '';
     uToku = (async () => {

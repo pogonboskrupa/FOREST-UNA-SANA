@@ -2,7 +2,7 @@
 // Service Worker — Grmeč Navigator
 // Promijeni APP_VERSION pri svakom deploymentu → okida update
 // =====================================================================
-const APP_VERSION = '5.6.0';
+const APP_VERSION = '5.7.0';
 const APP_CACHE   = 'usf-app-v' + APP_VERSION;
 const TILE_CACHE  = 'usf-tiles-v1';
 const LIB_CACHE   = 'usf-lib-v1';
@@ -55,6 +55,7 @@ const APP_SHELL = [
   './static/js/put-teren.js',
   './static/js/pozar-opasnost.js',
   './static/js/historija.js',
+  './static/js/nazad.js',
   './static/js/klima.js',
   './static/js/inventura.js',
   './static/js/mjerenja-profil.js',
@@ -63,6 +64,12 @@ const APP_SHELL = [
   './static/js/teren3d.js',
   './static/data/zima_paketi.json',
   './static/data/tlo_usk.tif',
+  './static/data/klima_usk.tif',
+  './static/data/klima_usk.json',
+  './static/data/klima_niz.json',
+  './static/data/susa_usk.json',
+  './static/data/usk_granica.geojson',
+  './static/data/historija_usk.json',
   './static/data/tlo_usk.json',
   './static/data/zima.json',
   './static/data/opcine_usk.geojson',

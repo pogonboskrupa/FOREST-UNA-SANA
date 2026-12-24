@@ -34,7 +34,7 @@ t('kapija na početku sve 4 sekcije, ostale sekcije bez PIN-a', () => {
 t('otključanost vezana za heš (promjena PIN-a ponovo zaključa), pauza poslije 5 grešaka', () => {
   assert.ok(HTML.includes("localStorage.getItem(_PIN_KLJUC) === _PIN_HES.slice(0, 16)"));
   assert.ok(HTML.includes('n >= 5 ? { n: 0, do: Date.now() + 30000 }'));
-  assert.ok(HTML.includes('id="set-pin-zakljucaj"') && HTML.includes("['sumarstvo', 'susenje', 'pozari', 'put'].forEach(k => { s[k] = { t: '🔒'"));
+  assert.ok(HTML.includes('id="set-pin-zakljucaj"') && HTML.includes("['sumarstvo', 'vitalnost', 'susenje', 'klima', 'pozari', 'put'].forEach(k => { s[k] = { t: '🔒'"));
 });
 
 (async () => {

@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert'), fs = require('fs'), R = __dirname + '/../../', { izaberiDugme, naVrhu, PROZORI, KARTICE } = require(R + 'static/js/nazad.js');
+const d = (...l) => l.map(q => Array.isArray(q) ? { t: q[0], a: q[1] } : { t: q, a: null });
+assert.strictEqual(izaberiDugme(d('Sačuvaj', 'Odustani', '✕')), 2, '✕ ima prednost'); assert.strictEqual(izaberiDugme(d('Obriši sve', ['', 'Zatvori'])), 1);
+assert.strictEqual(izaberiDugme(d('Primijeni', '✕ Odustani')), 1); assert.strictEqual(izaberiDugme(d('Obriši', 'Sačuvaj')), -1, 'nikad ne pritisne radnju'); assert.strictEqual(izaberiDugme(d('Otkaži')), 0);
+assert.strictEqual(naVrhu([{ z: 900, n: 1 }, { z: 1100, n: 2 }, { z: 1100, n: 3 }]).n, 3); assert.strictEqual(naVrhu([]), null);
+const H = fs.readFileSync(R + 'index.html', 'utf8'), js = H + fs.readdirSync(R + 'static/js').map(f => fs.readFileSync(R + 'static/js/' + f, 'utf8')).join('');
+for (const id of PROZORI.concat(KARTICE)) assert(js.includes("id = '" + id + "'") || H.includes('id="' + id + '"') || js.includes("('" + id + "'"), 'nepostojeći prozor ' + id);
+const J = fs.readFileSync(R + 'android/app/src/main/java/ba/spd/usf/forest/MainActivity.java', 'utf8'); assert(J.includes('window.usfNazad') && J.includes('moveTaskToBack(true)'));
+for (const f of ['sw.js', 'android/copy-assets.sh', 'index.html']) assert(fs.readFileSync(R + f, 'utf8').includes('static/js/nazad.js'), f);
+assert(/'vitalnost', 'susenje', 'klima', 'pozari', 'put'\]\.forEach/.test(H), 'katanac na svim zaštićenim'); for (const k of ['Sumarstvo', 'Vitalnost', 'Susenje', 'Klima', 'Pozari', 'Put']) assert(new RegExp('function open' + k + 'Section\\(\\) *\\{\\s*if \\(!_pinOtkljucano\\(\\)\\)').test(H), 'PIN ' + k);
+console.log('nazad ok');

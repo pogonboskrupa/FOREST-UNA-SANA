@@ -191,7 +191,7 @@ t('meni: grupe, SVG ikone (bez emoji) i status po kartici', () => {
   const a = HTML.indexOf('<div id="meni-panel"'), b = HTML.indexOf('id="meni-ver-badge"', a);
   const meni = HTML.slice(a, b);
   assert.ok((meni.match(/class="meni-grp"/g) || []).length >= 4);
-  const kartice = meni.match(/<button type="button" class="meni-card"[\s\S]*?<\/button>/g) || [];
+  const kartice = meni.match(/<button type="button" class="meni-card(?: siroka)?"[\s\S]*?<\/button>/g) || [];
   assert.strictEqual(kartice.length, 16, '3D teren dodan; Sječa i vjetroizvale uklonjena (pokriva Šumarstvo); Tačke i fotografije, Sjekačke linije, Sušenje-potkornjak, Primka, Inventura šuma, Klimatski uticaj dodane');
   const red = ['mc-sumarstvo', 'mc-vitalnost', 'mc-susenje', 'mc-pozari'].map(id => meni.indexOf('id="' + id + '"'));
   assert.ok(red[0] > 0 && red[0] < red[1] && red[1] < red[2] && red[2] < red[3], 'Šumarstvo, pa Satelitski snimci-vitalnost šume, pa Sušenje-potkornjak, pa Požari');

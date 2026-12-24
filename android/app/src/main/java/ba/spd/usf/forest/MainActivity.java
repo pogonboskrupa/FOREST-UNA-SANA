@@ -2016,11 +2016,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        // Prvo zatvori otvoreno u aplikaciji (static/js/nazad.js); izlaz samo sklanja app u pozadinu, da se rad ne izgubi.
+        webView.evaluateJavascript("(function(){try{return window.usfNazad?window.usfNazad():''}catch(e){return ''}})()", r -> {
+            if (r != null && r.contains("ostani")) return;
+            if ((r == null || !r.contains("izlaz")) && webView.canGoBack()) webView.goBack();
+            else moveTaskToBack(true);
+        });
     }
 
     @Override

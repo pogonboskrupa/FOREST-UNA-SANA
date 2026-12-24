@@ -675,58 +675,6 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 }
 
 /* Meni: grupe, kartice sa SVG ikonom u boji kategorije (--mc), status desno */
-.meni-grp { margin:0 0 16px; }
-.meni-grp h3 {
-  margin:0 4px 8px; color:#6f8a7d; font-size:10.5px; font-weight:800;
-  letter-spacing:1.1px; text-transform:uppercase;
-}
-.meni-card {
-  --mc:#4ade80;
-  display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; text-align:left;
-  font:inherit; color:inherit; background:linear-gradient(145deg,rgba(28,50,40,.92),rgba(17,33,26,.92));
-  border-radius:16px; padding:12px 12px 12px 12px; margin-bottom:8px; cursor:pointer; border:1px solid var(--line);
-  box-shadow:0 4px 14px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
-  transition:transform .32s var(--ease-spring),border-color .15s var(--ease-out),background .15s var(--ease-out);
-  -webkit-tap-highlight-color:transparent;
-}
-.meni-card:active { transform:scale(.985); border-color:rgba(74,222,128,.45); border-color:color-mix(in srgb,var(--mc) 55%,transparent); }
-.meni-card:focus-visible { outline:2px solid var(--mc); outline-offset:2px; }
-.meni-card .mc-ico {
-  display:grid; place-items:center; width:44px; height:44px; border-radius:13px; flex-shrink:0;
-  color:var(--mc); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
-  background:color-mix(in srgb,var(--mc) 14%,transparent);
-  border-color:color-mix(in srgb,var(--mc) 28%,transparent);
-}
-.meni-card svg, .meni-set svg { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-.meni-card .mc-ico svg { width:23px; height:23px; }
-.meni-card .mc-txt { flex:1; min-width:0; }
-.meni-card .mc-txt b { display:block; color:var(--text); font-size:14.5px; font-weight:700; letter-spacing:-.1px; }
-.meni-card .mc-txt span { display:block; color:#8da399; font-size:11.5px; margin-top:2px; line-height:1.35; }
-.meni-card .mc-stat:empty { display:none; }
-.meni-card .mc-stat {
-  flex-shrink:0; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px;
-  color:var(--mc); background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); white-space:nowrap;
-  background:color-mix(in srgb,var(--mc) 15%,transparent);
-  border-color:color-mix(in srgb,var(--mc) 30%,transparent);
-}
-.meni-card .mc-stat.on::before {
-  content:''; display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:5px;
-  background:var(--mc); vertical-align:1px; box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 22%,transparent);
-}
-.meni-card .mc-chev { width:18px; height:18px; flex-shrink:0; color:#56705f; }
-.meni-set {
-  display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:12px; align-items:center;
-  width:100%; box-sizing:border-box; margin-top:4px; padding:12px 14px; text-align:left; font:inherit; cursor:pointer;
-  background:transparent; border:1px dashed rgba(148,163,184,.22); border-radius:14px; color:#b8c8c0;
-}
-.meni-set svg { grid-row:1/3; width:22px; height:22px; color:#94a3b8; }
-.meni-set span { font-size:13.5px; font-weight:700; color:var(--text); }
-.meni-set small { font-size:11px; color:#7b8f86; }
-.meni-nedavno { display:flex; gap:6px; align-items:center; overflow-x:auto; margin:0 0 14px; scrollbar-width:none; } .meni-nedavno::-webkit-scrollbar { display:none; }
-.meni-nedavno small { flex:none; color:#6ee7b7; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-.meni-nedavno button { flex:none; display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 7px; border-radius:999px; border:1px solid color-mix(in srgb,var(--mc) 50%,transparent); background:color-mix(in srgb,var(--mc) 12%,transparent); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; white-space:nowrap; }
-.meni-nedavno .mc-ico { width:24px; height:24px; border-radius:8px; display:grid; place-items:center; color:var(--mc); } .meni-nedavno .mc-ico svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-#meni-ver-badge { text-align:center; color:#475569; font-size:11px; padding:14px 0 4px; }
 
 .set-app { display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:center; }
 .set-ikona { width:48px; height:48px; border-radius:13px; display:block; box-shadow:0 2px 10px rgba(0,0,0,.35); }
@@ -1361,50 +1309,38 @@ body.inv-num-on #zoom-grp { bottom:calc(var(--dock-b, 78px) + 96px) !important; 
 #karta-base-list button.active { border-color:#4ade80; background:#14532d; color:#dcfce7; }
 
 
-/* Meni — dizajn (v2.9.3): grupe s bojom i linijom, kartice s bojenim rubom i sjajem ikone, jasniji status */
-#meni-panel .up-body { padding-top:6px; }
-.meni-grp { --gc:#4ade80; position:relative; margin:0 0 20px; }
-.meni-grp:nth-of-type(1) { --gc:#4ade80; } .meni-grp:nth-of-type(2) { --gc:#fbbf24; } .meni-grp:nth-of-type(3) { --gc:#60a5fa; }
-.meni-grp:nth-of-type(4) { --gc:#2dd4bf; } .meni-grp:nth-of-type(5) { --gc:#f472b6; }
-.meni-grp h3 {
-  display:flex; align-items:center; gap:9px; margin:0 2px 10px; padding:0; color:var(--gc); font-size:11px; font-weight:800; letter-spacing:.12em;
-}
-.meni-grp h3::before { content:''; flex:none; width:9px; height:9px; border-radius:3px; background:var(--gc); box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 22%,transparent); }
-.meni-grp h3::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 45%,transparent),transparent); }
+/* Meni (v5.7.0): mreža 2 kolone — prva stavka grupe je široka, ostale su pločice; boja nosi samo ikona. */
+#meni-panel .up-body { padding-top:10px; }
+.meni-grp { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 18px; }
+.meni-grp h3 { grid-column:1/-1; margin:0 2px 1px; padding:0; color:#dcefe3; font-size:14px; font-weight:800; letter-spacing:-.1px; text-transform:none; }
 .meni-card {
-  position:relative; overflow:hidden; min-height:64px; padding:11px 12px 11px 16px; margin-bottom:9px; border-radius:18px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 9%,#1a3026) 0%,#13251d 62%);
-  border:1px solid color-mix(in srgb,var(--mc) 20%,var(--line));
-  box-shadow:0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.05);
+  --ob:color-mix(in srgb,var(--mc) 16%,#14241c); position:relative; display:grid; grid-template-columns:1fr auto; align-content:start; gap:7px 6px; min-width:0; min-height:98px; margin:0; padding:11px 12px;
+  border-radius:18px; border:1px solid #274034; background:#14241c; color:var(--text); font:inherit; text-align:left; cursor:pointer; transition:transform .32s var(--ease-spring), border-color .2s var(--ease-out), background .2s var(--ease-out);
 }
-.meni-card::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0; background:var(--mc); box-shadow:0 0 12px color-mix(in srgb,var(--mc) 55%,transparent); }
-.meni-card .mc-ico {
-  width:46px; height:46px; border-radius:14px;
-  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--mc) 32%,transparent),color-mix(in srgb,var(--mc) 10%,transparent));
-  border:1px solid color-mix(in srgb,var(--mc) 38%,transparent);
-  box-shadow:0 0 16px color-mix(in srgb,var(--mc) 16%,transparent);
-}
-.meni-card .mc-txt b { font-size:15px; }
-.meni-card .mc-txt span { color:#9bb0a6; }
-.meni-card .mc-chev { color:color-mix(in srgb,var(--mc) 70%,#56705f); transition:transform .15s; }
-.meni-card:active .mc-chev { transform:translateX(3px); }
-.meni-card:hover { border-color:color-mix(in srgb,var(--mc) 45%,transparent); }
-.meni-card .mc-stat { font-size:10.5px; }
-.meni-set {
-  margin-top:2px; padding:14px 16px; border-radius:18px; border:1px solid rgba(148,163,184,.22); border-style:solid;
-  background:linear-gradient(135deg,#1b2a34,#13201f); box-shadow:0 6px 18px rgba(0,0,0,.2);
-}
-.meni-set svg { color:#cbd5e1; width:24px; height:24px; }
-.meni-nedavno { margin:0 0 18px; padding:2px 0; gap:8px; }
-.meni-nedavno small { display:inline-flex; align-items:center; gap:5px; } .meni-nedavno small::before { content:'⏱'; font-size:12px; }
-.meni-nedavno button { padding:7px 14px 7px 8px; box-shadow:0 3px 10px rgba(0,0,0,.2); }
-#meni-ver-badge { margin-top:14px; text-align:center; opacity:.8; }
-@media (min-width:700px) { .meni-card { min-height:76px; } }
+.meni-card:hover { border-color:color-mix(in srgb,var(--mc) 50%,#274034); background:#182c22; }
+.meni-card:active { border-color:var(--mc); background:var(--ob); }
+.meni-card:focus-visible { outline:2px solid var(--mc); outline-offset:2px; }
+.mc-ico { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:color-mix(in srgb,var(--mc) 20%,#0f1c16); color:var(--mc); }
+.mc-ico svg, .meni-set svg { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; } .mc-ico svg { width:22px; height:22px; }
+.mc-txt { grid-column:1/-1; min-width:0; }
+.mc-txt b { display:block; font-size:14.5px; font-weight:750; line-height:1.22; letter-spacing:-.1px; overflow-wrap:break-word; }
+.mc-txt span { display:block; margin-top:3px; color:#9db3a7; font-size:11.5px; line-height:1.3; }
+.mc-stat { grid-area:1/2; align-self:start; justify-self:end; padding:3px 8px; border-radius:999px; background:#20362b; color:#b9cfc3; font-size:11px; font-weight:700; white-space:nowrap; } .mc-stat:empty { display:none; }
+.mc-stat.on { background:color-mix(in srgb,var(--mc) 24%,#14241c); color:#f0fdf4; } .mc-stat.on::before { content:''; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:var(--mc); }
+.mc-chev { display:none; }
+.meni-card.siroka { grid-column:1/-1; grid-template-columns:auto 1fr auto; align-items:center; align-content:center; gap:13px; min-height:70px; padding:10px 14px; background:var(--ob); border-color:color-mix(in srgb,var(--mc) 34%,#274034); }
+.siroka .mc-ico { width:48px; height:48px; border-radius:15px; background:color-mix(in srgb,var(--mc) 30%,#0f1c16); } .siroka .mc-ico svg { width:28px; height:28px; }
+.siroka .mc-txt { grid-column:auto; } .siroka .mc-txt b { font-size:16.5px; } .siroka .mc-txt span { font-size:12.5px; } .siroka .mc-stat { grid-area:1/3; align-self:center; }
+.meni-set { display:grid; grid-template-columns:auto 1fr; column-gap:13px; align-items:center; width:100%; min-height:58px; padding:10px 16px; border-radius:18px; border:1px solid #2b3b42; background:#141f22; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.meni-set svg { grid-row:1/3; width:24px; height:24px; color:#cbd5e1; } .meni-set span { font-size:14.5px; font-weight:750; } .meni-set small { color:#9aaeb3; font-size:11.5px; }
+.meni-nedavno { display:flex; align-items:center; gap:8px; margin:0 -14px 16px; padding:2px 14px; overflow-x:auto; scrollbar-width:none; } .meni-nedavno[hidden] { display:none; } .meni-nedavno::-webkit-scrollbar { display:none; }
+.meni-nedavno small { flex:none; color:#9db3a7; font-size:12px; font-weight:700; }
+.meni-nedavno button { flex:none; display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:5px 14px 5px 6px; border-radius:999px; border:1px solid #274034; background:#14241c; color:var(--text); font:inherit; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; }
+.meni-nedavno .mc-ico { width:30px; height:30px; border-radius:50%; } .meni-nedavno .mc-ico svg { width:17px; height:17px; }
+#meni-ver-badge { padding:16px 0 4px; text-align:center; color:#8ba195; font-size:11.5px; }
+@media (max-width:339px) { .meni-grp { grid-template-columns:1fr; } }
 @media (min-width:700px) {
   .usf-panel .up-body { width:min(680px,calc(100% - 32px)); margin:0 auto; box-sizing:border-box; }
-  .meni-grp { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .meni-grp h3 { grid-column:1/-1; margin-bottom:0; }
-  .meni-grp .meni-card { margin-bottom:0; }
 }
 
 /* === Desktop prikaz (html.desk: Postavke → Prikaz, ili automatski na širokom ekranu s mišem) — paneli su
@@ -1415,8 +1351,6 @@ body.inv-num-on #zoom-grp { bottom:calc(var(--dock-b, 78px) + 96px) !important; 
 html.desk .usf-panel { left: auto; width: var(--desk-w); border-left: 1px solid var(--line); box-shadow: -14px 0 36px rgba(0,0,0,.4); }
 html.desk .usf-panel .up-hdr { padding-left: 16px; padding-right: 16px; }
 html.desk .usf-panel .up-body { width: auto; margin: 0; }
-html.desk .meni-grp { display: block; }
-html.desk .meni-grp .meni-card { margin-bottom: 8px; }
 html.desk #main-tabs { left: auto; width: var(--desk-w); box-sizing: border-box; padding-left: 8px; padding-right: 8px; border-left: 1px solid rgba(74,222,128,.18); }
 /* dijalozi na računaru: centriran prozor nad kartom (ne list na dnu preko panela) */
 html.desk #dlg-sheet { top: 50%; bottom: auto; left: 50%; right: auto; width: min(480px, calc(100vw - 32px)); max-width: none; margin: 0; border-radius: 18px; border-bottom: 1px solid var(--line);
@@ -2613,7 +2547,7 @@ body.t3-izbor #map { cursor:crosshair; }
 .set-kor-kartica .set-hero.ime { padding:6px 0 10px; }
 .set-kor-kartica .set-hero.prazno { padding:0; }
 .set-kor-dno { margin-top:4px; padding-top:12px; border-top:1px solid rgba(74,222,128,.2); }
-.set-kor-dno[hidden] { display:none; }
+.set-kor-dno[hidden], .set-red[hidden] { display:none; }
 /* 3D — profil, prelet, sunce (v5.0.1) */
 .t3-profb { position:absolute; right:12px; top:118px; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(12,30,22,.78); color:#ecfdf3; font-size:19px; display:grid; place-items:center; }
 .t3-profb.on { background:#9d174d; border-color:#f472b6; box-shadow:0 0 0 3px rgba(244,114,182,.35); }
@@ -2823,75 +2757,75 @@ body.t3-izbor #map { cursor:crosshair; }
     <div id="meni-nedavno" class="meni-nedavno" hidden></div>
     <section class="meni-grp">
       <h3>Praćenje šume</h3>
-      <button type="button" class="meni-card" id="mc-sumarstvo" onclick="openSumarstvoSection()" style="--mc:#4ade80">
+      <button type="button" class="meni-card siroka" id="mc-sumarstvo" onclick="openSumarstvoSection()" style="--mc:#4ade80">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 6.5 9.5h3L5 15.5h14l-4.5-6h3z"/><path d="M12 15.5V22"/></svg></span>
-        <span class="mc-txt"><b>Šumarstvo</b><span>Podloge USK, pokrivač, gubitak, poremećaji</span></span>
+        <span class="mc-txt"><b>Šumarstvo</b><span>Podloge, visina krošnje, gubitak</span></span>
         <span class="mc-stat" id="mc-stat-sumarstvo"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-vitalnost" onclick="openVitalnostSection()" style="--mc:#22d3ee">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M3 12c2.2-4.2 5.4-6.2 9-6.2s6.8 2 9 6.2c-2.2 4.2-5.4 6.2-9 6.2S5.2 16.2 3 12z"/></svg></span>
-        <span class="mc-txt"><b>Satelitski snimci-vitalnost šume</b><span>NDVI, EVI, NDMI i promjene prema lani</span></span>
+        <span class="mc-txt"><b>Satelitski snimci-vitalnost šume</b><span>NDVI, godine, promjene</span></span>
         <span class="mc-stat" id="mc-stat-vitalnost"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-susenje" onclick="openSusenjeSection()" style="--mc:#facc15">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="4.5" ry="6"/><path d="M12 7.5v12M9 4.5l1.5 2.5M15 4.5 13.5 7M7.5 11H4M7.5 15.5H4.5M16.5 11H20M16.5 15.5h3"/></svg></span>
-        <span class="mc-txt"><b>Sušenje-potkornjak</b><span>Tlo i potkornjak, sušenje šume</span></span>
+        <span class="mc-txt"><b>Sušenje-potkornjak</b><span>Tlo, let potkornjaka</span></span>
         <span class="mc-stat" id="mc-stat-susenje"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-klima" onclick="openKlimaSection()" style="--mc:#f472b6">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.2V5a2 2 0 1 0-4 0v9.2a4 4 0 1 0 4 0z"/><path d="M8 9v8M17.5 5.5c1.8 2.4 2.7 4 2.7 5.2a2.7 2.7 0 0 1-5.4 0c0-1.2.9-2.8 2.7-5.2z"/></svg></span>
-        <span class="mc-txt"><b>Klimatski uticaj</b><span>Temperatura, padavine, sušni stres i projekcije do 2100.</span></span>
+        <span class="mc-txt"><b>Klimatski uticaj</b><span>Temperatura, suša do 2100.</span></span>
         <span class="mc-stat" id="mc-stat-klima"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-pozari" onclick="openPozariSection()" style="--mc:#fb923c">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
-        <span class="mc-txt"><b>Požari</b><span>FIRMS detekcije, grupisanje, heatmap, vjetar</span></span>
+        <span class="mc-txt"><b>Požari</b><span>Detekcije, opasnost</span></span>
         <span class="mc-stat" id="mc-stat-pozari"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </section>
     <section class="meni-grp">
       <h3>Realizacija izvedbenih projekata</h3>
-      <button type="button" class="meni-card" id="mc-primka" onclick="USFPrimka.otvori()" style="--mc:#34d399">
+      <button type="button" class="meni-card siroka" id="mc-primka" onclick="USFPrimka.otvori()" style="--mc:#34d399">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="15.5" r="3.5"/><circle cx="12" cy="8" r="3.5"/><path d="M6.5 15.5h.01M17.5 15.5h.01M12 8h.01"/></svg></span>
-        <span class="mc-txt"><b>Primka</b><span>Dijelovi odjela s primljenom i neprimljenom robom</span></span>
+        <span class="mc-txt"><b>Primka</b><span>Primljena i neprimljena roba po odjelu</span></span>
         <span class="mc-stat" id="mc-stat-primka"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-sjekacke" onclick="USFSjek.otvori()" style="--mc:#f59e0b">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 9 4M10 20l5-16M16 20l4-12"/><path d="M3 20h18"/></svg></span>
-        <span class="mc-txt"><b>Sjekačke linije</b><span>Linije uz padinu na 2 visine stabla, GPS vodič</span></span>
+        <span class="mc-txt"><b>Sjekačke linije</b><span>Raspored i GPS vodič</span></span>
         <span class="mc-stat" id="mc-stat-sjekacke"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-teren3d" onclick="openTeren3dSection()" style="--mc:#38bdf8">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5.5-9 4 6 2.5-3.5L21 18z"/><path d="M3 21h18"/></svg></span>
-        <span class="mc-txt"><b>3D teren</b><span>Maketa terena: odjel, nacrtano područje, pogled karte</span></span>
+        <span class="mc-txt"><b>3D teren</b><span>Maketa odjela i terena</span></span>
         <span class="mc-stat" id="mc-stat-teren3d"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </section>
     <section class="meni-grp">
       <h3>Planiranje</h3>
-      <button type="button" class="meni-card" id="mc-put" onclick="openPutSection()" style="--mc:#60a5fa">
+      <button type="button" class="meni-card siroka" id="mc-put" onclick="openPutSection()" style="--mc:#60a5fa">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 5 21M15.5 3 19 21"/><path d="M12 4v2.5M12 10.5v3M12 17.5v3"/></svg></span>
-        <span class="mc-txt"><b>Projektovanje šumskog puta</b><span>Trasa preko DEM-a, ograničenje nagiba</span></span>
+        <span class="mc-txt"><b>Projektovanje šumskog puta</b><span>Trasa, propusti, iskolčenje</span></span>
         <span class="mc-stat" id="mc-stat-put"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-inventura" onclick="USFInv.otvori()" style="--mc:#facc15">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2.5 2"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span>
-        <span class="mc-txt"><b>Inventura šuma</b><span>Koncentrični krugovi: centar plohe, krug 25 m, udaljenost uživo</span></span>
+        <span class="mc-txt"><b>Inventura šuma</b><span>Krugovi i brojevi ploha</span></span>
         <span class="mc-stat" id="mc-stat-inventura"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-tematska" onclick="openTematskaSection()" style="--mc:#c084fc">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-1-.9-1.4-.9-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>
-        <span class="mc-txt"><b>Tematska karta</b><span>Bojenje odjela/odsjeka po atributu (.gpkg)</span></span>
+        <span class="mc-txt"><b>Tematska karta</b><span>Odjeli u boji (.gpkg)</span></span>
         <span class="mc-stat" id="mc-stat-tematska"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -2900,20 +2834,20 @@ body.t3-izbor #map { cursor:crosshair; }
       <h3>Podaci i karte</h3>
       <button type="button" class="meni-card" id="mc-karta" onclick="openUcitajKartuSection()" style="--mc:#2dd4bf">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
-        <span class="mc-txt"><b>Učitaj kartu</b><span>Offline SQLite/MBTiles/.sqlitedb</span></span>
+        <span class="mc-txt"><b>Učitaj kartu</b><span>Karte za rad bez mreže</span></span>
         <span class="mc-stat" id="mc-stat-karta"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-kml" onclick="openUcitajKmlSection()" style="--mc:#38bdf8">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 17.5v-6M9.5 14l2.5-2.5 2.5 2.5"/></svg></span>
-        <span class="mc-txt"><b>Učitaj KML</b><span>Poligoni, linije i tačke</span></span>
+        <span class="mc-txt"><b>Učitaj KML</b><span>Odjeli, putevi i tačke</span></span>
         <span class="mc-stat" id="mc-stat-kml"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </section>
     <section class="meni-grp">
       <h3>Teren</h3>
-      <button type="button" class="meni-card" id="mc-tragovi" onclick="openTragoviPanel()" style="--mc:#86efac">
+      <button type="button" class="meni-card siroka" id="mc-tragovi" onclick="openTragoviPanel()" style="--mc:#86efac">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span>
         <span class="mc-txt"><b>Tragovi</b><span>Sačuvani GPS tragovi</span></span>
         <span class="mc-stat" id="mc-stat-tragovi"></span>
@@ -2921,13 +2855,13 @@ body.t3-izbor #map { cursor:crosshair; }
       </button>
       <button type="button" class="meni-card" id="mc-mjerenja" onclick="openMjerenjaPanel()" style="--mc:#a78bfa">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg></span>
-        <span class="mc-txt"><b>Mjerenja</b><span>Udaljenosti, površine, nagibi</span></span>
+        <span class="mc-txt"><b>Mjerenja</b><span>Dužina, površina, nagib</span></span>
         <span class="mc-stat" id="mc-stat-mjerenja"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" class="meni-card" id="mc-tacke" onclick="USFTacke.otvoriListu()" style="--mc:#fbbf24">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-        <span class="mc-txt"><b>Tačke i fotografije</b><span>Terenske bilješke sa slikama, izvoz KMZ</span></span>
+        <span class="mc-txt"><b>Tačke i fotografije</b><span>Bilješke s terena</span></span>
         <span class="mc-stat" id="mc-stat-tacke"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -3094,7 +3028,7 @@ body.t3-izbor #map { cursor:crosshair; }
       <summary><span class="set-ik">📍</span><span class="set-st"><b>GPS i baterija</b><small>Rad u pozadini i zaključan ekran</small></span></summary>
       <div class="set-acc-body">
       <div class="set-red"><div><b>Rad bez ograničenja baterije</b><small id="set-bat-txt">Da poziv ili druga aplikacija ne prekine GPS snimanje u pozadini.</small></div><button id="set-bat-btn" onclick="_setBaterija()">Podesi</button></div>
-      <div class="set-red" id="set-autostart" hidden><div><b>Autostart (Xiaomi/Redmi)</b><small>Uključi Autostart za Grmeč Navigator — inače HyperOS može ugasiti snimanje traga dok je ekran zaključan.</small></div><button onclick="AndroidGps.otvoriAutostart()">Otvori</button></div>
+      <div class="set-red" id="set-autostart" hidden><div><b>Autostart (Xiaomi/Redmi)</b><small>Uključi Autostart za Grmeč Navigator — inače HyperOS može ugasiti snimanje traga dok je ekran zaključan.</small></div><button onclick="window.AndroidGps&&AndroidGps.otvoriAutostart&&AndroidGps.otvoriAutostart()">Otvori</button></div>
       </div>
     </details>
     <h4 class="set-grp" id="set-g-podaci">Podaci i memorija<small>kopija, keš karata</small></h4>
@@ -13888,6 +13822,9 @@ function _meniStatusi(st) {
   return {
     pozari:    st.poziOn ? { t: 'Uključeno', on: true } : { t: '', on: false },
     susenje:   st.susenjeOn ? { t: 'Uključeno', on: true } : { t: '', on: false },
+    put:       { t: '', on: false }, // bez ovoga 🔒 ostane i poslije otključavanja
+    vitalnost: { t: st.vitalnostOn ? 'Uključeno' : '', on: !!st.vitalnostOn },
+    klima:     { t: st.klimaOn ? 'Uključeno' : '', on: !!st.klimaOn },
     sumarstvo: st.sumSlojeva > 0 ? { t: st.sumSlojeva + ' ' + oblik(st.sumSlojeva, 'sloj', 'sloja', 'slojeva'), on: true } : { t: '', on: false },
     tragovi:   n(st.tragova, 'trag', 'traga', 'tragova'),
     mjerenja:  n(st.mjerenja, 'mjerenje', 'mjerenja', 'mjerenja')
@@ -13910,16 +13847,18 @@ function _meniStatusRender() {
   _meniNedavnoRender();
   let st;
   try {
+    const uk = window.USKSlojevi ? USKSlojevi.stanje() : {}, usk = k => !!(uk[k] && uk[k].on);
     st = {
       poziOn: typeof _poziOn !== 'undefined' && !!_poziOn,
-      sumSlojeva: typeof _sumState !== 'undefined' ? Object.entries(_sumState).filter(([k, v]) => v && k !== 'susenje').length : 0,
+      sumSlojeva: (typeof _sumState !== 'undefined' ? Object.entries(_sumState).filter(([k, v]) => v && k !== 'susenje').length : 0) + ['granice', 'tlo', 'zima', 'visina', 'cet'].filter(usk).length,
+      vitalnostOn: usk('trend') || !!(window.USFVeg && USFVeg.stanje().on), klimaOn: usk('susa') || usk('susab') || !!(window.USFKlima && USFKlima.ukljuceno()),
       susenjeOn: typeof _sumState !== 'undefined' && !!_sumState.susenje,
       tragova: typeof _tragRegistry !== 'undefined' ? _tragRegistry.length : 0,
       mjerenja: typeof _msrRegistry !== 'undefined' ? _msrRegistry.length : 0
     };
   } catch (e) { return; }
   const s = _meniStatusi(st);
-  if (typeof _pinOtkljucano === 'function' && !_pinOtkljucano()) ['sumarstvo', 'susenje', 'pozari', 'put'].forEach(k => { s[k] = { t: '🔒', on: false }; });
+  if (typeof _pinOtkljucano === 'function' && !_pinOtkljucano()) ['sumarstvo', 'vitalnost', 'susenje', 'klima', 'pozari', 'put'].forEach(k => { s[k] = { t: '🔒', on: false }; });
   Object.keys(s).forEach(k => {
     const el = document.getElementById('mc-stat-' + k);
     if (!el) return;
@@ -14011,13 +13950,6 @@ function _prikazPostavi(n) {
   _prikazPrimijeni();
 }
 try { matchMedia(_PRIKAZ_MQ).addEventListener('change', () => { if (_prikazNacin() === 'auto') _prikazPrimijeni(); }); } catch(e) {}
-// Esc zatvara otvoreni panel (desktop), ali ne dok je otvoren dijalog ili kartica na karti.
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !document.documentElement.classList.contains('desk')) return;
-  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return; // Esc u polju ne zatvara panel
-  if (document.querySelector('#dlg-overlay.show, .dlg-overlay.show, .leaflet-popup')) return;
-  if (_ALL_PANELS.some(id => document.getElementById(id)?.classList.contains('show'))) switchMainTab('karta');
-});
 function _setSkok(id) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -14211,7 +14143,8 @@ function _setRestore(ev) {
 function _copyUid() {
   const txt = document.getElementById('set-uid-txt')?.textContent || '';
   if (!txt || txt.includes('nema interneta')) { showToast('⚠ UID još nije dostupan'); return; }
-  navigator.clipboard?.writeText(txt).then(() => showToast('📋 UID kopiran — pošalji administratoru'));
+  const p = navigator.clipboard && navigator.clipboard.writeText(txt);
+  if (p) p.then(() => showToast('📋 UID kopiran — pošalji administratoru'), () => showToast('UID: ' + txt)); else showToast('UID: ' + txt);
 }
 // „Preuzmi APK”: zadnji APK iz GitHub releasea direktno (kad ažuriranje u app-u ne radi, za drugi telefon ili ručnu instalaciju).
 // U APK-u navigacija ide kroz shouldOverrideUrlLoading → preglednik telefona skida fajl; na računaru novi tab.
@@ -14310,6 +14243,7 @@ window.addEventListener('load', () => {
 <script src="static/js/put-teren.js"></script>
 <script src="static/js/pozar-opasnost.js"></script>
 <script src="static/js/historija.js"></script>
+<script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/inventura.js"></script>
