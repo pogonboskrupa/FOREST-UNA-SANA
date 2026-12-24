@@ -200,25 +200,31 @@
   // Računa se jednom po trasi (path._propusti); ručna izmjena trase ga poništi.
   function propustiZa(path) { if (!path._propusti) { try { path._propusti = propusti(path, _rdVisina); } catch (e) { console.warn('propusti', e); path._propusti = []; } } return path._propusti; }
   function propustiHtml(l) {
-    return `<div class="ng-podnaslov">Propusti na jarcima (${l.length}) <small>sliv iz modela terena</small></div>
-      ${l.map((p, i) => `<div class="rd-krit"><div><b>${st(p.dist)} · ${opisCijevi(p.ha)}</b><small>sliv ${sliv(p)}${p.do ? ' · ⚠ trasa ide uz jarak ' + st(p.od) + ' – ' + st(p.do) : ''}</small></div><button onclick="USFPut.propustPokazi(${i})">🔍 Pokaži</button></div>`).join('') || '<div class="rd-badge ok">Trasa ne siječe jarak sa slivom većim od 5 ha</div>'}
+    return `<details class="rd-prop-d"><summary>Propusti za vodu <small>${l.length ? l.length + (l.length === 1 ? ' mjesto' : ' mjesta') + ' gdje trasa siječe jarak' : 'nema većih jaraka'}</small></summary>
+      ${l.length ? `<label class="rd-prop-v"><input type="checkbox" ${vid() ? 'checked' : ''} onchange="USFPut.propustiVid(this.checked)"> Označi ih na karti</label>` : ''}
+      ${l.map((p, i) => `<div class="rd-krit"><div><b>P${i + 1} · ${st(p.dist)} · ${opisCijevi(p.ha)}</b><small>sliv ${sliv(p)}${p.do ? ' · ⚠ trasa ide uz jarak ' + st(p.od) + ' – ' + st(p.do) : ''}</small></div><button onclick="USFPut.propustPokazi(${i})">🔍 Pokaži</button></div>`).join('') || '<div class="rd-badge ok">Trasa ne siječe jarak sa slivom većim od 5 ha</div>'}
       <label class="rd-in rd-kisa"><span>Mjerodavna kiša (mm/h)</span><input type="number" min="10" max="300" step="5" value="${kisa()}" inputmode="numeric" onchange="USFPut.kisaPostavi(this.value)"></label>
-      <div class="rd-pop-nap">Prečnik je orijentacioni (racionalna metoda, C = 0,35, protok 2,5 m/s, najmanje Ø 500). U kršu voda ponire, pa propust provjeri na terenu.</div>`;
+      <div class="rd-pop-nap">Prečnik je orijentacioni (racionalna metoda, C = 0,35, protok 2,5 m/s, najmanje Ø 500). U kršu voda ponire, pa propust provjeri na terenu.</div></details>`;
   }
   function propustiPrikazi() {
     const el = document.getElementById('rd-propusti'), path = _rdResultPath; if (!el || !path) return;
     el.innerHTML = '<div class="rd-pop-nap">⏳ Tražim jarke koje trasa siječe…</div>';
     setTimeout(() => {
       if (path !== _rdResultPath) return;
-      const l = propustiZa(path), e2 = document.getElementById('rd-propusti'); if (e2) e2.innerHTML = propustiHtml(l);
-      if (l.length && _rdResultLayer && !_rdEd) propustiMarkeri(l).addTo(_rdResultLayer);
+      const l = propustiZa(path), e2 = document.getElementById('rd-propusti'); if (e2) { const o = e2.querySelector('details')?.open; e2.innerHTML = propustiHtml(l); if (o) e2.querySelector('details').open = true; }
+      naKarti(l);
     }, 40);
   }
+  // Oznake propusta na karti su zadano isključene (na dugoj trasi ih je mnogo i zaklanjaju je); uključuju se u listi propusta
+  let mGrp = null;
+  const vid = () => citaj('usf_rd_prop_karta', false) === true;
+  function naKarti(l) { if (mGrp) { mGrp.remove(); if (_rdResultLayer) _rdResultLayer.removeLayer(mGrp); mGrp = null; } if (vid() && l && l.length && _rdResultLayer && !_rdEd) mGrp = propustiMarkeri(l).addTo(_rdResultLayer); }
+  function propustiVid(on) { pisi('usf_rd_prop_karta', !!on); if (_rdResultPath) naKarti(propustiZa(_rdResultPath)); }
   function propustiMarkeri(l) {
-    return L.layerGroup(l.map(p => L.marker([p.lat, p.lon], { interactive: false, keyboard: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="rd-prop">💧</div>' }) })));
+    return L.layerGroup(l.map((p, i) => L.marker([p.lat, p.lon], { interactive: false, keyboard: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="rd-prop">P${i + 1}</div>` }) })));
   }
-  function propustPokazi(i) { const p = _rdResultPath && propustiZa(_rdResultPath)[i]; if (!p) return; switchMainTab('karta'); map.setView([p.lat, p.lon], Math.max(16, map.getZoom())); showToast('💧 ' + st(p.dist) + ' · sliv ' + sliv(p) + ' · ' + opisCijevi(p.ha)); }
-  function kisaPostavi(v) { pisi(KK, Math.max(10, Math.min(300, +v || 60))); const el = document.getElementById('rd-propusti'); if (el && _rdResultPath) el.innerHTML = propustiHtml(propustiZa(_rdResultPath)); }
+  function propustPokazi(i) { const p = _rdResultPath && propustiZa(_rdResultPath)[i]; if (!p) return; switchMainTab('karta'); map.setView([p.lat, p.lon], Math.max(16, map.getZoom())); const k = L.circleMarker([p.lat, p.lon], { radius: 13, color: '#0369a1', weight: 4, fill: false, interactive: false }).addTo(map); setTimeout(() => k.remove(), 7000); showToast('Propust P' + (i + 1) + ' · ' + st(p.dist) + ' · sliv ' + sliv(p) + ' · ' + opisCijevi(p.ha)); }
+  function kisaPostavi(v) { pisi(KK, Math.max(10, Math.min(300, +v || 60))); const el = document.getElementById('rd-propusti'); if (el && _rdResultPath) { el.innerHTML = propustiHtml(propustiZa(_rdResultPath)); el.querySelector('details').open = true; } }
 
   // ── Iskolčenje na terenu ──
   let I = null; // { id, r, path, lista, akt, t, grp, vod, fix:[], zadnji, zadT }
@@ -287,7 +293,7 @@
     }
     const n = I.lista.filter(q => z.k[q.id]).length;
     el.className = klasa;
-    el.firstChild.innerHTML = `<div class="ri-gl"><span class="ri-n">${g ? '✓' : '📍'} ${st(k.dist)}${k.kraj ? ' kraj' : ''}${k.propust ? ' · 💧 propust ' + opisCijevi(k.propust.ha) : ''}</span>${str}<button data-a="kraj" aria-label="Zatvori iskolčenje">✕</button></div>
+    el.firstChild.innerHTML = `<div class="ri-gl"><span class="ri-n">${g ? '✓' : '📍'} ${st(k.dist)}${k.kraj ? ' kraj' : ''}${k.propust ? ' · propust ' + opisCijevi(k.propust.ha) : ''}</span>${str}<button data-a="kraj" aria-label="Zatvori iskolčenje">✕</button></div>
       <div class="ri-sr">${gl}</div>${dod}
       <div class="ri-red"><span>Nagib do ${slj ? st(slj.dist) : 'kraja'}</span><b>${k.nagib == null ? '—' : (k.nagib >= 0 ? '▲ +' : '▼ −') + br(Math.abs(k.nagib), 1) + ' %'}</b><span>GPS ±${svjez ? Math.round(p.ac || 0) : '–'} m</span><b>${n} / ${I.lista.length}</b></div>`;
     // dugmad se crta samo pri promjeni stanja — inače bi osvježavanje svake sekunde pojelo dodir i zatvorilo izbor razmaka
@@ -336,5 +342,5 @@
   if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor((ll, kp) => !I ? [] : I.lista.map(k => { const q = map.latLngToContainerPoint([k.lat, k.lon]); return { vrsta: 'tacka', d: Math.hypot(q.x - kp.x, q.y - kp.y), otvori: () => biraj(k) }; }).filter(h => h.d <= 22));
   map.on('zoomend', () => { if (I) crtajKolce(); });
 
-  root.USFPut = Object.assign(cisto, { test, crtajZone, renderZone, zonaNacrtaj, zonaPrekidac, zonaBrisi, zonaPokazi, propustiZa, propustiPrikazi, propustiMarkeri, propustPokazi, kisaPostavi, kartica, iskolci, kraj, zapisnik, obrisi });
+  root.USFPut = Object.assign(cisto, { test, crtajZone, renderZone, zonaNacrtaj, zonaPrekidac, zonaBrisi, zonaPokazi, propustiZa, propustiPrikazi, propustiMarkeri, naKarti, propustiVid, opisCijevi, propustPokazi, kisaPostavi, kartica, iskolci, kraj, zapisnik, obrisi });
 })(typeof window !== 'undefined' ? window : globalThis);

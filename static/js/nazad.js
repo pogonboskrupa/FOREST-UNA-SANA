@@ -3,7 +3,7 @@
 // pa snimanje i započeti rad ostaju. Novi prozor preko karte: dodaj ID u PROZORI i dugme za zatvaranje (✕ / aria-label „Zatvori”).
 (function (root) {
   'use strict';
-  const PROZORI = ['t3d', 'slika-pregled', 'atr-ov', 'kml-stil', 'odjel-modal', 'tk-spremno', 'tk-izb', 'tk-sheet', 'his-ov', 'kl-ov', 'rd-modal', 'tem-table-modal', 'profil-modal', 'poz-sim-modal'];
+  const PROZORI = ['t3d', 'rd-print', 'slika-pregled', 'atr-ov', 'kml-stil', 'odjel-modal', 'tk-spremno', 'tk-izb', 'tk-sheet', 'his-ov', 'kl-ov', 'rd-modal', 'tem-table-modal', 'profil-modal', 'poz-sim-modal'];
   const KARTICE = ['his-izb', 't3-izb', 'sl-izb', 'ods-bar', 'poz-sir', 'pf-sheet', 'np-card'], DVA = 2500;
   // Dugme za zatvaranje: prvo ✕, pa Zatvori / Odustani / Otkaži. d: [{t: tekst, a: aria-label}] → indeks ili -1
   function izaberiDugme(d) {

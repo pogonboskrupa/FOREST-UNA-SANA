@@ -1225,6 +1225,27 @@ public class MainActivity extends Activity {
             }
         }
 
+        // Štampa: PDF (base64) ide u Android okvir za štampanje; položeno, bez margina, da razmjera na listu ostane tačna.
+        @JavascriptInterface
+        public boolean printPdf(String b64, String title, boolean a3) {
+            try {
+                final File f = new File(getCacheDir(), "stampa.pdf");
+                try (FileOutputStream fos = new FileOutputStream(f)) { fos.write(Base64.decode(b64, Base64.DEFAULT)); }
+                final String naziv = title == null || title.trim().isEmpty() ? "Trasa" : title.trim();
+                final android.print.PrintManager pm = (android.print.PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm == null) return false;
+                final android.print.PrintAttributes at = new android.print.PrintAttributes.Builder()
+                        .setMediaSize((a3 ? android.print.PrintAttributes.MediaSize.ISO_A3 : android.print.PrintAttributes.MediaSize.ISO_A4).asLandscape())
+                        .setColorMode(android.print.PrintAttributes.COLOR_MODE_COLOR)
+                        .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS).build();
+                runOnUiThread(() -> {
+                    try { pm.print(naziv, new PdfStampa(f, naziv), at); }
+                    catch (Exception e) { Toast.makeText(MainActivity.this, "Štampanje nije uspjelo: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+                });
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         private String guessMime(String filename) {
             if (filename.endsWith(".png")) return "image/png";
             if (filename.endsWith(".jpg") || filename.endsWith(".jpeg")) return "image/jpeg";

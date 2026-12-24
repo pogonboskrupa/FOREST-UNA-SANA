@@ -356,7 +356,7 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .rdm-note { font-size:10.5px; color:#80958a; margin-bottom:10px; }
 .rdm-sheet .ng-glavno:disabled { opacity:.45; }
 .rdz { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #16301f; } .rdz-n { flex:1; min-width:0; text-align:left; padding:8px 4px; border:0; background:none; color:#fecaca; font:inherit; font-size:13px; font-weight:700; } .rdz-n small { color:#80958a; font-weight:500; margin-left:4px; } .rdz-x { min-width:42px; min-height:40px; border-radius:10px; border:1px solid #334155; background:#0b1220; font:inherit; }
-.rd-prop { transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#0c4a6e; border:2px solid #fff; font-size:11px; box-shadow:0 1px 5px rgba(0,0,0,.55); } .rd-kisa { margin-top:8px; max-width:220px; }
+.rd-prop { transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#0369a1; border:2px solid #fff; color:#fff; font:700 9.5px system-ui; box-shadow:0 1px 5px rgba(0,0,0,.55); } .rd-kisa { margin-top:8px; max-width:220px; }
 .rd-isk-red { display:flex; gap:6px; margin-top:8px; } .ul-red .rd-isk-red { grid-column:1 / -1; margin-top:0; } .rd-isk-red button { flex:1; min-height:44px; padding:8px 10px; border-radius:11px; border:1px solid #8b5cf6; background:rgba(109,40,217,.28); color:#ede9fe; font:inherit; font-size:13px; font-weight:700; } .rd-isk-red button + button { flex:0 0 auto; border-color:#334155; background:#0b1220; color:#cbd5e1; } .rd-isk-red small { display:block; font-size:10.5px; font-weight:500; color:#c4b5fd; }
 #rd-isk { position:fixed; z-index:640; left:10px; right:10px; max-width:440px; margin:0 auto; top:calc(env(safe-area-inset-top) + 64px); padding:10px 12px; border-radius:16px; background:rgba(10,24,18,.95); border:2px solid #475569; color:#e8f3ec; box-shadow:0 10px 28px rgba(0,0,0,.5); font-family:'DM Sans',Arial,sans-serif; }
 #rd-isk.ok { border-color:#22c55e; } #rd-isk.blizu { border-color:#facc15; } #rd-isk.dalje { border-color:#8b5cf6; }
@@ -2509,6 +2509,15 @@ body.t3-izbor #map { cursor:crosshair; }
 .pk-ramp { display:flex; align-items:center; gap:8px; margin-top:10px; color:#a7bfb2; font-size:12px; } .pk-ramp div { flex:1; height:10px; border-radius:5px; }
 .pk-chk { cursor:pointer; } .pk-prag { align-items:center; gap:9px; padding:0 14px 12px; color:#cbd5e1; font-size:13px; } .pk-prag button { min-height:44px; margin-left:auto; padding:0 13px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 12.5px system-ui; } #susenje-panel .sum-proj-card { margin:0 12px 12px; }
 .pk-kes #sus-kes-stat { margin-top:8px; } .pk-ozn { display:grid; place-items:center; border-radius:50%; background:#0f1c16; border:2px solid #fff; color:#86efac; font-size:13px; font-weight:800; }
+/* Štampa trase (static/js/put-stampa.js) */
+#rd-print { position:fixed; inset:0; z-index:1250; display:none; flex-direction:column; background:#0d1813; color:#e2f0e8; } #rd-print.show { display:flex; } #rd-print header { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom:1px solid #274034; } #rd-print header div { flex:1; min-width:0; } #rd-print header b { display:block; font-size:18px; color:#f0fdf4; } #rd-print header small { color:#a3b8ad; font-size:12.5px; }
+.rp-t { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:14px; } .rp-opc { display:grid; gap:13px; max-width:560px; margin:0 auto 18px; } .rp-p { display:grid; gap:5px; color:#a7bfb2; font-size:12.5px; font-weight:650; } .rp-p input, .rp-g select { min-height:46px; box-sizing:border-box; width:100%; padding:0 12px; border-radius:12px; border:1px solid #2b4637; background:#14241c; color:#f0fdf4; font:600 15px system-ui; }
+.rp-g > b { display:block; margin-bottom:6px; color:#a7bfb2; font-size:12.5px; font-weight:650; } .rp-seg { display:flex; padding:3px; border-radius:13px; border:1px solid #2b4637; background:#14241c; } .rp-seg button { flex:1; min-height:42px; border:0; border-radius:10px; background:none; color:#c3d6cb; font:650 14px system-ui; cursor:pointer; } .rp-seg .on { background:#16a34a; color:#fff; } .rp-kv { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; } .rp-kv label { display:flex; align-items:center; gap:9px; min-height:40px; font-size:14px; cursor:pointer; } .rp-kv input { width:21px; height:21px; margin:0; accent-color:#22c55e; flex:none; } .rp-kv label:has(:disabled) { opacity:.45; }
+#rd-print .up-close { width:44px; height:44px; border-radius:13px; border:1px solid #2b4637; background:#14241c; color:#e2f0e8; font-size:16px; cursor:pointer; }
+#rp-list { display:grid; gap:18px; max-width:900px; margin:0 auto; } #rp-list figure { margin:0; min-width:0; overflow-x:auto; } #rp-list canvas, #rp-list figure > div { display:block; width:100%; height:auto; aspect-ratio:var(--r); background:#fff; border-radius:3px; box-shadow:0 4px 18px rgba(0,0,0,.45); cursor:zoom-in; } #rp-list .vel canvas { width:240%; cursor:zoom-out; } #rp-list figure > div { background:#1d2f26; color:#a3b8ad; } #rp-list figcaption { position:sticky; left:0; margin-top:7px; color:#cfe3d8; font-size:13px; } #rp-list figcaption small { color:#a3b8ad; }
+.rp-dno { display:flex; flex-wrap:wrap; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid #274034; background:#0d1813; } .rp-dno span { flex:1 0 100%; font-size:13px; color:#fcd34d; } .rp-dno span:empty { display:none; } .rp-dno button { min-height:50px; padding:0 20px; border-radius:14px; border:1px solid #334155; background:#14241c; color:#e2f0e8; font:700 15px system-ui; cursor:pointer; } .rp-dno .gl { flex:1; border-color:#16a34a; background:#15803d; color:#fff; } .rp-dno button:disabled { opacity:.5; }
+@media (min-width:900px) { .rp-t { display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:start; } .rp-opc { margin:0; position:sticky; top:0; } #rp-list { margin:0; max-width:1200px; } .rp-dno { justify-content:flex-end; } .rp-dno .gl { flex:0 1 330px; } }
+.rd-stampa small { display:block; margin-top:2px; font-size:11.5px; font-weight:500; opacity:.85; } .rd-prop-d { margin:12px 0; } .rd-prop-d summary { min-height:44px; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; cursor:pointer; color:#dcefe3; font-size:14px; font-weight:700; } .rd-prop-d summary small { color:#a3b8ad; font-weight:500; font-size:12.5px; } .rd-prop-v { display:flex; align-items:center; gap:9px; min-height:40px; font-size:13.5px; }
 /* Zajednička legenda na karti (static/js/legenda.js) */
 #usf-leg { position:fixed; left:8px; top:116px; z-index:489; width:214px; max-width:calc(100vw - 84px); max-height:min(46dvh, 420px); display:flex; flex-direction:column; border-radius:14px; border:1px solid rgba(134,239,172,.28); background:rgba(12,26,19,.95); color:#e2f0e8; box-shadow:0 6px 18px rgba(0,0,0,.4); overflow:hidden; } #usf-leg.mini { width:auto; } #usf-leg[hidden], body.pop-open #usf-leg, body.np-open #usf-leg, body.sl-izbor #usf-leg, body.inv-num-on #usf-leg { display:none; }
 .ul-ruc { display:flex; align-items:center; gap:2px; padding:2px 2px 2px 11px; cursor:move; touch-action:none; user-select:none; flex:none; } .ul-n { flex:1; min-width:0; padding:5px 0; } .ul-n b, .ul-o b { display:block; font-size:13px; font-weight:750; line-height:1.2; color:#f0fdf4; } .ul-n small, .ul-o small { display:block; margin-top:1px; font-size:11px; line-height:1.25; color:#a3b8ad; } .mini .ul-n { display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
@@ -12570,7 +12579,7 @@ function _rdVarHtml() {
       <label>Nova trasa <input type="number" inputmode="decimal" value="${c.nova}" onchange="_rdCijenaPostavi('nova',this.value)"> KM/m</label>
       <label>Potporni zid <input type="number" inputmode="decimal" value="${c.zid}" onchange="_rdCijenaPostavi('zid',this.value)"> KM/m</label></div>
       <div class="rd-pop-nap">Trošak = (iskop + nasip) × cijena radova + nova trasa × cijena kolovoza + zid. Postojeći put se ne naplaćuje.</div></details>
-    <div class="rd-akc"><button class="glavno" onclick="_rdIzvjestaj('pdf')">📄 Izvještaj PDF</button><button onclick="_rdIzvjestaj('png')">🖼 Slika A4</button>${akt ? `<button onclick="_rdVarUkloni(${akt})">✕ Izbaci ovu</button>` : ''}</div>`;
+    <div class="rd-akc"><button class="glavno" onclick="USFPutStampa.otvori()">🖨 Štampaj / PDF</button><button onclick="_rdIzvjestaj('png')">🖼 Slika A4</button>${akt ? `<button onclick="_rdVarUkloni(${akt})">✕ Izbaci ovu</button>` : ''}</div>`;
 }
 async function _rdIzvjestaj(format) {
   if (!_rdResultPath || !_rdResultVal) { showToast('Prvo generiši trasu'); return; }
@@ -12710,7 +12719,7 @@ function _rdPopupNaTrasi(path, latlng) {
 let _rdZoomZadnji = null;
 map.on('zoomend', () => {
   const z = map.getZoom(); if (z === _rdZoomZadnji) return; _rdZoomZadnji = z;
-  if (_rdResultLayer && _rdResultPath && !_rdEd) { map.removeLayer(_rdResultLayer); _rdResultLayer = _rdCrtajTrasu(_rdResultPath, _rdResultVal).addTo(map); if (_rdResultPath._propusti && window.USFPut) USFPut.propustiMarkeri(_rdResultPath._propusti).addTo(_rdResultLayer); }
+  if (_rdResultLayer && _rdResultPath && !_rdEd) { map.removeLayer(_rdResultLayer); _rdResultLayer = _rdCrtajTrasu(_rdResultPath, _rdResultVal).addTo(map); if (_rdResultPath._propusti && window.USFPut) USFPut.naKarti(_rdResultPath._propusti); }
 });
 function _rdDiscardResult() {
   _rdUrediKraj(false); _rdProfMakni();
@@ -12732,7 +12741,7 @@ function _rdSazetakHtml(path, val, params) {
   const uk = val.totalDist || 1;
   return `${badge}
     <div class="rd-kpi"><div><b>${_msrFmt(val.totalDist)}</b><small>dužina</small></div><div><b>${dh >= 0 ? '+' : ''}${dh.toFixed(0)} m</b><small>visinska razl.</small></div><div><b>${val.maxSlopePct.toFixed(1)} %</b><small>maks. nagib</small></div><div><b>${val.avgSlopePct.toFixed(1)} %</b><small>prosj. nagib</small></div></div>
-    ${(() => { const ravno = val.segments.filter(x => x.slopePct < params.nagibMin).reduce((t, x) => t + x.distM, 0); return ravno > uk * 0.15 ? `<div class="rd-badge warn">💧 ${_msrFmt(ravno)} (${(ravno / uk * 100).toFixed(0)} %) dužine je ispod minimalnog nagiba ${params.nagibMin} % — pazi na odvodnjavanje (poprečni pad, propusti)</div>` : ''; })()}
+    ${(() => { const ravno = val.segments.filter(x => x.slopePct < params.nagibMin).reduce((t, x) => t + x.distM, 0); return ravno > uk * 0.15 ? `<div class="rd-badge warn">⚠ ${_msrFmt(ravno)} (${(ravno / uk * 100).toFixed(0)} %) dužine je ispod minimalnog nagiba ${params.nagibMin} % — pazi na odvodnjavanje (poprečni pad, propusti)</div>` : ''; })()}
     <div class="ng-podnaslov">Uzdužni nagib po dužini</div>
     <div class="rd-traka">${['ex', 'ok', 'warn', 'bad'].map(k => `<i style="width:${(m[k] / uk * 100).toFixed(2)}%;background:${_RD_BOJE[k]}"></i>`).join('')}</div>
     <div class="rd-leg">${m.ex ? `<span style="--c:${_RD_BOJE.ex}">postojeći put: ${_msrFmt(m.ex)}</span>` : ''}<span style="--c:${_RD_BOJE.ok}">≤${params.nagibPreporuceni} %: ${_msrFmt(m.ok)}</span><span style="--c:${_RD_BOJE.warn}">do ${params.nagibMax} %: ${_msrFmt(m.warn)}</span>${m.bad ? `<span style="--c:${_RD_BOJE.bad}">>${params.nagibMax} %: ${_msrFmt(m.bad)}</span>` : ''}</div>`;
@@ -12860,6 +12869,7 @@ function _rdShowResult(bezToasta) {
     ${_rdProfilHtml(_rdResultPath, _rdResultParams)}
     ${_rdPoprecniHtml(_rdResultPath)}
     <div id="rd-propusti"></div>
+    <button class="rd-3d-rez rd-stampa" onclick="USFPutStampa.otvori()">🖨 Štampaj trasu <small>situacija u razmjeri, profil, stacionaže · A4 / A3</small></button>
     <button class="rd-3d-rez" onclick="_rd3d('rez')">🏔 Pogledaj trasu u 3D</button>
     <div class="rd-akc"><button onclick="_rdShowProfile()">↕ Profil</button><button onclick="_rdUredi()">✎ Uredi trasu</button><button class="${_rdStacOn ? 'on' : ''}" onclick="_rdStacToggle()">📏 Stacionaže</button></div>
     <div class="rd-akc"><button onclick="_rdIzvoz('kml')">⤓ KML</button><button onclick="_rdIzvoz('gpx')">⤓ GPX</button><button onclick="_rdIzvoz('csv')">⤓ CSV</button></div>
@@ -13027,7 +13037,7 @@ function _rdRenderSavedRoutes() {
       <div class="ul-info" onclick="_rdToggleSavedRouteOnMap('${r.id}')"><b>${_escHtml(r.nm)}${r.uredjeno ? '<span class="ul-oznaka">uređeno</span>' : ''}</b>
         <small>${_msrFmt(r.totalDist)} · Δh ${dh >= 0 ? '+' : ''}${dh.toFixed(0)} m · maks. <span style="color:${preko ? '#f87171' : '#4ade80'}">${r.maxSlopePct.toFixed(1)} %</span> · prosj. ${r.avgSlopePct.toFixed(1)} %${r.poprecniSr != null ? ' · poprečni ' + r.poprecniSr.toFixed(0) + ' %' : ''}${r.zemljani ? ' · iskop ~' + Math.round(r.zemljani.iskop).toLocaleString('bs-BA') + ' m³' + (r.zemljani.zidM ? ' · zid ' + _msrFmt(r.zemljani.zidM) : '') : ''}</small></div>
       <label class="ng-switch" aria-label="Prikaži trasu na karti"><input type="checkbox" ${shown ? 'checked' : ''} onchange="_rdToggleSavedRouteOnMap('${r.id}')"><span></span></label>
-      <div class="ul-akc"><button onclick="_rd3d('${r.id}')">🏔 3D</button><button onclick="_rdShowSavedRouteProfile('${r.id}')">↕ Profil</button><button onclick="_rdIzvozSacuvane('${r.id}','kml')">⤓ KML</button><button onclick="_rdIzvozSacuvane('${r.id}','gpx')">⤓ GPX</button><button onclick="_rdRenameSavedRoute('${r.id}')" aria-label="Preimenuj">✎</button><button class="brisi" onclick="_rdDeleteSavedRoute('${r.id}')" aria-label="Obriši">🗑</button></div>
+      <div class="ul-akc"><button onclick="USFPutStampa.otvori('${r.id}')">🖨 Štampaj</button><button onclick="_rd3d('${r.id}')">🏔 3D</button><button onclick="_rdShowSavedRouteProfile('${r.id}')">↕ Profil</button><button onclick="_rdIzvozSacuvane('${r.id}','kml')">⤓ KML</button><button onclick="_rdIzvozSacuvane('${r.id}','gpx')">⤓ GPX</button><button onclick="_rdRenameSavedRoute('${r.id}')" aria-label="Preimenuj">✎</button><button class="brisi" onclick="_rdDeleteSavedRoute('${r.id}')" aria-label="Obriši">🗑</button></div>
       ${window.USFPut ? USFPut.kartica(r) : ''}
     </div>`;
   }).join('');
@@ -14282,6 +14292,7 @@ window.addEventListener('load', () => {
 <script src="static/js/nazad.js"></script>
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
+<script src="static/js/put-stampa.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>
 <script src="static/js/sqlite-stream.js"></script>
