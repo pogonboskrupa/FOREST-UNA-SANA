@@ -1,0 +1,12 @@
+name: Pozari proba
+on:
+  push:
+    branches: [claude/practical-pasteur-p2npth]
+    paths: ['.github/workflows/pozari-proba.yml', 'tools/pozari_proba.py']
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/pozari_proba.py
