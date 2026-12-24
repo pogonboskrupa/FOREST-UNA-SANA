@@ -1077,13 +1077,19 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .poz-ops-metric b { display:block; margin-top:3px; color:#e2e8f0; font-size:12px; }
 .poz-ops-akcije { display:flex; gap:6px; margin-top:9px; }
 .poz-ops-btn { flex:1; padding:9px 4px; border:1px solid #334155; border-radius:9px; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
-#his-ov { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,.6); align-items:flex-end; justify-content:center; } #his-ov.show { display:flex; } html.desk #his-ov { align-items:center; }
-#his-tij { width:100%; max-width:480px; max-height:90vh; overflow:auto; padding:14px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius:20px 20px 0 0; background:#10201a; border:1px solid #2c4a3a; color:#e2e8f0; font-size:12.5px; } html.desk #his-tij { border-radius:20px; } #his-tij p { color:#9db0a7; line-height:1.45; margin:9px 0 0; }
+#his-ov, #kl-ov { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,.6); align-items:flex-end; justify-content:center; } #his-ov.show, #kl-ov.show { display:flex; } html.desk #his-ov, html.desk #kl-ov { align-items:center; }
+#his-tij, #kl-tij { width:100%; max-width:480px; max-height:90vh; overflow:auto; padding:14px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius:20px 20px 0 0; background:#10201a; border:1px solid #2c4a3a; color:#e2e8f0; font-size:12.5px; } html.desk #his-tij, html.desk #kl-tij { border-radius:20px; } #his-tij p, #kl-tij p { color:#9db0a7; line-height:1.45; margin:9px 0 0; }
 .his-zag { display:flex; align-items:center; gap:8px; } .his-zag b { flex:1; font-size:16px; } .his-zag button { width:40px; height:40px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; }
 .his-oc { margin:9px 0; padding:10px 12px; border-radius:12px; border-left:6px solid var(--c); background:color-mix(in srgb,var(--c) 11%,#0f172a); } .his-oc > b { display:block; font-size:18px; color:#f8fafc; } .his-oc span { display:block; color:#cbd5e1; margin-top:2px; }
 .his-tab { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .his-tab button { min-height:42px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#cbd5e1; font:inherit; font-size:12px; font-weight:700; } .his-tab button.on { border-color:#4ade80; background:#14532d; color:#f0fdf4; }
 .his-svg { display:block; width:100%; margin-top:8px; } .his-svg text { fill:#94a3b8; font:10px system-ui,sans-serif; } .his-leg { display:flex; gap:16px; font-size:11.5px; color:#cbd5e1; } .his-leg i { display:inline-block; width:18px; border-top:3px solid #4ade80; margin-right:5px; vertical-align:middle; } .his-leg i.r { border-top:2px dashed #94a3b8; }
 .his-ha { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; } .his-ha span { padding:7px 9px; border-radius:10px; background:#0b1812; color:#94a3b8; font-size:11px; } .his-ha b { display:block; color:#f0fdf4; font-size:14.5px; }
+.kl-seg { display:flex; gap:6px; margin:8px 0; } .kl-seg button { flex:1; min-height:42px; padding:4px; border-radius:10px; border:1px solid #334155; background:#0b1220; color:#cbd5e1; font:inherit; font-size:12px; font-weight:700; } .kl-seg button.on { border-color:#f472b6; background:#5b1840; color:#fff; }
+.kl-kpi { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; } .kl-kpi div { padding:10px 11px; border-radius:12px; background:#0b1812; border:1px solid #23382d; } .kl-kpi small, .kl-kpi span { display:block; color:#94a3b8; font-size:11px; line-height:1.35; } .kl-kpi b { display:block; margin:2px 0; font-size:21px; color:#f8fafc; }
+.kl-pr { display:flex; align-items:center; gap:12px; margin:8px 0; } .kl-pr b { font-size:23px; color:#f8fafc; white-space:nowrap; } .kl-pr span { color:#a8bab1; font-size:12px; line-height:1.4; } .kl-ska { height:14px; border-radius:7px; } .kl-skb { display:flex; justify-content:space-between; color:#a8bab1; font-size:11.5px; margin-top:3px; }
+.kl-n { margin:12px 0 2px; font-size:14px; color:#f1f5f9; } .kl-n small { color:#94a3b8; font-weight:500; } .kl-z { margin:6px 0; color:#cbd5e1; font-size:12.5px; line-height:1.5; } .kl-oc { min-height:20px; font-size:12px; color:#94a3b8; } .kl-oc b { color:#f8fafc; } .kl-oc i { font-style:normal; color:#a8bab1; } .kl-svg { touch-action:pan-y; cursor:crosshair; }
+.kl-tab { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; } .kl-tab th { text-align:right; color:#94a3b8; font-size:11px; font-weight:700; padding:4px 3px; } .kl-tab th:first-child { text-align:left; } .kl-tab td { text-align:right; padding:7px 3px; border-top:1px solid #23382d; color:#e2e8f0; font-variant-numeric:tabular-nums; white-space:nowrap; } .kl-tab td:first-child { text-align:left; white-space:normal; } .kl-tab td small { display:block; color:#94a3b8; font-size:10.5px; } .kl-tab .los { color:#fb923c; font-weight:800; }
+.kl-tr { display:grid; grid-template-columns:62px 1fr 42px; gap:8px; align-items:center; margin:7px 0; font-size:12px; } .kl-tr small { color:#cbd5e1; } .kl-tr > div { display:flex; gap:2px; height:18px; border-radius:6px; overflow:hidden; } .kl-tr b { text-align:right; color:#f8fafc; } .kl-ul { margin:0; padding-left:18px; color:#cbd5e1; font-size:12.5px; line-height:1.5; } .kl-ul li { margin-bottom:7px; } .kl-ul b { color:#f1f5f9; }
 #his-izb { position:fixed; z-index:640; left:10px; right:10px; max-width:440px; margin:0 auto; top:calc(env(safe-area-inset-top) + 64px); display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:rgba(10,24,18,.95); border:2px solid #4ade80; color:#e8f3ec; font-size:14px; font-weight:700; } #his-izb span { flex:1; } #his-izb button { width:42px; height:42px; border-radius:11px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font:inherit; }
 .pfw-cip { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:9px 12px; margin-bottom:10px; border-radius:12px; border:1px solid var(--c); background:color-mix(in srgb,var(--c) 14%,#0f172a); color:#e2e8f0; font:inherit; font-size:13px; text-align:left; } .pfw-cip i { flex:none; width:14px; height:14px; border-radius:50%; background:var(--c); } .pfw-cip span { flex:1; } .pfw-cip small { display:block; color:#94a3b8; font-size:11px; }
 .pfw-gl { padding:14px; margin-bottom:10px; border-radius:14px; border:1px solid var(--c); border-left:7px solid var(--c); background:color-mix(in srgb,var(--c) 11%,#0f172a); } .pfw-gl b { display:block; font-size:25px; color:#f8fafc; } .pfw-gl small, .pfw-gl span { color:#cbd5e1; font-size:12px; } .pfw-gl p { margin:7px 0 0; font-size:12.5px; color:#f1f5f9; }
@@ -2835,6 +2841,12 @@ body.t3-izbor #map { cursor:crosshair; }
         <span class="mc-stat" id="mc-stat-susenje"></span>
         <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <button type="button" class="meni-card" id="mc-klima" onclick="openKlimaSection()" style="--mc:#f472b6">
+        <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.2V5a2 2 0 1 0-4 0v9.2a4 4 0 1 0 4 0z"/><path d="M8 9v8M17.5 5.5c1.8 2.4 2.7 4 2.7 5.2a2.7 2.7 0 0 1-5.4 0c0-1.2.9-2.8 2.7-5.2z"/></svg></span>
+        <span class="mc-txt"><b>Klimatski uticaj</b><span>Temperatura, padavine, sušni stres i projekcije do 2100.</span></span>
+        <span class="mc-stat" id="mc-stat-klima"></span>
+        <svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <button type="button" class="meni-card" id="mc-pozari" onclick="openPozariSection()" style="--mc:#fb923c">
         <span class="mc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
         <span class="mc-txt"><b>Požari</b><span>FIRMS detekcije, grupisanje, heatmap, vjetar</span></span>
@@ -3300,6 +3312,56 @@ body.t3-izbor #map { cursor:crosshair; }
       <div id="sum-por-stat"></div>
       <div class="izvoz-red"><span>⤓ Izvoz (vidljivi dio karte)</span><button onclick="_izvoz('poremecaji','kml')">KML</button><button onclick="_izvoz('poremecaji','geojson')">GeoJSON</button><button onclick="_izvoz('poremecaji','csv')">CSV</button></div>
     </div>
+  </div>
+</div>
+
+<!-- Klimatski uticaj — static/js/klima.js; sušni stres kroz USKSlojevi (susa/susab). -->
+<div id="klima-panel" class="usf-panel">
+  <div class="up-hdr"><h2>🌡 Klimatski uticaj</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
+  <div class="up-body">
+    <section class="uk-grupa">
+      <h3>Unsko-sanski kanton ukratko <small>ugrađeno u aplikaciju · radi bez interneta</small></h3>
+      <div id="kl-kratko"></div>
+      <button class="zp-glavno" onclick="USFKlima.izaberi()">🌡 Klima u odsjeku — izaberi na karti</button>
+    </section>
+    <section class="uk-grupa">
+      <h3>Karta temperature i padavina <small>1 km · danas i do 2100.</small></h3>
+      <div id="kl-karta"></div>
+    </section>
+    <section class="uk-grupa">
+      <h3>Gdje se očekuje visok sušni stres <small>samo šuma · ~27 m</small></h3>
+      <div class="loc-row"><span>🔥 Sušni stres danas</span><div class="loc-switch" id="uk-susa-switch" onclick="USKSlojevi.prekidac('susa')"></div></div>
+      <div id="uk-susa-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-susa-op" oninput="USKSlojevi.prozirnost('susa',this.value)"></label>
+        <div id="uk-susa-leg"></div><div id="uk-susa-status" class="uk-status"></div>
+      </div>
+      <div class="loc-row"><span>⏭ Sušni stres 2041–2070.</span><div class="loc-switch" id="uk-susab-switch" onclick="USKSlojevi.prekidac('susab')"></div></div>
+      <div id="uk-susab-opts" class="uk-opts" style="display:none">
+        <label class="uk-kl">Prozirnost <input type="range" min="20" max="100" id="uk-susab-op" oninput="USKSlojevi.prozirnost('susab',this.value)"></label>
+        <div id="uk-susab-leg"></div><div id="uk-susab-status" class="uk-status"></div>
+      </div>
+      <div id="kl-susa"></div>
+      <p class="uk-izvor">Koliko vode (mm) šumi nedostaje od aprila do septembra u sušnoj godini kakva dolazi otprilike jednom u deset godina. Ulazi: padavine i isparavanje, osunčanost padine, nagib, greben ili uvala i zaliha vode u tlu. Zaliha u tlu je procjena po preglednoj pedološkoj karti, pa pravo stanje na kršu može odstupati. Karta pokazuje izloženost, ne snimljeno oštećenje. 2041–2070. je oštriji scenarij.</p>
+    </section>
+    <section class="uk-grupa">
+      <h3>Kako se klima mijenjala <small>svaka godina od 1961.</small></h3>
+      <div id="kl-god"></div>
+      <p class="uk-izvor">Podaci su iz modela ERA5 s ćelijom od oko 25 km. Dobro pokazuje promjenu kroz godine, a sama temperatura može odstupati 1–2 °C od meteorološke stanice.</p>
+    </section>
+    <section class="uk-grupa">
+      <h3>Pokazatelji važni za šumu <small>nekad i sad</small></h3>
+      <div id="kl-pok"></div>
+    </section>
+    <section class="uk-grupa">
+      <h3>Voda po mjesecima <small>prosjek kantona</small></h3>
+      <div id="kl-mj"></div>
+    </section>
+    <section class="uk-grupa">
+      <h3>Šta to znači za gazdovanje</h3>
+      <ul class="kl-ul"><li><b>Smrča nisko i na južnim stranama</b> je prva na udaru: suša joj slabi smolu, a toplina ubrzava potkornjaka. Ne saditi je ispod njenog pojasa.</li><li><b>Miješati vrste.</b> Bukva s jelom, hrastom i plemenitim lišćarima bolje podnosi sušu od čistih sastojina.</li><li><b>Sadnja u jesen</b> daje korijenu zimsku vlagu prije ljeta.</li><li><b>Na visokom stresu čuvati sklop</b> i zaštitni rub; jače otvaranje suši tlo.</li><li><b>Vlake i propusti:</b> računati na jače pljuskove — odvodnja prije zime.</li><li><b>Poslije sušnog ljeta</b> prvo obići četinare u crvenim zonama karte.</li></ul>
+      <p class="uk-izvor">Opšte preporuke za planiranje. Odluka o vrsti i zahvatu donosi se prema stanju na terenu i uređajnom elaboratu.</p>
+    </section>
+    <p class="uk-izvor">Izvori: CHELSA v2.1 i CMIP6 projekcije (prosjek 4 klimatska modela; blaži scenarij SSP1-2.6, oštriji SSP3-7.0), ERA5 / Copernicus preko Open-Meteo, Copernicus DEM, HWSD v2. Projekcija je mogući pravac, ne prognoza za određenu godinu.</p>
   </div>
 </div>
 
@@ -6619,6 +6681,7 @@ function _kmlPopupHtml(layer) {
   if (layer._kmlIsPolygon && window.USFSjek) dugmad.push({ t: '🪓 Sjekačke linije', on: `USFSjek.izKljuca('k:${id}')` });
   if (layer._kmlIsPolygon && typeof _odjelIzvjestaj === 'function') dugmad.push({ t: '📊 Izvještaj odjela', on: `_odjelIzvjestaj(${id})` });
   if (layer._kmlIsPolygon && window.USFHist) dugmad.push({ t: '📈 Vitalnost kroz godine', on: `USFHist.izKml(${id})` });
+  if (layer._kmlIsPolygon && window.USFKlima) dugmad.push({ t: '🌡 Klima i suša', on: `USFKlima.izKml(${id})` });
   if (layer._kmlIsPolygon) dugmad.push({ t: '☑ Više odsjeka', on: `_odsPocni(${id})` });
   if (layer._kmlIsPolygon && typeof _odjelSlika === 'function') dugmad.push({ t: '🖼 Sačuvaj sliku', on: `_odjelSlika(${id})` });
   if (layer._kmlIsPolygon && window.USFTeren3D) dugmad.push({ t: '🏔 3D teren', on: `_teren3dKml(${id})`, v: 'glavno' });
@@ -9433,9 +9496,10 @@ const _SUM_SWITCH_ID = { pokrivac: 'sum-pokrivac-switch', gubitak: 'sum-gubitak-
 function _tematskiUkljuceni() {
   const out = [];
   try { Object.keys(_SUM_LAYERS).forEach(k => { if (_sumOn(k)) out.push('sum:' + k); }); } catch(e) {}
-  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
+  try { const s = window.USKSlojevi && USKSlojevi.stanje(); if (s) ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab'].forEach(k => { if (s[k] && s[k].on) out.push('usk:' + k); }); } catch(e) {}
   try { if (window.USFVeg && USFVeg.stanje().on) out.push('veg'); } catch(e) {}
   try { if (window.USFOpasnost && USFOpasnost.ukljuceno()) out.push('fwi'); } catch(e) {}
+  try { if (window.USFKlima && USFKlima.ukljuceno()) out.push('klima'); } catch(e) {}
   return out;
 }
 function _tematskiXOsvjezi() { const b = document.getElementById('tem-x'); if (b) b.hidden = !_tematskiUkljuceni().length; }
@@ -9443,7 +9507,7 @@ function _tematskiIskljuci() {
   const lista = _tematskiUkljuceni();
   lista.forEach(k => {
     const [a, b] = k.split(':');
-    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); else if (a === 'fwi') USFOpasnost.naKarti(false); } catch(e) {}
+    try { if (a === 'sum') _sumToggle(b, false); else if (a === 'usk') USKSlojevi.prekidac(b, false); else if (a === 'veg') USFVeg.prekidac(false); else if (a === 'fwi') USFOpasnost.naKarti(false); else if (a === 'klima') USFKlima.prekidac(false); } catch(e) {}
   });
   let karta = '';
   if (_sqlLayers.length && !_sqlLayers.some(x => x.active && map.hasLayer(x.layer))) {
@@ -9846,6 +9910,7 @@ function _driveKmlKraj(id, ok, poruka, kmz) {
 }
 function openSumarstvoSection() { if (!_pinOtkljucano()) { _pinTrazi(openSumarstvoSection); return; } _openStubPanel('sumarstvo-panel', 'meni'); _sumPanelOsvjezi(); }
 function openVitalnostSection() { if (!_pinOtkljucano()) { _pinTrazi(openVitalnostSection); return; } _openStubPanel('vitalnost-panel', 'meni'); _sumPanelOsvjezi(); try { if (window.USFWayback) USFWayback.render(); if (window.USFS2) USFS2.render(); } catch (e) {} if (window.USFVeg && USFVeg.osvjezi) try { USFVeg.osvjezi(); } catch (e) {} }
+function openKlimaSection() { if (!_pinOtkljucano()) { _pinTrazi(openKlimaSection); return; } _openStubPanel('klima-panel', 'meni'); if (window.USFKlima) USFKlima.render(); }
 function openSusenjeSection() { if (!_pinOtkljucano()) { _pinTrazi(openSusenjeSection); return; } _openStubPanel('susenje-panel', 'meni'); _sumPanelOsvjezi(); _susKesStat(); }
 // Pregled offline keša sekcije (tlo: usf_tlo_mjesta, NDVI: Cache 'usf-veg', sušenje: Cache 'usf-susenje').
 async function _susKesStat() {
@@ -13798,7 +13863,7 @@ _temRestore();
 // GLAVNA NAVIGACIJA — Mapa / Karte / Meni / Postavke
 // =====================================================================
 let _activeMainTab = 'karta';
-const _ALL_PANELS = ['nagib-panel','karte-panel','meni-panel','postavke-panel','pozari-panel','sumarstvo-panel','vitalnost-panel','susenje-panel','put-panel','tematska-panel','ucitajkartu-panel','ucitajkml-panel','mjerenja-panel','tacke-panel','sjekacke-panel','teren3d-panel','primka-panel','inventura-panel'];
+const _ALL_PANELS = ['nagib-panel','karte-panel','meni-panel','postavke-panel','pozari-panel','sumarstvo-panel','vitalnost-panel','susenje-panel','klima-panel','put-panel','tematska-panel','ucitajkartu-panel','ucitajkml-panel','mjerenja-panel','tacke-panel','sjekacke-panel','teren3d-panel','primka-panel','inventura-panel'];
 function switchMainTab(tab) {
   _activeMainTab = tab;
   document.querySelectorAll('#main-tabs .mtab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -14245,6 +14310,7 @@ window.addEventListener('load', () => {
 <script src="static/js/put-teren.js"></script>
 <script src="static/js/pozar-opasnost.js"></script>
 <script src="static/js/historija.js"></script>
+<script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>

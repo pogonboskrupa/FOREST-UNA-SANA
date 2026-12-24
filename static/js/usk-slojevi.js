@@ -12,7 +12,7 @@
   const fmtBr = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   const st = (() => {
-    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 } };
+    const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 }, susa: { on: false, op: 80 }, susab: { on: false, op: 80 } };
     try { const s = JSON.parse(localStorage.getItem(KLJUC) || '{}'); for (const k in pod) Object.assign(pod[k], s[k] || {}); } catch (e) {}
     return pod;
   })();
@@ -209,7 +209,7 @@
   }
 
   function status(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
-  const SVI = ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend'];
+  const SVI = ['granice', 'tlo', 'zima', 'visina', 'cet', 'trend', 'susa', 'susab'];
   function uiSync() {
     for (const k of SVI) {
       document.getElementById('uk-' + k + '-switch')?.classList.toggle('on', !!st[k].on);
@@ -219,12 +219,13 @@
     const i = document.getElementById('uk-ispuna'); if (i) i.checked = st.granice.ispuna;
     const n = document.getElementById('uk-nazivi'); if (n) n.checked = st.granice.nazivi;
   }
-  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu, visina: () => crtajSast('visina'), cet: () => crtajSast('cet'), trend: () => crtajSast('trend') };
+  const CRTAJ = { granice: () => crtajGranice().then(legendaGranica).catch(e => status('uk-granice-status', '⚠ ' + e.message)), tlo: crtajTlo, zima: crtajZimu, visina: () => crtajSast('visina'), cet: () => crtajSast('cet'), trend: () => crtajSast('trend'), susa: () => crtajSast('susa'), susab: () => crtajSast('susab') };
   function prekidac(k, on) {
     st[k].on = on === undefined ? !st[k].on : !!on;
     // visina, četinari i promjena vitalnosti su obojene plohe na istom mjestu — uključena je jedna od njih
-    const PLOHE = ['visina', 'cet', 'trend'];
+    const PLOHE = ['visina', 'cet', 'trend', 'susa', 'susab'];
     if (PLOHE.includes(k) && st[k].on) PLOHE.forEach(d => { if (d !== k && st[d].on) { st[d].on = false; CRTAJ[d](); } });
+    if (PLOHE.includes(k) && st[k].on && root.USFKlima && root.USFKlima.ukljuceno()) root.USFKlima.prekidac(false);
     pamti(); uiSync(); CRTAJ[k]();
   }
   function prozirnost(k, v) {
@@ -260,6 +261,7 @@
     });
     // Visina / četinari: ispod odjela i KML-a, ispred tla
     _kartaKlikIzvor(() => st.trend.on && root.USFHist ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFHist.naMjestu(at.lat, at.lng) }] : []);
+    _kartaKlikIzvor(() => (st.susa.on || st.susab.on) && root.USFKlima ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFKlima.naMjestu(at.lat, at.lng) }] : []);
     _kartaKlikIzvor(() => (st.visina.on || st.cet.on) && root.USFSastojina ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFSastojina.popup(at) }] : []);
     // Tlo: uvijek zadnje (ispod svega), samo kad je sloj uključen.
     _kartaKlikIzvor((ll) => {

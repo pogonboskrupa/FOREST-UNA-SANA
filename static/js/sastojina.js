@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const O = 20037508.342789244, NEMA = 255, B = 256;
-  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif', trend: 'static/data/trend_usk.tif' };
+  const FAJL = { visina: 'static/data/visina_usk.tif', cet: 'static/data/cetinari_usk.tif', trend: 'static/data/trend_usk.tif', susa: 'static/data/susa_usk.tif', susab: 'static/data/susab_usk.tif' };
   const SUMA_OD = 5; // m — niže od ovoga se ne računa kao sastojina
   const VISINE = [ // od, do (m, do nije uključeno)
     { od: 2, do: 5, boja: [254, 240, 138], naziv: '2–5 m', opis: 'podmladak, šikara' },
@@ -29,7 +29,15 @@
     { od: 107, do: 120, boja: [120, 198, 121], naziv: 'Rast', opis: 'oporavak, sklapanje sklopa' },
     { od: 120, do: 255, boja: [0, 104, 55], naziv: 'Jak rast', opis: 'obnova na sječini' }
   ];
-  const LISTE = { visina: VISINE, cet: TIPOVI, trend: TREND };
+  // Manjak vode u sušnoj vegetaciji (mm), kod = mm / 2,5 (tools/susni_stres.py); isti pragovi danas i 2041–2070
+  const SUSA_MM = 2.5, SUSA = [
+    { od: 0, do: 50, boja: [70, 130, 180], naziv: 'Nizak', opis: 'manjak < 125 mm' },
+    { od: 50, do: 100, boja: [250, 220, 130], naziv: 'Umjeren', opis: '125–250 mm' },
+    { od: 100, do: 150, boja: [240, 130, 50], naziv: 'Visok', opis: '250–375 mm' },
+    { od: 150, do: 255, boja: [165, 15, 35], naziv: 'Vrlo visok', opis: '≥ 375 mm' }
+  ];
+  const klasaSuse = mm => mm == null ? -1 : SUSA.findIndex(k => mm >= k.od * SUSA_MM && mm < (k.do === 255 ? Infinity : k.do * SUSA_MM));
+  const LISTE = { visina: VISINE, cet: TIPOVI, trend: TREND, susa: SUSA, susab: SUSA };
   const klasa = (lista, v) => v === NEMA || !(v >= 0) ? -1 : lista.findIndex(k => v >= k.od && v < k.do);
 
   // ── Geometrija mreže (čiste funkcije, test sastojina.test.js) ─────────
@@ -60,7 +68,7 @@
     const cet = nc ? zc / nc : null;
     return { n, pokriveno: ima / n, suma: suma / ima, bez: niza / ima, visina: suma ? zv / suma : null, klase: kl.map(x => x / ima), cet, tip: cet == null ? null : TIPOVI[klasa(TIPOVI, cet)].naziv, premalo: suma < 8 };
   }
-  if (typeof module !== 'undefined') module.exports = { VISINE, TIPOVI, TREND, klasa, piksel, pikseliPoligona, zbir, my, mx };
+  if (typeof module !== 'undefined') module.exports = { VISINE, TIPOVI, TREND, SUSA, SUSA_MM, klasaSuse, klasa, piksel, pikseliPoligona, zbir, my, mx };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   // ── Čitanje: cijeli fajl u memoriji (komprimovan), blokovi 256×256 po potrebi ──
@@ -145,6 +153,16 @@
     px.forEach(([x, y]) => { const k = klasa(TREND, f(x, y)); if (k >= 0) n[k]++; });
     return { jak: n[0] * ha, izr: n[1] * ha, ha: n.reduce((a, b) => a + b, 0) * ha };
   }
+  // Prosječan manjak vode (mm) danas i 2041–2070: u poligonu, a bez njega na tački
+  async function susa(prsteni, c) {
+    const [g, h] = (await Promise.all([ucitaj('susa'), ucitaj('susab')])).map(q => q[0]), px = [];
+    if (prsteni) pikseliPoligona(g, prsteni, (x, y) => px.push([x, y]));
+    if (!px.length) { const q = piksel(g, c[0], c[1]).map(Math.floor); if (q[0] < 0 || q[1] < 0 || q[0] >= g.W || q[1] >= g.H) return null; px.push(q); }
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; px.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    const [a, b] = await Promise.all([prozor(g, x0, y0, x1 + 1, y1 + 1), prozor(h, x0, y0, x1 + 1, y1 + 1)]); let n = 0, s = 0, t = 0, v = 0;
+    px.forEach(([x, y]) => { const p = a(x, y), q = b(x, y); if (p === NEMA || q === NEMA) return; n++; s += p; t += q; if (p >= SUSA[2].od) v++; });
+    return n ? { sada: s / n * SUSA_MM, bud: t / n * SUSA_MM, visok: v / n, ha: !!prsteni } : null;
+  }
   function prsteniGj(gj) {
     const g = gj.geometry || gj, pl = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : [];
     return pl.flat().map(r => r.map(([lo, la]) => [la, lo]));
@@ -180,5 +198,5 @@
         redovi: [['Visina krošnje', r.v >= 2 ? '~ ' + r.v + ' m' : '< 2 m']].concat(t ? [['Udio četinara', '~ ' + r.c + ' %']] : []), vise: '<div class="sas"><small>' + NAPOMENA + '</small></div>' })).openOn(map);
     }).catch(() => {});
   }
-  root.USFSastojina = { ucitaj, napraviSloj, naTacki, zaPrstene, promjena, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
+  root.USFSastojina = { ucitaj, napraviSloj, naTacki, zaPrstene, promjena, susa, SUSA, klasaSuse, geo: { piksel, pikseliPoligona }, prsteniGj, legenda, html, popuni, popup };
 })(typeof window !== 'undefined' ? window : globalThis);

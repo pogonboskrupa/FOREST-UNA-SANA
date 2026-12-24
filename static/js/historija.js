@@ -82,21 +82,21 @@
   function izKml(id) { let n = null; kmlLs.forEach(k => k && k.grp && _kmlObjekti(k).forEach(l => { if (L.stamp(l) === id) n = l; })); if (n) otvori(root.USFSastojina.prsteniGj(n.toGeoJSON()), n._kmlName || 'Odsjek'); }
 
   // ── Izbor dodirom: najmanji poligon „Granica taksacije” ispod prsta, a bez njega kvadrat 200 × 200 m ──
-  let I = null;
+  let I = null, cilj = null;
   const uP = (r, y, x) => { let u = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][0] > y) !== (r[j][0] > y) && x < (r[j][1] - r[i][1]) * (y - r[i][0]) / (r[j][0] - r[i][0]) + r[i][1]) u = !u; return u; };
-  function naMjestu(la, lo) {
+  function naMjestu(la, lo, otv = otvori) {
     let naj = null, np = Infinity; try { _kmlPoligoniOdabir().forEach(p => { if (!uP(p.ring, la, lo)) return; const a = npPovrsina(p.ring); if (a < np) { np = a; naj = p; } }); } catch (e) {}
-    if (naj) return otvori([naj.ring], naj.odjel ? 'Odjel ' + naj.odjel + (naj.odsjek ? ' · ' + naj.odsjek : '') : naj.naziv);
-    const d = 100 / 111320, e = d / Math.cos(la * Math.PI / 180); return otvori([[[la - d, lo - e], [la + d, lo - e], [la + d, lo + e], [la - d, lo + e]]], 'Oko dodirnutog mjesta (4 ha)');
+    if (naj) return otv([naj.ring], naj.odjel ? 'Odjel ' + naj.odjel + (naj.odsjek ? ' · ' + naj.odsjek : '') : naj.naziv);
+    const d = 100 / 111320, e = d / Math.cos(la * Math.PI / 180); return otv([[[la - d, lo - e], [la + d, lo - e], [la + d, lo + e], [la - d, lo + e]]], 'Oko dodirnutog mjesta (4 ha)');
   }
   function izbKraj() { if (!I) return; const k = map.getContainer(); k.removeEventListener('pointerdown', I.dn, true); k.removeEventListener('click', I.kl, true); document.getElementById('his-izb')?.remove(); I.vrati.forEach(id => { try { _kmlSamoOdabir(id, true); } catch (e) {} }); I = null; }
-  function izaberi() {
-    izbKraj(); try { USFSjek.izbOdustani(); _t3pIzbirKraj(); } catch (e) {}
+  function izaberi(fn, natpis) {
+    izbKraj(); cilj = typeof fn === 'function' ? fn : otvori; try { USFSjek.izbOdustani(); _t3pIzbirKraj(); } catch (e) {}
     const vrati = []; kmlLs.forEach(k => { if (k && k.samoOdabir) { try { _kmlSamoOdabir(k.id, false); vrati.push(k.id); } catch (e) {} } });
     switchMainTab('karta'); let p0 = null; const k = map.getContainer();
-    I = { vrati, dn: e => { p0 = [e.clientX, e.clientY]; }, kl: e => { if (e.target.closest && e.target.closest('.leaflet-control')) return; e.stopPropagation(); e.preventDefault(); if (p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) return; const q = map.mouseEventToLatLng(e); izbKraj(); naMjestu(q.lat, q.lng); } };
+    I = { vrati, dn: e => { p0 = [e.clientX, e.clientY]; }, kl: e => { if (e.target.closest && e.target.closest('.leaflet-control')) return; e.stopPropagation(); e.preventDefault(); if (p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) return; const q = map.mouseEventToLatLng(e); izbKraj(); naMjestu(q.lat, q.lng, cilj); } };
     k.addEventListener('pointerdown', I.dn, true); k.addEventListener('click', I.kl, true);
-    const b = document.createElement('div'); b.id = 'his-izb'; b.innerHTML = '<span>📈 Dodirni odsjek ili mjesto u šumi</span><button aria-label="Odustani">✕</button>'; b.lastChild.onclick = izbKraj; document.body.appendChild(b); L.DomEvent.disableClickPropagation(b);
+    const b = document.createElement('div'); b.id = 'his-izb'; b.innerHTML = '<span>' + (natpis || '📈 Dodirni odsjek ili mjesto u šumi') + '</span><button aria-label="Odustani">✕</button>'; b.lastChild.onclick = izbKraj; document.body.appendChild(b); L.DomEvent.disableClickPropagation(b);
   }
   root.USFHist = { otvori, zatvori, indeks, izKml, izaberi, izbKraj, naMjestu, zaPrstene };
 })(typeof window !== 'undefined' ? window : globalThis);
