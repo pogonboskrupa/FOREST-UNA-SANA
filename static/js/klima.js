@@ -51,6 +51,13 @@
     })();
     pod.catch(() => { pod = null; }); return pod;
   }
+  // Prosjek izabranih općina (ponderisan brojem ćelija od 1 km); bez izbora cijeli kanton
+  function zaIzbor(K) {
+    const l = USFOpc.aktivan() && K.opcine ? USFOpc.izbor().map(i => K.opcine[i]).filter(Boolean) : []; if (!l.length) return K;
+    return { ...K, ...USFOpc.zbroji(l, { mjesecno: 'celija', prosjek: 'celija' }), raspon: l.length === 1 ? l[0].raspon : [] };
+  }
+  const zaMjesta = N => { const l = N.mjesta.filter(q => USFOpc.ima(q.ime)); return l.length ? l : N.mjesta; };
+  const cega = () => !USFOpc.aktivan() ? 'kantona' : USFOpc.izbor().length === 1 ? 'općine' : 'izabranih općina';
   let ras = null;
   function raster() {
     if (!ras) ras = (async () => {
@@ -103,13 +110,13 @@
     kartaUi(); if (k === 'ssp') { mjeseciUi(); } if (S.on) crtajKartu();
   }
   async function kartaUi() {
-    const e = el('kl-karta'); if (!e) return; const [R, p] = await Promise.all([raster(), podaci()]), V = VEL[S.vel], st = stanje(PER[S.per], S.ssp), i = p.K.stanja.indexOf(st), [a, b] = R.ops[S.vel], pr = p.K.prosjek[i][S.vel], p0 = p.K.prosjek[0][S.vel], ra = p.K.raspon[i];
+    const e = el('kl-karta'); if (!e) return; const [R, p] = await Promise.all([raster(), podaci()]), V = VEL[S.vel], st = stanje(PER[S.per], S.ssp), i = p.K.stanja.indexOf(st), [a, b] = R.ops[S.vel], KI = zaIzbor(p.K), pr = KI.prosjek[i][S.vel], p0 = KI.prosjek[0][S.vel], ra = KI.raspon[i];
     const gr = Array.from({ length: 11 }, (_, q) => `rgb(${uBoju(R, S.vel, a + (b - a) * q / 10)})`).join(',');
     e.innerHTML = `<div class="loc-row"><span>🗺 Prikaži na karti</span><div class="loc-switch${S.on ? ' on' : ''}" onclick="USFKlima.prekidac()"></div></div>
       <div class="zp-izbor"><label>Šta<select onchange="USFKlima.postavi('vel',this.value)">${Object.keys(VEL).map(k => `<option value="${k}"${k === S.vel ? ' selected' : ''}>${VEL[k].naziv}</option>`).join('')}</select></label></div>
       <div class="kl-seg">${PER.map((q, k) => `<button class="${S.per === k ? 'on' : ''}" onclick="USFKlima.postavi('per',${k})">${perT(q)}</button>`).join('')}</div>
       ${S.per ? scenUi() : ''}
-      <div class="kl-pr"><b>${br(pr, V.dec)} ${V.jed}</b><span>prosjek kantona${S.per ? ` · ${zn(pr - p0, V.dec)} ${V.jed} prema 1981–2010.${ra ? `<br>raspon ${p.K.modeli.length} modela: ${br(ra[S.vel][0], V.dec)} do ${br(ra[S.vel][1], V.dec)}` : ''}` : ''}</span></div>
+      <div class="kl-pr"><b>${br(pr, V.dec)} ${V.jed}</b><span>prosjek ${cega()}${S.per ? ` · ${zn(pr - p0, V.dec)} ${V.jed} prema 1981–2010.${ra ? `<br>raspon ${p.K.modeli.length} modela: ${br(ra[S.vel][0], V.dec)} do ${br(ra[S.vel][1], V.dec)}` : ''}` : ''}</span></div>
       <div class="kl-ska" style="background:linear-gradient(90deg,${gr})"></div><div class="kl-skb"><span>${br(a, V.dec)}</span><span>${br((a + b) / 2, V.dec)}</span><span>${br(b, V.dec)} ${V.jed}</span></div><div class="kl-kl">${root.USFKlase.lista(idKl(), rasponi(R).map(q => ({ ...q, v: '' })))}</div>
       ${V.opis ? `<p class="uk-izvor">${V.opis}</p>` : ''}<label class="uk-kl" style="margin-top:8px">Prozirnost <input type="range" min="20" max="100" value="${S.op}" oninput="USFKlima.postavi('op',this.value)"></label><div id="kl-status" class="uk-status"></div>`;
   }
@@ -133,9 +140,9 @@
   const potez = e => { const sv = e.target.closest && e.target.closest('.kl-svg'); if (!sv || !dod[sv.dataset.g]) return; const r = sv.getBoundingClientRect(), [x, t] = dod[sv.dataset.g]((e.clientX - r.left) / r.width), k = sv.querySelector('.kl-kur'); if (k) { k.setAttribute('x1', x); k.setAttribute('x2', x); k.setAttribute('visibility', 'visible'); } el(sv.dataset.g + '-o').innerHTML = t; };
 
   async function godineUi() {
-    const e = el('kl-god'); if (!e) return; const { N } = await podaci(), m = N.mjesta[S.mj] || N.mjesta[0], g = m.godine, x = Object.keys(g).map(Number), lj = S.god === 'l', kt = lj ? 'tl' : 't', kp = lj ? 'pl' : 'p', T = x.map(q => g[q][kt]), P = x.map(q => g[q][kp]), bt = razdoblje(g, ...BAZA, kt), bp = razdoblje(g, ...BAZA, kp), tt = trend(x, T), tp = trend(x, P);
+    const e = el('kl-god'); if (!e) return; const { N } = await podaci(), mjesta = zaMjesta(N), m = mjesta.includes(N.mjesta[S.mj]) ? N.mjesta[S.mj] : mjesta[0], g = m.godine, x = Object.keys(g).map(Number), lj = S.god === 'l', kt = lj ? 'tl' : 't', kp = lj ? 'pl' : 'p', T = x.map(q => g[q][kt]), P = x.map(q => g[q][kp]), bt = razdoblje(g, ...BAZA, kt), bp = razdoblje(g, ...BAZA, kp), tt = trend(x, T), tp = trend(x, P);
     const rec = x.slice().sort((a, b) => g[b][kt] - g[a][kt]).slice(0, 5), suh = x.slice().sort((a, b) => g[a][kp] - g[b][kp]).slice(0, 5);
-    e.innerHTML = `<div class="kl-seg">${N.mjesta.map((q, i) => `<button class="${i === S.mj ? 'on' : ''}" onclick="USFKlima.postavi('mj',${i})">${esc(q.ime)}</button>`).join('')}</div><div class="kl-seg">${[['g', 'Cijela godina'], ['l', 'Ljeto (juni–avgust)']].map(([k, n]) => `<button class="${S.god === k ? 'on' : ''}" onclick="USFKlima.postavi('god','${k}')">${n}</button>`).join('')}</div>
+    e.innerHTML = `<div class="su-op kl-op"${mjesta.length < 2 ? ' hidden' : ''}>${mjesta.map(q => `<button class="${q === m ? 'on' : ''}" aria-pressed="${q === m}" onclick="USFKlima.postavi('mj',${N.mjesta.indexOf(q)})">${esc(q.ime)}</button>`).join('')}</div><div class="kl-seg">${[['g', 'Cijela godina'], ['l', 'Ljeto (juni–avgust)']].map(([k, n]) => `<button class="${S.god === k ? 'on' : ''}" onclick="USFKlima.postavi('god','${k}')">${n}</button>`).join('')}</div>
       <h4 class="kl-n">Srednja temperatura <small>°C</small></h4>${grafik('kl-gt', { x, lin: T, kl: klizni(T, 10), baza: bt, b1: '#fb923c', b2: '#f97316', jed: '°C', dec: 1, opis: 'Temperatura po godinama' })}
       <p class="kl-z">Trend: <b>${zn(tt.dec, 2)} °C po deceniji</b>. Najtoplije: ${rec.join(', ')}.</p>
       <h4 class="kl-n">Padavine <small>mm</small></h4>${grafik('kl-gp', { x, stub: P, kl: klizni(P, 10), baza: bp, nula: true, b1: '#38bdf8', b2: '#7dd3fc', jed: 'mm', dec: 0, opis: 'Padavine po godinama' })}
@@ -151,7 +158,7 @@
   }
   const MJ = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Avg', 'Sep', 'Okt', 'Nov', 'Dec'];
   async function mjeseciUi() {
-    const e = el('kl-mj'); if (!e) return; const { K } = await podaci(), M = K.mjesecno[K.stanja.indexOf(stanje(S.dij, S.ssp))], H = 175, dn = 20, g = 8, mx = osa(0, Math.max(...K.mjesecno.flatMap(q => q.p.concat(q.isp)))), X = i => LM + (i + .5) / 12 * (W - LM - RM), Y = q => g + (mx.do - q) / mx.do * (H - g - dn), s = (W - LM - RM) / 12;
+    const e = el('kl-mj'); if (!e) return; const K = zaIzbor((await podaci()).K), M = K.mjesecno[K.stanja.indexOf(stanje(S.dij, S.ssp))], H = 175, dn = 20, g = 8, mx = osa(0, Math.max(...K.mjesecno.flatMap(q => q.p.concat(q.isp)))), X = i => LM + (i + .5) / 12 * (W - LM - RM), Y = q => g + (mx.do - q) / mx.do * (H - g - dn), s = (W - LM - RM) / 12;
     let v = ''; for (let q = 0; q <= mx.do; q += mx.k) v += `<line x1="${LM}" x2="${W - RM}" y1="${Y(q)}" y2="${Y(q)}" stroke="#23382d"/><text x="${LM - 5}" y="${Y(q) + 3.5}" text-anchor="end">${q}</text>`;
     v += M.p.map((q, i) => `<rect x="${X(i) - s * .36}" width="${s * .72}" y="${Y(q)}" height="${Y(0) - Y(q)}" rx="3" fill="#38bdf8" opacity=".75"/><text x="${X(i)}" y="${H - 5}" text-anchor="middle">${MJ[i]}</text>`).join('') + `<path d="${M.isp.map((q, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(q)).join('')}" fill="none" stroke="#f97316" stroke-width="2.6"/>${M.isp.map((q, i) => `<circle cx="${X(i)}" cy="${Y(q)}" r="4" fill="#f97316" stroke="#0b1812" stroke-width="2"/>`).join('')}<line class="kl-kur" y1="${g}" y2="${H - dn}" stroke="#f8fafc" visibility="hidden"/>`;
     dod['kl-gm'] = u => { const i = Math.max(0, Math.min(11, Math.floor((u * W - LM) / (W - LM - RM) * 12))); return [X(i), `<b>${MJ[i]}</b> ${br(M.t[i], 1)} °C · padavine ${br(M.p[i])} mm · isparavanje ${br(M.isp[i])} mm`]; };
@@ -163,17 +170,17 @@
   // ── Sušni stres: zbir ────────────────────────────────────────────────
   async function susaUi() {
     const e = el('kl-susa'); if (!e) return; const { Q } = await podaci(), KL = root.USFSastojina.SUSA;
-    const o = S.opc && Q.opcine.find(q => q.ime === S.opc) || Q.usk, zb = a => a.reduce((x, y) => x + y, 0), traka = (a, n) => { const u = zb(a) || 1; return `<div class="kl-tr"><small>${n}</small><div>${a.map((q, i) => q / u > .004 ? `<i style="flex:${q / u};background:rgb(${KL[i].boja})" title="${KL[i].naziv}"></i>` : '').join('')}</div><b>${br((a[2] + a[3]) / u * 100)} %</b></div>`; };
-    const red = Q.opcine.slice().sort((a, b) => (b.sada[2] + b.sada[3]) / zb(b.sada) - (a.sada[2] + a.sada[3]) / zb(a.sada));
-    e.innerHTML = `<div class="zp-izbor"><label>Područje<select onchange="USFKlima.postavi('opc',this.value)"><option value="">Cijeli kanton</option>${Q.opcine.map(q => `<option${q.ime === S.opc ? ' selected' : ''}>${esc(q.ime)}</option>`).join('')}</select></label></div>
+    const Z = USFOpc.skup(Q.opcine, Q.usk, S.opc), o = Z.o, zb = a => a.reduce((x, y) => x + y, 0), traka = (a, n) => { const u = zb(a) || 1; return `<div class="kl-tr"><small>${n}</small><div>${a.map((q, i) => q / u > .004 ? `<i style="flex:${q / u};background:rgb(${KL[i].boja})" title="${KL[i].naziv}"></i>` : '').join('')}</div><b>${br((a[2] + a[3]) / u * 100)} %</b></div>`; };
+    const red = Z.lista.slice().sort((a, b) => (b.sada[2] + b.sada[3]) / zb(b.sada) - (a.sada[2] + a.sada[3]) / zb(a.sada));
+    e.innerHTML = `${Z.cip.length ? `<div class="zp-izbor"><label>Područje<select onchange="USFKlima.postavi('opc',this.value)">${Z.cip.map(q => `<option value="${q.ime === 'USK' ? '' : esc(q.ime)}"${q.on ? ' selected' : ''}>${esc(q.t)}</option>`).join('')}</select></label></div>` : ''}
       ${traka(o.sada, 'Danas')}${traka(o.buduce, '2041–70.')}<div class="sas-leg">${KL.map(k => `<span><i style="background:rgb(${k.boja})"></i>${k.naziv}</span>`).join('')}</div>
       <p class="kl-z">Desno je udio šume s visokim i vrlo visokim stresom. U hektarima: danas <b>${br(o.sada[2] + o.sada[3])} ha</b>, 2041–2070. <b>${br(o.buduce[2] + o.buduce[3])} ha</b>. Od toga četinari (≥ 50 %): <b>${br(o.cet[2] + o.cet[3])} → ${br(o.cetB[2] + o.cetB[3])} ha</b>.</p>
-      <p class="kl-z">Najizloženije danas: ${red.slice(0, 3).map(q => `<b>${esc(q.ime)}</b> (${br((q.sada[2] + q.sada[3]) / zb(q.sada) * 100)} %)`).join(', ')}.</p>
-      <p class="kl-z">Četinari danas rastu uglavnom do ${br(Q.cetGranica, 1)} °C srednje godišnje temperature. Prema oštrijem scenariju 2041–2070. toplije od toga imaće <b>${br(Q.cetVan[1] * 100)} %</b> njihove površine (danas ${br(Q.cetVan[0] * 100)} %).</p>`;
+      <p class="kl-z"${red.length < 2 ? ' hidden' : ''}>Najizloženije danas: ${red.slice(0, 3).map(q => `<b>${esc(q.ime)}</b> (${br((q.sada[2] + q.sada[3]) / zb(q.sada) * 100)} %)`).join(', ')}.</p>
+      <p class="kl-z">U cijelom kantonu četinari danas rastu uglavnom do ${br(Q.cetGranica, 1)} °C srednje godišnje temperature. Prema oštrijem scenariju 2041–2070. toplije od toga imaće <b>${br(Q.cetVan[1] * 100)} %</b> njihove površine (danas ${br(Q.cetVan[0] * 100)} %).</p>`;
   }
   async function kratkoUi() {
-    const e = el('kl-kratko'); if (!e) return; const { K, N } = await podaci(), i = K.stanja.indexOf('2041-2070 ssp370'), z = Math.max(...Object.keys(N.mjesta[0].godine).map(Number)), sv = k => sr(N.mjesta.map(m => razdoblje(m.godine, z - 9, z, k) - razdoblje(m.godine, ...BAZA, k)));
-    const P = K.prosjek; e.innerHTML = `<div class="kl-kpi"><div><small>Srednja temperatura</small><b>${br(P[0].t, 1)} °C</b><span>prosjek kantona 1981–2010.</span></div><div><small>Godišnje padavine</small><b>${br(P[0].p)} mm</b><span>prosjek kantona 1981–2010.</span></div><div><small>Već zagrijano</small><b>${zn(sv('t'), 1)} °C</b><span>${z - 9}–${z}. prema 1961–1990.</span></div><div><small>Očekuje se do 2070.</small><b>${zn(P[i].t - P[0].t, 1)} °C</b><span>oštriji scenarij, prema 1981–2010.</span></div></div><p class="kl-z">Dva broja se ne sabiraju: dio zagrijavanja do 2070. već se desio poslije 1981–2010.</p>`;
+    const e = el('kl-kratko'); if (!e) return; const { K: K0, N } = await podaci(), K = zaIzbor(K0), mjesta = zaMjesta(N), i = K.stanja.indexOf('2041-2070 ssp370'), z = Math.max(...Object.keys(N.mjesta[0].godine).map(Number)), sv = k => sr(mjesta.map(m => razdoblje(m.godine, z - 9, z, k) - razdoblje(m.godine, ...BAZA, k)));
+    const P = K.prosjek; e.innerHTML = `<div class="kl-kpi"><div><small>Srednja temperatura</small><b>${br(P[0].t, 1)} °C</b><span>prosjek ${cega()} 1981–2010.</span></div><div><small>Godišnje padavine</small><b>${br(P[0].p)} mm</b><span>prosjek ${cega()} 1981–2010.</span></div><div><small>Već zagrijano</small><b>${zn(sv('t'), 1)} °C</b><span>${z - 9}–${z}. prema 1961–1990.</span></div><div><small>Očekuje se do 2070.</small><b>${zn(P[i].t - P[0].t, 1)} °C</b><span>oštriji scenarij, prema 1981–2010.</span></div></div><p class="kl-z">Dva broja se ne sabiraju: dio zagrijavanja do 2070. već se desio poslije 1981–2010.</p>`;
   }
 
   // ── Klima na mjestu / u odsjeku ──────────────────────────────────────
@@ -206,7 +213,8 @@
     try { await Promise.all([kratkoUi(), kartaUi(), godineUi(), mjeseciUi(), susaUi()]); } catch (e) { console.warn('klima', e); const k = el('kl-kratko'); if (k) k.innerHTML = `<p class="uk-status">⚠ ${esc(e.message || e)}</p>`; }
   }
   document.addEventListener('pointerdown', potez); document.addEventListener('pointermove', potez);
+  window.addEventListener('usf-opcine', () => { if (el('klima-panel')?.classList.contains('show')) render(); });
   root.USFKlima = { render, prekidac, postavi, otvori, zatvori, scen, naTacki, naMjestu, izaberi, izKml, ukljuceno: () => !!S.on, idKlasa: idKl, legenda: () => S.on && sloj ? leg : null };
-  if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor(() => S.on ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => naMjestu(at.lat, at.lng) }] : []);
+  if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor(ll => S.on && USFOpc.unutra(ll.lat, ll.lng) ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => naMjestu(at.lat, at.lng) }] : []);
   if (S.on && typeof map !== 'undefined' && map && typeof map.getContainer === 'function') crtajKartu();
 })(typeof window !== 'undefined' ? window : globalThis);

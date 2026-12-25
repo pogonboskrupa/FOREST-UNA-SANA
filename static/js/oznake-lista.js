@@ -49,7 +49,7 @@
     return (l._oz = { b, d, ha: Math.abs(ha) });
   }
   const IZVORI = [
-    () => kmlLs.flatMap(k => k && k.grp ? (_kmlObjVezi(k), _kmlObjekti(k).map(l => { const o = kmlOblik(l); return { v: 'kml', id: 'kml:' + L.stamp(l), l, k, naziv: l, pol: !!l._kmlIsPolygon, tac: !!l._kmlIsPoint, boja: (l.options && l.options.color) || k.col, b: o.b, geo: () => o.d, ha: o.ha, vid: _kmlObjUkljucen(k, l), bez: _kmlObjBezKlika(l) }; })) : []),
+    () => kmlLs.flatMap(k => k && k.grp ? (_kmlObjVezi(k), _kmlObjekti(k).filter(l => !_kmlVanOpcina(k, l)).map(l => { const o = kmlOblik(l); return { v: 'kml', id: 'kml:' + L.stamp(l), l, k, naziv: l, pol: !!l._kmlIsPolygon, tac: !!l._kmlIsPoint, boja: (l.options && l.options.color) || k.col, b: o.b, geo: () => o.d, ha: o.ha, vid: _kmlObjUkljucen(k, l), bez: _kmlObjBezKlika(l) }; })) : []),
     () => _rdGetSavedRoutes().flatMap(r => st({ v: 'put', id: 'put:' + r.id, naziv: r.nm, op: 'projektovani put · ' + kmT(r.totalDist || 0), boja: r.color || '#f97316', vid: !!_rdShownRouteLayers[r.id] }, [(r.pts || []).map(p => [p.la, p.lo])])),
     () => _tragRegistry.flatMap(t => st({ v: 'trag', id: 'trag:' + t.id, naziv: t.name || t.naziv || 'Trag', op: 'trag · ' + kmT(_tragCalcLen(t.pts || [])), boja: t.color || '#f97316', vid: t.visible !== false }, [(t.pts || []).map(p => [p[0], p[1]])])),
     () => window.USFSjek ? USFSjek.stavke().flatMap(p => st({ v: 'sjek', id: 'sjek:' + p.id, naziv: p.naziv, op: 'sjekačke linije · ' + p.linije.length, boja: '#facc15', vid: p.vid }, p.linije.length ? p.linije : [p.ring || []])) : [],

@@ -25,7 +25,7 @@
     const o = [], uk = root.USKSlojevi ? USKSlojevi.stanje() : {}, on = k => uk[k] && uk[k].on, F = root.USFSastojina;
     if (F) for (const k in NASL) if (on(k)) o.push({ id: k, gusto: k === 'sjece', n: NASL[k][0], pod: NASL[k][1], redovi: F.LISTE[k].map((q, i) => ({ k: k === 'sjece' ? 2018 + i : i, b: rgb(q.boja), t: q.naziv + (k === 'sjece' ? '.' : ''), d: q.opis })) });
     if (on('granice')) { const g = USKSlojevi.legGranice(); if (g.length) o.push({ id: 'granice', n: 'Općine i gradovi', redovi: uk.granice.ispuna ? g.map(q => ({ k: q.ime, b: q.boja, t: q.ime })) : [{ b: '#fde68a', t: 'granica općine', tip: 'linija' }] }); }
-    if (on('tlo')) { if (tlo) o.push({ id: 'tlo', n: 'Pedološka karta', pod: 'FAO / HWSD', redovi: tlo.map(j => ({ k: j.kod, b: j.boja, t: j.naziv })) }); else USKSlojevi.tloPodaci().then(c => { tlo = c.meta.jedinice; osvjezi(); }).catch(() => {}); }
+    if (on('tlo')) { if (tlo) o.push({ id: 'tlo', n: 'Pedološka karta', pod: 'FAO / HWSD', redovi: USKSlojevi.tloUdjeli(tlo).map(j => ({ k: j.kod, b: j.boja, t: j.naziv })) }); else USKSlojevi.tloPodaci().then(c => { tlo = c; osvjezi(); }).catch(() => {}); }
     if (on('zima')) o.push({ id: 'zima', cijeli: true, n: 'Zimski snimak', pod: 'bez lišća, prirodne boje', redovi: [{ b: '#24382a', t: 'četinari' }, { b: '#7b6a5a', t: 'bukva, hrast i drugi lišćari' }, { b: '#9aa86b', t: 'livade i njive' }, { b: '#e2d9c8', t: 'putevi, vlake, sječine, kamen' }] });
     const kl = root.USFKlima && USFKlima.legenda(); if (kl) o.push({ id: 'klima', fid: kl.id, n: kl.n, pod: kl.pod, redovi: kl.redovi });
     const fw = root.USFOpasnost && USFOpasnost.legenda(); if (fw) o.push({ id: 'fwi', n: 'Opasnost od požara', pod: fw.dan, redovi: fw.redovi });

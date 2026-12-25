@@ -8,8 +8,8 @@
     const n = skr.includes(g) ? skr.filter(x => x !== g) : skr.concat(g);
     return n.length >= sve.length ? [] : n;
   }
-  // Najveće plohe izabranih godina; plohe: [god, lat, lng, ha, indeks općine], op = -1 za cijeli kanton
-  const najvece = (plohe, skr, op, n) => plohe.filter(p => !skr.includes(p[0]) && (op < 0 || p[4] === op)).sort((a, b) => b[3] - a[3]).slice(0, n);
+  // Najveće plohe izabranih godina; plohe: [god, lat, lng, ha, indeks općine], op = -1 za cijeli kanton, broj ili Set indeksa općina
+  const najvece = (plohe, skr, op, n) => plohe.filter(p => !skr.includes(p[0]) && (op instanceof Set ? op.has(p[4]) : op < 0 || p[4] === op)).sort((a, b) => b[3] - a[3]).slice(0, n);
   if (typeof module !== 'undefined') module.exports = { izborGodina, najvece };
   if (typeof document === 'undefined') return;
 
@@ -22,7 +22,7 @@
     if (!P) { P = fetch('static/data/sume_usk.json').then(r => { if (!r.ok) throw new Error('nema podataka'); return r.json(); }).then(d => (D = d)); P.catch(() => { P = null; }); }
     return P;
   }
-  const izabrana = () => { const i = D.opcine.findIndex(o => o.ime === op); return i < 0 ? D.opcine.length - 1 : i; };
+  const skup = () => USFOpc.skup(D.opcine, D.opcine[D.opcine.length - 1], op, { visina: 'suma' });
   const skr = () => (root.USKSlojevi ? USKSlojevi.stanje().sjece.skr : []);
 
   // ── Šume ukratko ─────────────────────────────────────────────────────
@@ -32,21 +32,21 @@
   }
   function crtajKratko() {
     const h = el('su-kratko'); if (!h || !D) return;
-    const S = root.USFSastojina, i = izabrana(), o = D.opcine[i], cijeli = i === D.opcine.length - 1, uk = o.tip.reduce((a, b) => a + b, 0) || 1;
-    h.innerHTML = `<div class="su-op" role="group" aria-label="Općina">${[D.opcine[D.opcine.length - 1], ...D.opcine.slice(0, -1)].map(q => `<button class="${q === o ? 'on' : ''}" aria-pressed="${q === o}" onclick="USFSuma.opcina('${esc(q.ime)}')">${q.ime === 'USK' ? 'Cijeli kanton' : esc(q.ime)}</button>`).join('')}</div>
-      <div class="su-kpi"><div class="gl"><b>${br(o.suma)} <i>ha</i></b><small>šume · ${br(o.suma / o.ha * 100)} % površine ${cijeli ? 'kantona' : 'općine'}</small></div><div><b>${br(o.visina, 1)} <i>m</i></b><small>prosječna visina krošnje</small></div><div><b>${br(o.tip[2] / uk * 100)} <i>%</i></b><small>pretežno četinarske</small></div></div>
+    const S = root.USFSastojina, K = skup(), o = K.o, uk = o.tip.reduce((a, b) => a + b, 0) || 1;
+    h.innerHTML = `<div class="su-op" role="group" aria-label="Općina"${K.cip.length ? '' : ' hidden'}>${K.cip.map(q => `<button class="${q.on ? 'on' : ''}" aria-pressed="${q.on}" onclick="USFSuma.opcina('${esc(q.ime)}')">${esc(q.t)}</button>`).join('')}</div>
+      <div class="su-kpi"><div class="gl"><b>${br(o.suma)} <i>ha</i></b><small>šume · ${br(o.suma / o.ha * 100)} % površine ${K.jedna ? 'općine' : K.idx ? 'izabranih općina' : 'kantona'}</small></div><div><b>${br(o.visina, 1)} <i>m</i></b><small>prosječna visina krošnje</small></div><div><b>${br(o.tip[2] / uk * 100)} <i>%</i></b><small>pretežno četinarske</small></div></div>
       <h5>Visina krošnje</h5>${traka(o.vis, S.VISINE.slice(1))}
       <h5>Vrsta šume</h5>${traka(o.tip, S.TIPOVI)}
-      <details class="su-tab"><summary>Uporedi općine</summary><div><table><tr><th>Općina</th><th>Šuma (ha)</th><th>%</th><th>Visina</th><th>Četin.</th></tr>${D.opcine.map((q, j) => `<tr class="${j === i ? 'on' : ''}"><td>${q.ime === 'USK' ? 'Kanton' : esc(q.ime)}</td><td>${br(q.suma)}</td><td>${br(q.suma / q.ha * 100)}</td><td>${br(q.visina, 1)} m</td><td>${br(q.tip[2] / (q.tip.reduce((a, b) => a + b, 0) || 1) * 100)} %</td></tr>`).join('')}</table></div></details>
+      <details class="su-tab"${K.lista.length < 2 ? ' hidden' : ''}><summary>Uporedi općine</summary><div><table><tr><th>Općina</th><th>Šuma (ha)</th><th>%</th><th>Visina</th><th>Četin.</th></tr>${[...K.lista, USFOpc.aktivan() ? { ...USFOpc.skup(D.opcine, null, '', { visina: 'suma' }).o, ime: '' } : D.opcine[D.opcine.length - 1]].map(q => `<tr class="${q === o || !K.jedna && !q.ime ? 'on' : ''}"><td>${q.ime === 'USK' ? 'Kanton' : esc(q.ime) || 'Ukupno'}</td><td>${br(q.suma)}</td><td>${br(q.suma / q.ha * 100)}</td><td>${br(q.visina, 1)} m</td><td>${br(q.tip[2] / (q.tip.reduce((a, b) => a + b, 0) || 1) * 100)} %</td></tr>`).join('')}</table></div></details>
       <p class="uk-izvor">Računato iz slojeva visine i četinara: šumom se smatra krošnja od 5 m naviše, bez obzira na vlasništvo i katastar. Zato broj ne mora biti isti kao u šumskoprivrednoj osnovi.</p>`;
   }
 
   // ── Otvoren sklop po godinama ────────────────────────────────────────
   function crtajSjece() {
     const h = el('su-sjece'); if (!h || !D) return;
-    const S = root.USFSastojina, i = izabrana(), o = D.opcine[i], cijeli = i === D.opcine.length - 1, sk = skr(), mx = Math.max(1, ...o.sj), zb = o.sj.reduce((a, v, j) => a + (sk.includes(D.god[j]) ? 0 : v), 0), izb = D.god.filter(g => !sk.includes(g));
-    const lista = najvece(D.plohe, sk, cijeli ? -1 : i, 12), otv = h.querySelector('.su-pl')?.open;
-    h.innerHTML = `<div class="su-zb"><b>${br(zb)} ha</b><span>${cijeli ? 'cijeli kanton' : esc(o.ime)} · ${sk.length ? (izb.length > 3 ? izb.length + ' izabranih godina' : izb.join('., ') + '.') : '2018–2026.'}</span>${sk.length ? '<button onclick="USFSuma.sveGodine()">Sve godine</button>' : ''}</div>
+    const S = root.USFSastojina, K = skup(), o = K.o, sk = skr(), mx = Math.max(1, ...o.sj), zb = o.sj.reduce((a, v, j) => a + (sk.includes(D.god[j]) ? 0 : v), 0), izb = D.god.filter(g => !sk.includes(g));
+    const lista = najvece(D.plohe, sk, K.idx || -1, 12), otv = h.querySelector('.su-pl')?.open;
+    h.innerHTML = `<div class="su-zb"><b>${br(zb)} ha</b><span>${K.idx ? esc(K.naziv) : 'cijeli kanton'} · ${sk.length ? (izb.length > 3 ? izb.length + ' izabranih godina' : izb.join('., ') + '.') : '2018–2026.'}</span>${sk.length ? '<button onclick="USFSuma.sveGodine()">Sve godine</button>' : ''}</div>
       <div class="pp-graf su-graf${sk.length ? '' : ' sve'}">${D.god.map((g, j) => `<button class="${sk.includes(g) ? '' : 'on'}" aria-pressed="${!sk.includes(g)}" aria-label="${g}: ${br(o.sj[j])} ha" onclick="USFSuma.godina(${g})"><i>${br(o.sj[j])}</i><u style="height:${Math.max(3, o.sj[j] / mx * 82)}px;background:${S.rgb(S.SJECE[j].boja)}"></u><em>${String(g).slice(2)}</em></button>`).join('')}</div>
       <p class="uk-izvor">Hektari na kojima je krošnja nestala na komadu od oko 0,3 ha naviše: čista i grupna sječa, vjetroizvala, sušenje, put, dalekovod ili kamenolom. Opožareno je izdvojeno u sekciju Požari. <b>Prebirna sječa i prorjeda se ne vide</b>, pa ovo nije evidencija sječe. 2026. čeka potvrdu idućeg ljeta.</p>
       <details class="su-pl"${otv ? ' open' : ''}><summary>Najveće plohe <small>${lista.length ? 'obići ili provjeriti' : 'nema većih od 0,5 ha'}</small></summary><div>${lista.map(p => { let odj = ''; try { const q = typeof _odjelNaTacki === 'function' && _odjelNaTacki(p[1], p[2]); if (q) odj = _odjelOznaka(q.sloj, q.ime); } catch (e) {}
@@ -91,6 +91,7 @@
     USFHist.izaberi((prsteni, naziv) => { const c = prsteni[0].map(([la, lo]) => [lo, la]); if (c[0][0] !== c[c.length - 1][0] || c[0][1] !== c[c.length - 1][1]) c.push(c[0]);
       _odjelIzvjestajGj({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [c] } }, naziv, 'izabrano na karti'); }, '📊 Dodirni odsjek za izvještaj');
   }
+  root.addEventListener('usf-opcine', () => { if (D) osvjezi(); });
   root.USFSuma = { osvjezi, opcina, godina, sveGodine, naPlohu, ploha, izaberi, ugasi, dno };
   el('sumarstvo-panel')?.addEventListener('click', () => setTimeout(dno, 0));
 })(typeof window !== 'undefined' ? window : globalThis);

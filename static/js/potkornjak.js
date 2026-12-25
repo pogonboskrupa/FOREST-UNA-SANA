@@ -9,7 +9,7 @@
   const km = (a, b, c, d) => Math.hypot((a - c) * 110.54, (b - d) * 111.32 * Math.cos(a * Math.PI / 180));
   // Lista za obilazak: neobiđena prvo, pa najveća ili najbliža
   function poredaj(mjesta, op, obidjeno, gdje) {
-    return mjesta.filter(m => op < 0 || m[3] === op).map(m => ({ m, km: gdje ? km(m[0], m[1], gdje[0], gdje[1]) : null, oc: obidjeno[kljuc(m)] || null }))
+    return mjesta.filter(m => op instanceof Set ? op.has(m[3]) : op < 0 || m[3] === op).map(m => ({ m, km: gdje ? km(m[0], m[1], gdje[0], gdje[1]) : null, oc: obidjeno[kljuc(m)] || null }))
       .sort((a, b) => (a.oc ? 1 : 0) - (b.oc ? 1 : 0) || (gdje ? a.km - b.km : b.m[2] - a.m[2] || b.m[4] - a.m[4]));
   }
   // Šta raditi u kojem dijelu godine (opšta praksa zaštite smrče od Ips typographus)
@@ -33,19 +33,19 @@
     if (!P) { P = fetch('static/data/potk_usk.json').then(r => { if (!r.ok) throw new Error('nema podataka'); return r.json(); }).then(d => (D = d)); P.catch(() => { P = null; }); }
     return P;
   }
-  const izabrana = () => { let o = ''; try { o = localStorage.getItem(KOP) || ''; } catch (e) {} const i = D.opcine.findIndex(x => x.ime === o); return i < 0 ? D.opcine.length - 1 : i; };
+  const skup = () => { let o = ''; try { o = localStorage.getItem(KOP) || ''; } catch (e) {} return USFOpc.skup(D.opcine, D.opcine[D.opcine.length - 1], o); };
   const gdjeSam = () => { try { if (typeof lastP !== 'undefined' && lastP && Number.isFinite(lastP.la)) return [lastP.la, lastP.lo]; } catch (e) {} const c = map.getCenter(); return [c.lat, c.lng]; };
   const imaGps = () => { try { return typeof lastP !== 'undefined' && !!lastP; } catch (e) { return false; } };
   const odjel = m => { try { const q = _odjelNaTacki(m[0], m[1]); return q ? _odjelOznaka(q.sloj, q.ime) : ''; } catch (e) { return ''; } };
 
   function render() {
     const h = el('pk-mjesta'); if (!h || !D) return;
-    const i = izabrana(), o = D.opcine[i], kant = i === D.opcine.length - 1, ob = obilazak(), L = poredaj(D.mjesta, kant ? -1 : i, ob, blizu ? gdjeSam() : null), nadj = L.filter(x => x.oc), skrol = h.querySelector('.su-op')?.scrollLeft || 0;
-    h.innerHTML = `<div class="su-op" role="group" aria-label="Općina">${[D.opcine[D.opcine.length - 1], ...D.opcine.slice(0, -1)].map(q => `<button class="${q === o ? 'on' : ''}" aria-pressed="${q === o}" onclick="USFPotk.opcina('${esc(q.ime)}')">${q.ime === 'USK' ? 'Cijeli kanton' : esc(q.ime)}</button>`).join('')}</div>
+    const K = skup(), o = K.o, ob = obilazak(), L = poredaj(D.mjesta, K.idx || -1, ob, blizu ? gdjeSam() : null), nadj = L.filter(x => x.oc), skrol = h.querySelector('.su-op')?.scrollLeft || 0;
+    h.innerHTML = `<div class="su-op" role="group" aria-label="Općina"${K.cip.length ? '' : ' hidden'}>${K.cip.map(q => `<button class="${q.on ? 'on' : ''}" aria-pressed="${q.on}" onclick="USFPotk.opcina('${esc(q.ime)}')">${esc(q.t)}</button>`).join('')}</div>
       <div class="su-kpi"><div class="gl"><b>${br(o.n)} <i>${o.n % 10 === 1 && o.n % 100 !== 11 ? 'sumnjivo mjesto' : o.n % 10 > 1 && o.n % 10 < 5 && (o.n % 100 < 12 || o.n % 100 > 14) ? 'sumnjiva mjesta' : 'sumnjivih mjesta'}</i></b><small>u zrelim četinarima krošnja gubi vodu · ljeto ${D.god}.</small></div><div><b>${br(o.ha)} <i>ha</i></b><small>zahvaćeno od ${br(o.cet)} ha</small></div><div><b>${nadj.length} <i>/ ${L.length}</i></b><small>obiđeno${nadj.length ? ' · potkornjak na ' + nadj.filter(x => x.oc === 'potk').length : ''}</small></div></div>
       ${L.length ? `<div class="pk-red2"><h5>Obići prvo</h5><div class="pk-seg" role="group" aria-label="Redoslijed"><button class="${blizu ? '' : 'on'}" onclick="USFPotk.red(0)">Najveća</button><button class="${blizu ? 'on' : ''}" onclick="USFPotk.red(1)">${imaGps() ? 'Najbliža meni' : 'Najbliža sredini karte'}</button></div></div>
       <div class="pk-lista">${L.slice(0, koliko).map(({ m, km: k, oc }) => { const od = odjel(m); return `<button class="${oc ? 'ob' : ''}" onclick="USFPotk.na(${D.mjesta.indexOf(m)})"><i style="background:${JACINA[m[4]].b}"></i><span>${od ? 'Odjel ' + esc(od) : esc(D.opcine[m[3]].ime)}<small>${oc ? OCJENE[oc].ik + ' ' + OCJENE[oc].t : JACINA[m[4]].n + ' od ' + m[5] + '.'}${k != null ? ' · ' + (k < 1 ? br(k * 1000) + ' m' : br(k, 1) + ' km') : od ? ' · ' + esc(D.opcine[m[3]].ime) : ''}</small></span><em>${br(m[2], 1)} ha</em></button>`; }).join('')}</div>
-      ${L.length > koliko ? `<button class="pk-jos" onclick="USFPotk.jos()">Prikaži još (${L.length - koliko})</button>` : ''}` : '<p class="uk-izvor">U ovoj općini nije nađeno nijedno.</p>'}
+      ${L.length > koliko ? `<button class="pk-jos" onclick="USFPotk.jos()">Prikaži još (${L.length - koliko})</button>` : ''}` : '<p class="uk-izvor">Na ovom području nije nađeno nijedno.</p>'}
       <p class="uk-izvor">Mjesta od oko 0,3 ha naviše u četinarima višim od 10 m, gdje je krošnja dva ljeta zaredom suša nego ranije i suša od šume oko nje. <b>Snimak ne zna uzrok:</b> to može biti potkornjak, ali i prorjeda, vlaka ili suša. Ne razlikuje ni smrču od jele i bora, a pojedinačna stabla ne vidi. Provjera unazad: 9 od 10 mjesta nađenih 2024. i 2025. bila su oslabljena i narednog ljeta, a ostali četinari 1–2 od 10.</p>`;
     const s = h.querySelector('.su-op'); if (s) s.scrollLeft = skrol;
   }
@@ -63,7 +63,7 @@
     if (!D) { ucitaj().then(crtaj).catch(() => {}); return; }
     if (!map.getPane('potkPane')) { const p = map.createPane('potkPane'); p.style.zIndex = 437; p.style.pointerEvents = 'none'; }
     rend = rend || L.canvas({ pane: 'potkPane', padding: .5 }); const dalje = map.getZoom() < 14, ob = obilazak(); grupa = L.layerGroup();
-    D.mjesta.forEach(m => { const oc = ob[kljuc(m)]; if (!root.USFKlase.vidi('potk', m[4] - 1)) return;
+    D.mjesta.forEach(m => { const oc = ob[kljuc(m)]; if (!root.USFKlase.vidi('potk', m[4] - 1) || !USFOpc.ima(D.opcine[m[3]].ime)) return;
       if (oc) L.marker([m[0], m[1]], { pane: 'potkPane', interactive: false, keyboard: false, icon: L.divIcon({ className: 'pk-ozn', html: OCJENE[oc].ik, iconSize: [24, 24] }) }).addTo(grupa);
       else if (dalje) L.circleMarker([m[0], m[1]], { renderer: rend, pane: 'potkPane', interactive: false, radius: m[2] >= 2 ? 7 : 5, color: '#1c1007', weight: 1.5, fillColor: JACINA[m[4]].b, fillOpacity: .95 }).addTo(grupa); });
     grupa.addTo(map);
@@ -85,13 +85,14 @@
   function vodi(i) { const m = D.mjesta[i], a = `https://www.google.com/maps/dir/?api=1&destination=${m[0]},${m[1]}`; map.closePopup(); if (typeof root.AndroidShare !== 'undefined') location.href = a; else window.open(a, '_blank', 'noopener'); }
   async function na(i) { await ucitaj(); if (!ukljuceno()) USKSlojevi.prekidac('potk', true); switchMainTab('karta'); map.setView([D.mjesta[i][0], D.mjesta[i][1]], 16); kartica(i); }
   function osvjezi() { crtajSavjet(); if (D) render(); else ucitaj().then(render).catch(() => { const h = el('pk-mjesta'); if (h) h.innerHTML = '<p class="uk-izvor">Podaci trenutno nisu dostupni.</p>'; }); }
+  root.addEventListener('usf-opcine', () => { koliko = 8; if (D) render(); crtaj(); });
   root.USFPotk = { osvjezi, crtaj, na, jos: () => { koliko += 20; render(); }, red: b => { blizu = !!b; koliko = 8; render(); }, opcina: n => { try { localStorage.setItem(KOP, n); } catch (e) {} koliko = 8; render(); }, ocijeni, vodi };
   if (typeof map !== 'undefined' && typeof map.on === 'function') {
     map.on('zoomend', () => { if (ukljuceno()) crtaj(); });
     if (ukljuceno()) crtaj();
     if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor((ll, kp) => {
       if (!ukljuceno() || !D) return [];
-      let n = -1, nd = 1e9; D.mjesta.forEach((m, i) => { if (!root.USFKlase.vidi('potk', m[4] - 1)) return; const d = km(m[0], m[1], ll.lat, ll.lng); if (d < nd) { nd = d; n = i; } }); if (n < 0) return [];
+      let n = -1, nd = 1e9; D.mjesta.forEach((m, i) => { if (!root.USFKlase.vidi('potk', m[4] - 1) || !USFOpc.ima(D.opcine[m[3]].ime)) return; const d = km(m[0], m[1], ll.lat, ll.lng); if (d < nd) { nd = d; n = i; } }); if (n < 0) return [];
       const q = map.latLngToContainerPoint([D.mjesta[n][0], D.mjesta[n][1]]), na_ = root.USFSastojina.odmah('potk', ll.lat, ll.lng) > 0 && nd < 0.8; // na mrlji ili blizu oznake
       return na_ ? [{ vrsta: 'poligon', pov: 0, otvori: () => kartica(n) }] : [{ vrsta: 'tacka', d: Math.hypot(q.x - kp.x, q.y - kp.y) + 4, otvori: () => kartica(n) }];
     });

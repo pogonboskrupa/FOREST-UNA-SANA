@@ -410,7 +410,7 @@ function evaluatePixel(ss,sc){let a=0,na=0,b=0,nb=0;for(let i=0;i<ss.length;i++)
   function registruj() {
     if (typeof _kartaKlikIzvor !== 'function') return;
     _kartaKlikIzvor(ll => {
-      if (!st.on || !sloj || !L.latLngBounds(USK).contains(ll)) return [];
+      if (!st.on || !sloj || !L.latLngBounds(USK).contains(ll) || !root.USFOpc.unutra(ll.lat, ll.lng)) return [];
       return [{ vrsta: 'poligon', pov: 5e11, otvori: async at => {
         let o; try { o = await vrijednostNa(at); } catch (e) { o = { nema: true }; }
         const I = INDEKSI[st.ind];

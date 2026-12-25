@@ -13,6 +13,8 @@
 
   const KL = root.USFKlase, kont = (l, id) => { const c = l && l.getContainer && l.getContainer(); if (c) c.style.display = KL.vidi(id, 'sve') ? '' : 'none'; };
 
+  const OP = root.USFOpc, vidOpc = ime => OP.ima(ime) && KL.vidi('granice', ime), uIzboru = f => ll => OP.unutra(ll.lat, ll.lng) ? f(ll) : [];
+
   const st = (() => {
     const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 }, susa: { on: false, op: 80 }, susab: { on: false, op: 80 }, sjece: { on: false, op: 95, skr: [] }, potk: { on: false, op: 90 } };
     try { const s = JSON.parse(localStorage.getItem(KLJUC) || '{}'); for (const k in pod) Object.assign(pod[k], s[k] || {}); } catch (e) {}
@@ -37,7 +39,7 @@
   }
   function stilOpc(f) {
     const i = gLista.indexOf(f.properties.ime);
-    const vid = KL.vidi('granice', f.properties.ime);
+    const vid = vidOpc(f.properties.ime);
     return { pane: 'ukGranicePane', color: '#fde68a', weight: 2.2, opacity: vid ? 0.95 : 0, fill: st.granice.ispuna && vid, fillColor: BOJE_OPC[i % BOJE_OPC.length], fillOpacity: st.granice.op / 100, interactive: false };
   }
   async function crtajGranice() {
@@ -45,9 +47,9 @@
     if (!st.granice.on) return;
     const d = await granice();
     gLista = d.features.map(f => f.properties.ime);
-    gHalo = L.geoJSON(d, { style: f => ({ pane: 'ukGranicePane', color: '#0b1220', weight: 5.5, opacity: KL.vidi('granice', f.properties.ime) ? 0.55 : 0, fill: false, interactive: false }) }).addTo(map);
+    gHalo = L.geoJSON(d, { style: f => ({ pane: 'ukGranicePane', color: '#0b1220', weight: 5.5, opacity: vidOpc(f.properties.ime) ? 0.55 : 0, fill: false, interactive: false }) }).addTo(map);
     gSloj = L.geoJSON(d, { style: stilOpc }).addTo(map);
-    gNazivi = L.layerGroup(d.features.filter(f => KL.vidi('granice', f.properties.ime)).map(f => {
+    gNazivi = L.layerGroup(d.features.filter(f => vidOpc(f.properties.ime)).map(f => {
       const c = L.geoJSON(f).getBounds().getCenter();
       const ta = turfTacka(f) || c;
       return L.marker(ta, { pane: 'ukNaziviPane', interactive: false, keyboard: false,
@@ -64,9 +66,10 @@
     const el = document.getElementById('uk-granice-leg'); if (!el || !gLista.length) return;
     granice().then(d => {
       el.innerHTML = KL.lista('granice', d.features.map((f, i) => {
+        if (!OP.ima(f.properties.ime)) return null;
         const ha = typeof turf !== 'undefined' ? turf.area(f) / 10000 : 0;
         return { k: f.properties.ime, b: BOJE_OPC[i % BOJE_OPC.length], t: f.properties.ime, d: f.properties.tip === 'grad' ? 'grad' : '', v: ha ? fmtBr(ha / 100, 0) + ' km²' : '' };
-      }));
+      }).filter(Boolean));
     });
   }
 
@@ -120,9 +123,17 @@
     if (x < 0 || y < 0 || x >= c.W || y >= c.H) return null;
     return c.jed.get(c.data[y * c.W + x]) || null;
   }
+  // Udio jedinica u izabranim općinama (prebrojane ćelije karte); bez izbora udio u kantonu iz podataka
+  function tloUdjeli(c) {
+    if (!OP.aktivan() || !OP.spremno()) return c.meta.jedinice;
+    const k = OP.izbor().join(); if (c.opcK === k) return c.opcU;
+    const n = new Map(); let uk = 0;
+    for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) { const v = c.data[y * c.W + x]; if (!v || !c.jed.has(v) || !OP.unutra(c.oy + (y + .5) * c.ry, c.ox + (x + .5) * c.rx)) continue; n.set(v, (n.get(v) || 0) + 1); uk++; }
+    c.opcK = k; return (c.opcU = c.meta.jedinice.filter(j => n.has(j.kod)).map(j => ({ ...j, udio: n.get(j.kod) / uk })).sort((a, b) => b.udio - a.udio));
+  }
   function legendaTla(c) {
     const el = document.getElementById('uk-tlo-leg'); if (!el) return;
-    el.innerHTML = KL.lista('tlo', c.meta.jedinice.map(j => ({ k: j.kod, b: j.boja, t: j.naziv, d: j.fao90, v: fmtBr(j.udio * 100, j.udio < 0.01 ? 1 : 0) + ' %' }))) +
+    el.innerHTML = KL.lista('tlo', tloUdjeli(c).map(j => ({ k: j.kod, b: j.boja, t: j.naziv, d: j.fao90, v: fmtBr(j.udio * 100, j.udio < 0.01 ? 1 : 0) + ' %' }))) +
       `<p class="uk-izvor">${esc(c.meta.izvor)}. Klasifikacija: ${esc(c.meta.klasifikacija)}. Mjerilo ~1:1 000 000 — pregledna karta, ne zamjenjuje terensko kartiranje odjela.</p>`;
   }
   function tloPopup(j, c) {
@@ -152,9 +163,11 @@
     const Z = root.USKZima, selP = document.getElementById('zp-pod'), selZ = document.getElementById('zp-zoom');
     if (!Z || !selP) return;
     const man = await Z.manifest(), s = Z.stanje();
-    if (!selP.options.length) {
-      selP.innerHTML = man.podrucja.map(p => `<option value="${p.id}">${esc(p.naziv)}${p.tip === 'grad' ? ' (grad)' : ''}</option>`).join('');
-      selZ.innerHTML = [12, 13, 14].map(z => `<option value="${z}" ${z === 14 ? 'selected' : ''}>${ZOOM_OPIS[z]}</option>`).join('');
+    const zaOpc = OP.izbor().join();
+    if (!selP.options.length || selP.dataset.opc !== zaOpc) {
+      selP.dataset.opc = zaOpc;
+      selP.innerHTML = man.podrucja.filter(p => !OP.aktivan() || OP.ima(p.naziv)).map(p => `<option value="${p.id}">${esc(p.naziv)}${p.tip === 'grad' ? ' (grad)' : ''}</option>`).join('');
+      if (!selZ.options.length) selZ.innerHTML = [12, 13, 14].map(z => `<option value="${z}" ${z === 14 ? 'selected' : ''}>${ZOOM_OPIS[z]}</option>`).join('');
     }
     const p = man.podrucja.find(x => x.id === selP.value), doZ = Number(selZ.value), imam = s[p.id] || 11;
     const b = Z.velicina(p, imam, doZ), btn = document.getElementById('zp-preuzmi');
@@ -250,7 +263,7 @@
       if (!st.granice.on || !gSloj) return [];
       const out = [];
       gSloj.eachLayer(l => {
-        const f = l.feature; if (!KL.vidi('granice', f.properties.ime)) return;
+        const f = l.feature; if (!vidOpc(f.properties.ime)) return;
         if (!l.getBounds().contains(ll)) return;
         const tacka = typeof turf !== 'undefined' ? turf.booleanPointInPolygon([ll.lng, ll.lat], f) : true;
         if (!tacka) return;
@@ -265,14 +278,14 @@
       return out;
     });
     // Visina / četinari: ispod odjela i KML-a, ispred tla
-    _kartaKlikIzvor(() => st.trend.on && root.USFHist ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFHist.naMjestu(at.lat, at.lng) }] : []);
-    _kartaKlikIzvor(() => (st.susa.on || st.susab.on) && root.USFKlima ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFKlima.naMjestu(at.lat, at.lng) }] : []);
-    _kartaKlikIzvor(() => (st.visina.on || st.cet.on) && root.USFSastojina ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFSastojina.popup(at) }] : []);
+    _kartaKlikIzvor(uIzboru(() => st.trend.on && root.USFHist ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFHist.naMjestu(at.lat, at.lng) }] : []));
+    _kartaKlikIzvor(uIzboru(() => (st.susa.on || st.susab.on) && root.USFKlima ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFKlima.naMjestu(at.lat, at.lng) }] : []));
+    _kartaKlikIzvor(uIzboru(() => (st.visina.on || st.cet.on) && root.USFSastojina ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => root.USFSastojina.popup(at) }] : []));
     // Otvoren sklop: mrlja je mala, pa ima prednost nad odjelom ispod nje (samo kad je prst na obojenom pikselu)
-    _kartaKlikIzvor(ll => { if (!st.sjece.on || !root.USFSuma) return []; const v = root.USFSastojina.sjecaOdmah(ll.lat, ll.lng); return v && !st.sjece.skr.includes(2017 + v) ? [{ vrsta: 'poligon', pov: 0, otvori: at => root.USFSuma.ploha(at) }] : []; });
+    _kartaKlikIzvor(ll => { if (!st.sjece.on || !root.USFSuma || !OP.unutra(ll.lat, ll.lng)) return []; const v = root.USFSastojina.sjecaOdmah(ll.lat, ll.lng); return v && !st.sjece.skr.includes(2017 + v) ? [{ vrsta: 'poligon', pov: 0, otvori: at => root.USFSuma.ploha(at) }] : []; });
     // Tlo: uvijek zadnje (ispod svega), samo kad je sloj uključen.
     _kartaKlikIzvor((ll) => {
-      if (!st.tlo.on || !tloP) return [];
+      if (!st.tlo.on || !tloP || !OP.unutra(ll.lat, ll.lng)) return [];
       return [{ vrsta: 'poligon', pov: 1e12, otvori: async at => {
         const c = await tloPodaci(), j = tloNa(c, at.lat, at.lng);
         if (j && KL.vidi('tlo', j.kod)) L.popup({ maxWidth: 310, minWidth: 230, className: 'pk-pop' }).setLatLng(at).setContent(tloPopup(j, c)).openOn(map);
@@ -280,13 +293,18 @@
     });
   }
 
+  root.addEventListener('usf-opcine', () => {
+    if (st.granice.on) CRTAJ.granice();
+    if (tloP) tloP.then(legendaTla).catch(() => {});
+    zimaUi();
+  });
   // Kvačice u legendi: godine otvorenog sklopa žive u st.sjece.skr (dijeli ih grafikon u Šumarstvu), ostalo u USFKlase
   const god = l => l.map(Number).filter(Boolean);
   KL.izvor('sjece', { vidi: g => !st.sjece.skr.includes(+g), postavi: (g, on) => { sjeceGodine(on ? st.sjece.skr.filter(x => x !== +g) : [...st.sjece.skr, +g]); if (root.USFSuma) root.USFSuma.osvjezi(); }, sve: (l, on) => { sjeceGodine(on ? [] : god(l)); if (root.USFSuma) root.USFSuma.osvjezi(); } });
   ['visina', 'cet', 'trend', 'susa', 'susab', 'potk'].forEach(k => KL.na(k, () => { if (st[k].on) CRTAJ[k](); }));
   KL.na('granice', () => { if (st.granice.on) crtajGranice(); }); KL.na('tlo', () => { if (st.tlo.on) crtajTlo(); }); KL.na('zima', () => kont(zimaSloj, 'zima'));
 
-  root.USKSlojevi = { legGranice: () => gLista.map((ime, i) => ({ ime, boja: BOJE_OPC[i % BOJE_OPC.length] })), zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, sjeceGodine, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
+  root.USKSlojevi = { tloUdjeli, legGranice: () => gLista.map((ime, i) => ({ ime, boja: BOJE_OPC[i % BOJE_OPC.length] })).filter(q => OP.ima(q.ime)), zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, sjeceGodine, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
   if (typeof L !== 'undefined' && imaKartu()) {
     panovi(); registruj(); uiSync();
     for (const k of SVI) if (st[k].on) CRTAJ[k]();

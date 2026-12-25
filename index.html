@@ -38,6 +38,7 @@ addEventListener('appinstalled',function(){window._pwaPonuda=null;if(window._pwa
 <script src="static/js/firebase-init.js"></script>
 <script src="static/js/road-design.js" onerror="_libErr('Projektovanje puta')"></script>
 <script src="static/js/legenda-klase.js" onerror="_libErr('Legenda')"></script>
+<script src="static/js/podrucje.js" onerror="_libErr('Područje rada')"></script>
 <script src="static/js/deadtrees-layer.js" onerror="_libErr('Sušenje (deadtrees)')"></script>
 <script src="static/js/efda-layer.js" onerror="_libErr('Poremećaji šume (EFDA)')"></script>
 <script src="static/js/dem-local.js" onerror="_libErr('Lokalni DEM')"></script>
@@ -2598,6 +2599,12 @@ html.desk :is(#ozn-list,#slj-list) { margin:0; left:auto; right:84px; top:14px; 
 .usf-ulaz .meni-card:nth-child(8),.usf-ulaz #treg-kartice>:nth-child(8),.usf-ulaz #tk-kartice>:nth-child(8),.usf-ulaz #msr-kartice>:nth-child(8){animation-delay:210ms}
 @media (prefers-reduced-motion: reduce) { #ab-loc-popup, #layer-switch.show, .usf-panel.show, .usf-ulaz * { animation: none !important; } }
 #set-pwa { width:100%; margin:12px 0 0; } #set-pwa[hidden], .dn-s[hidden] { display:none; }
+/* Područje rada (static/js/podrucje.js) */
+.su-op[hidden], .su-tab[hidden] { display:none; } .su-op.kl-op { margin:0 0 10px; padding:2px 0; }
+.opc-mreza { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 12px; }
+.opc-k { display:flex; align-items:center; gap:10px; min-height:46px; padding:6px 12px; border-radius:12px; border:1px solid #2b4637; background:#12221a; color:#dbe9e1; font:650 14px system-ui, sans-serif; text-align:left; cursor:pointer; } .opc-k.sve { grid-column:1 / -1; }
+.opc-k i { flex:none; width:20px; height:20px; border-radius:6px; border:2px solid #5d7d6c; display:grid; place-items:center; font-style:normal; } .opc-k.sve i { border-radius:50%; } .opc-k.on { border-color:#4ade80; background:#173a27; color:#f0fdf4; } .opc-k.on i { border-color:#4ade80; background:#4ade80; } .opc-k.on i::after { content:'✓'; color:#06210f; font:900 13px/1 system-ui; }
+#pozari-panel .opc-traka { margin-bottom:24px; } .opc-traka { display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:9px 10px 9px 14px; border-radius:12px; border:1px solid #6b5a22; background:#2a2410; color:#e9dcae; font:500 13px system-ui, sans-serif; } .opc-traka[hidden] { display:none; } .opc-traka span { flex:1; min-width:0; } .opc-traka b { color:#fde68a; margin-left:5px; } .opc-traka button { flex:none; min-height:36px; padding:0 12px; border-radius:10px; border:1px solid #8a7531; background:none; color:#fde68a; font:650 13px system-ui; cursor:pointer; }
 /* === Računar (v6.7.0), html.desk: navigacija (--dn) + otvorena sekcija (--dp) lijevo, karta zauzme ostatak (od --dl). Raspored vodi static/js/desktop.js === */
 html.desk { --dn:248px; --dp:0px; --dl:calc(var(--dn) + var(--dp)); --desk-w:430px; --dock-b:40px; } html.desk.dn-uz { --dn:68px; } html.desk.dp-on { --dp:var(--desk-w); }
 @media (min-width:1700px) { html.desk { --desk-w:500px; } }
@@ -2973,6 +2980,18 @@ body.dn-pusti::after { content:"Pusti fajl ovdje: KML, KMZ, SHP ili offline kart
     </section>
     <button type="button" id="set-pwa" class="zp-glavno" onclick="_pwaInstaliraj()" hidden>⬇ Instaliraj aplikaciju</button>
     <div id="set-paznja" aria-live="polite"></div>
+    <h4 class="set-grp" id="set-g-opcine">Područje rada</h4>
+    <div class="set-okvir">
+    <details class="set-acc" id="set-s-opcine" style="--acc:#4ade80">
+      <summary><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 2.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg></span><span class="set-st"><b>Općina ili grad</b><small id="set-sz-opcine">Cijeli kanton</small></span></summary>
+      <div class="set-acc-body">
+      <p class="set-nap" style="margin-top:0">Izaberi jednu ili više. Karte, brojke i liste u svim sekcijama tada pokazuju samo to područje.</p>
+      <div id="set-opcine" class="opc-mreza" role="group" aria-label="Općine i gradovi"></div>
+      <button type="button" class="zp-glavno" onclick="USFOpc.pokazi()">🗺 Prikaži na karti</button>
+      <p class="set-nap">Tvoji tragovi, tačke, mjerenja, projekti i fajlovi koje si sam učitao vide se svuda. Upozorenje na požar u blizini i dalje radi za cijeli kanton.</p>
+      </div>
+    </details>
+    </div>
     <h4 class="set-grp" id="set-g-karta">Izgled i prikaz</h4>
     <div class="set-okvir">
     <details class="set-acc" id="set-s-razmjera" style="--acc:#38bdf8">
@@ -3276,7 +3295,7 @@ body.dn-pusti::after { content:"Pusti fajl ovdje: KML, KMZ, SHP ili offline kart
   <div class="up-hdr"><h2>🌡 Klimatski uticaj</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
     <section class="uk-grupa">
-      <h3>Unsko-sanski kanton ukratko <small>ugrađeno u aplikaciju · radi bez interneta</small></h3>
+      <h3>Klima ukratko <small>ugrađeno u aplikaciju · radi bez interneta</small></h3>
       <div id="kl-kratko"></div>
       <button class="zp-glavno" onclick="USFKlima.izaberi()">🌡 Klima u odsjeku — izaberi na karti</button>
     </section>
@@ -4014,6 +4033,7 @@ map.createPane('pozariDetectionsPane'); map.getPane('pozariDetectionsPane').styl
 map.createPane('sumarstvoPane'); map.getPane('sumarstvoPane').style.zIndex = 420;
 map.getPane('sumarstvoPane').style.pointerEvents = 'none';
 map.createPane('sumarstvoProjPane'); map.getPane('sumarstvoProjPane').style.zIndex = 425;
+USFOpc.vezi(map); // izabrane općine (Postavke → Područje rada)
 
 const _BASE_CHOICE_KEY = 'usf_base_choice_v1';
 // Protomaps je uklonjen (v5.0.7): stari izbor podloge i API ključ se čiste (izbor ⇒ ⛰ Topo)
@@ -7068,15 +7088,23 @@ const _kmlServerImena = z => [z.naziv + '.kml', z.naziv + '.kmz'];
 function _kmlJeServerski(k) {
   return !!k._ugradjeno || _kmlJePoligonski(k.name) || _kmlServerLista().some(z => _kmlServerImena(z).includes(k.name));
 }
+// Slojevi sa servera pokrivaju cijeli kanton: prikazuje se i bira samo ono u izabranim općinama. Korisnikovi fajlovi se ne diraju.
+const _kmlVanOpcina = (k, l) => {
+  if (!USFOpc.aktivan() || !USFOpc.spremno() || !_kmlJeServerski(k)) return false;
+  const kl = USFOpc.izbor().join(); if (l._opcK !== kl) { l._opcK = kl; let t = []; try { t = (l.getLatLngs ? l.getLatLngs().flat(3) : [l.getLatLng()]).map(q => [q.lat, q.lng]); } catch(e) {} l._opcVan = !USFOpc.dio(t, !l._kmlIsPolygon); }
+  return l._opcVan;
+};
 function _kmlPrimijeniPrikaz(k) {
   try {
     _kmlObjVezi(k);
     const skr = _razmjeraSkriva('kml'), na = _kmlNaKarti(k) && !skr;
     if (na) { if (!map.hasLayer(k.grp)) k.grp.addTo(map); } else if (map.hasLayer(k.grp)) map.removeLayer(k.grp);
-    if (k._objSt) _kmlObjekti(k).forEach(l => { // pojedinačno sakriveni / prikazani objekti
-      const st = l._kmlSt || '', treba = !skr && (na ? !st.includes('s') : st.includes('p'));
+    const opc = USFOpc.aktivan() && _kmlJeServerski(k);
+    if (k._objSt || opc || k._opcBio) _kmlObjekti(k).forEach(l => { // pojedinačno sakriveni / prikazani objekti i oni van izabranih općina
+      const st = l._kmlSt || '', treba = !skr && (na ? !st.includes('s') : st.includes('p')) && !_kmlVanOpcina(k, l);
       if (treba !== map.hasLayer(l)) treba ? map.addLayer(l) : map.removeLayer(l);
     });
+    k._opcBio = opc;
   } catch(e) {}
 }
 // ── Stanje pojedinog KML objekta (localStorage usf_kml_obj: sloj → ključ → oznake) ──
@@ -7182,7 +7210,7 @@ function _kmlPoligoniOdabir() {
   kmlLs.forEach(k => {
     if (!k || !k.grp || !(k.samoOdabir || _kmlJePoligonski(k.name))) return;
     _kmlObjekti(k).forEach(l => {
-      if (!l._kmlIsPolygon) return;
+      if (!l._kmlIsPolygon || _kmlVanOpcina(k, l)) return;
       const ext = l._kmlExtData || {}, uzmi = re => { const kk = Object.keys(ext).find(x => re.test(x) && String(ext[x]).trim()); return kk ? String(ext[kk]).trim() : ''; };
       let ring = []; try { ring = _kmlPrsten(l).map(q => [q.lat, q.lng]); } catch(e) {}
       if (ring.length < 3) return;
@@ -7969,6 +7997,7 @@ function _kmlPogodak(rijeci, vrijednosti) { // 0 = ne, 1 = djelimično, 2 = sve 
 function _kmlNadji(upit, najvise) {
   const rijeci = _kmlNorm(upit).split(/[^\p{L}\p{N}]+/u).filter(Boolean), bez = rijeci.filter(r => r !== 'odjel' && r !== 'odsjek'), trazi = bez.length ? bez : rijeci, a = [], b = [];
   if (rijeci.length) kmlLs.forEach(k => _kmlObjekti(k).forEach(l => {
+    if (_kmlVanOpcina(k, l)) return;
     const vr = [l._kmlName, ...Object.entries(l._kmlExtData || {}).filter(([x]) => !x.startsWith('usf_')).map(([, v]) => v)].map(_kmlNorm), p = _kmlPogodak(trazi, vr) || (_kmlPogodak(trazi, vr.concat(_kmlNorm(k.name))) ? 1 : 0); // po imenu sloja: poslije pravih pogodaka
     if (p) (p === 2 ? a : b).push({ k, l });
   }));
@@ -9434,7 +9463,7 @@ function _poziLegendeAzuriraj() {
   const red = x => `<label class="poz-lr lk-r${USFKlase.vidi('pozgod', x.g) ? '' : ' isk'}">${USFKlase.kv('pozgod', x.g, 'izgorjelo ' + x.g)}<i style="background:${x.boja}"></i><span>izgorjelo ${x.g}. · ${Math.round(x.ha).toLocaleString('de-DE')} ha</span></label>`;
   const novo = izmjereno.map(red).join('') + (izmjereno.length > 2 ? USFKlase.dugmad('pozgod', izmjereno.map(x => x.g)) : '')
     + (izmjereno.some(x => x.tacke) ? '<div style="font-size:10px;color:#94a3b8;padding-top:3px;">tačka = zabilježena vatra, bez izmjerenog obrisa</div>' : '');
-  if (god && god._html !== izmjereno.map(x => x.g).join()) { god.innerHTML = novo; god._html = izmjereno.map(x => x.g).join(); } // promjena kvačice ne smije oduzeti fokus
+  const kljG = izmjereno.map(x => x.g + ':' + Math.round(x.ha)).join(); if (god && god._html !== kljG) { god.innerHTML = novo; god._html = kljG; } // promjena kvačice ne smije oduzeti fokus
   _poziLegendaVid();
 }
 
@@ -9544,14 +9573,14 @@ async function _sumPorUcitajDodatke() {
     try {
       const r = await fetch('static/data/opcine5.geojson');
       if (r.ok) L.geoJSON(await r.json(), { pane:'sumarstvoPane', interactive:false,
-        style:{ color:'#e2e8f0', weight:1.3, opacity:0.8, dashArray:'5 5', fill:false } }).addTo(_sumPorObrub);
+        style:{ color:'#e2e8f0', weight:1.3, opacity:0.8, dashArray:'5 5', fill:false } }).addTo(_sumPorObrub); // izvan izabranih općina ga isječe USFOpc
     } catch(e) {}
   }
   _sumPorPanel();
 }
 // Hektari po općini i uzroku za izabrani period (iz statistike pripreme).
 function _sumPorStatistika(meta, stanje) {
-  const redovi = Object.entries(meta?.opcine || {}).map(([ime, o]) => {
+  const redovi = Object.entries(meta?.opcine || {}).filter(([ime]) => typeof USFOpc === 'undefined' || USFOpc.ima(ime)).map(([ime, o]) => {
     const po = { 0: 0, 1: 0, 2: 0, 3: 0 };
     Object.entries(o.po_godini_ha || {}).forEach(([g, uz]) => {
       if (Number(g) < stanje.od) return;
@@ -9576,6 +9605,7 @@ function _sumPorPanel() {
   if (!_sumPorMeta) { st.innerHTML = ''; return; }
   const redovi = _sumPorStatistika(_sumPorMeta, s);
   const ha = v => v >= 100 ? Math.round(v).toLocaleString('bs') : v.toFixed(1);
+  if (!redovi.length) { st.innerHTML = '<p class="uk-izvor">Za izabrane općine nema ovih podataka (pokrivaju Bihać, Bosansku Krupu, Bosanski Petrovac, Cazin i Sanski Most).</p>'; return; }
   const zbir = k => redovi.reduce((t, r) => t + (k === 'u' ? r.ukupno : r.po[k]), 0);
   st.innerHTML = `<table class="sum-por-tab"><tr><th>Općina (ha)</th><th>Sječa</th><th>Vjetar/potk.</th><th>Požar</th><th>Ukupno</th></tr>
     ${redovi.map(r => `<tr><td>${_escHtml(r.ime)}</td><td>${ha(r.po[3])}</td><td>${ha(r.po[1])}</td><td>${ha(r.po[2])}</td><td><b>${ha(r.ukupno)}</b></td></tr>`).join('')}
@@ -9592,7 +9622,7 @@ if (window.USFEfda) {
   _SUM_LAYERS.poremecaji = L.layerGroup([_sumPorGrid, _sumPorObrub]);
   _SUM_LAYERS.poremecaji.on('add', _sumPorUcitajDodatke);
   map.on('click', async e => {
-    if (!_sumOn('poremecaji')) return;
+    if (!_sumOn('poremecaji') || !USFOpc.unutra(e.latlng.lat, e.latlng.lng)) return;
     try {
       const c = await USFEfda.ucitaj();
       const v = USFEfda.vrijednostNa(c, e.latlng.lat, e.latlng.lng);
@@ -9720,7 +9750,7 @@ async function _sumProjRacunaj() {
     for (let id = 1; id <= par.n; id++) {
       const i = par.prvi[id], x = i % r.ww, pa = _sumPikselM2(r.uLatLng, x, (i - x) / r.ww);
       const ha = par.broj[id] * pa / 1e4;
-      if (ha < _SUM_PROJ_MIN_HA) continue;
+      if (ha < _SUM_PROJ_MIN_HA || !USFOpc.unutra(...r.uLatLng(x, (i - x) / r.ww))) continue;
       sve.push({ id, ha, suhoHa: par.suma[id] / 255 * pa / 1e4, udio: par.suma[id] / par.broj[id] / 255 });
     }
     sve.sort((a, c) => c.ha - a.ha);
@@ -10519,6 +10549,7 @@ function _povGodOznaceneGodine() {
 }
 function _povGodSetOznaceneGodine(list) { try { localStorage.setItem(_POV_GOD_GODINE_KEY, JSON.stringify(list)); } catch(e) {} }
 
+const _povGodIzbor = grupe => USFOpc.aktivan() ? grupe.filter(g => USFOpc.unutra(g.la, g.lo)) : grupe;
 function _povGodSaveCache(godina, grupe) {
   try { localStorage.setItem(_POV_GOD_CACHE_PFX + godina, JSON.stringify({ ts: Date.now(), grupe })); } catch(e) {}
 }
@@ -10526,7 +10557,7 @@ function _povGodLoadCache(godina) { try { return JSON.parse(localStorage.getItem
 function _povGodObnoviIzKesa(godina) {
   const c = _povGodLoadCache(godina);
   if (!c || !Array.isArray(c.grupe)) return false;
-  _povGodPodaci[godina] = { evts: c.grupe, meta: { dohvacenoMs: c.ts, kes: true }, busy: false };
+  _povGodPodaci[godina] = { sve: c.grupe, evts: _povGodIzbor(c.grupe), meta: { dohvacenoMs: c.ts, kes: true }, busy: false };
   return true;
 }
 
@@ -10576,7 +10607,7 @@ async function _povGodLoadGodina(godina, tiho) {
     const sviPts = _poziBezDuplikata(uspjeh.flatMap(r => r.pts));
     const pts = sviPts.filter(p => _uskUnutar(p.la, p.lo));
     const grupe = _poziGrupeBlizu(_poziGrupisi(pts), ref);
-    stanje.evts = grupe;
+    stanje.sve = grupe; stanje.evts = _povGodIzbor(grupe);
     stanje.meta = { dohvacenoMs: Date.now(), ukupno: sviPts.length, kes: false, izvori: uspjeh.map(r => r.naziv), greske,
       samoFirms: !(g && g.ok) };
     _povGodSaveCache(godina, grupe);
@@ -10803,14 +10834,16 @@ function _poziObnoviIzKesa() {
   const c = _poziLoadCache();
   if (!c || !Array.isArray(c.pts)) return false;
   const ref = _poziRefTacka();
-  _poziPts = _poziFilterZaOkvir(c.pts, ref);
+  _poziPostaviPts(c.pts, ref);
   _poziMeta = { izvori:c.izvori || [], dohvacenoMs:c.ts || 0, ukupno:c.pts.length, kes:true, okvir:c.okvir || _poziOkvir(), refGps:ref.gps };
   _poziEvts = _poziGrupeBlizu(_poziGrupisi(_poziPts), ref).map(g => ({ ...g, nov:false }));
   _poziRender();
   return true;
 }
 
-let _poziPts = [], _poziEvts = [], _poziLayer = null, _poziMeta = null, _poziMet = null;
+// _poziSvi = cijeli kanton (za upozorenje o požaru u blizini), _poziPts = samo izabrane općine (karta i liste)
+function _poziPostaviPts(pts, ref) { _poziSvi = _poziFilterZaOkvir(pts, ref); _poziPts = _poziSvi.filter(p => USFOpc.unutra(p.la, p.lo)); }
+let _poziSvi = [], _poziPts = [], _poziEvts = [], _poziLayer = null, _poziMeta = null, _poziMet = null;
 let _poziOn = false, _poziBusy = false, _poziCanvasRenderer = null;
 
 // Glavni ulaz: dohvati (ili uzmi keš) pa nacrtaj.
@@ -10824,21 +10857,21 @@ async function _poziLoad(tiho) {
     const r = await _poziDohvatiArhive(okvir);
     if (r.ok) {
       _poziSaveCache(r.pts, r.izvori, okvir);
-      _poziPts = _poziFilterZaOkvir(r.pts, ref);
+      _poziPostaviPts(r.pts, ref);
       _poziMeta = { izvori:r.izvori, dohvacenoMs:Date.now(), ukupno:r.pts.length, kes:false, okvir, djelomicno:r.djelomicno, greske:r.greske, refGps:ref.gps };
     } else {
       const c = _poziLoadCache();
       const cacheOdgovara = c && c.okvir === okvir;
       if (!cacheOdgovara) {
         _poziMeta = { greska: r.greska };
-        _poziPts = []; _poziEvts = [];
+        _poziSvi = []; _poziPts = []; _poziEvts = [];
         _poziRender();
         _poziStatusSet('❌ Nijedan izvor nije dostupan');
         // Puni razlog po izvoru stoji u panelu; u toastu bi prekrio pola ekrana.
         if (!tiho) showToast('⚠ Nema veze sa servisom za aktivne požare. Izgorjelo po godinama radi i bez interneta.');
         return;
       }
-      _poziPts = _poziFilterZaOkvir(c.pts || [], ref);
+      _poziPostaviPts(c.pts || [], ref);
       // Greška se čuva i uz keš — inače je status pokazivao samo "podaci iz keša".
       _poziMeta = { izvori:c.izvori || [], dohvacenoMs:c.ts, ukupno:(c.pts||[]).length, kes:true, okvir, refGps:ref.gps, greske:[r.greska] };
     }
@@ -10866,7 +10899,7 @@ function _poziSazetak() {
   const okvirTxt = _poziOkvirNaziv(m.okvir);
   const nijeGps = m.refGps === false ? ' ⚠ od centra karte, ne tvoje pozicije' : '';
   if (!_poziEvts.length) return { kratko: '✓ nema požara · ' + okvirTxt + (st ? ' · ' + st : ''),
-    toast: '✓ Nema aktivnih požara u Unsko-sanskom kantonu, zadnjih ' + okvirTxt + ' (' + izv + ')' };
+    toast: '✓ Nema aktivnih požara ' + USFOpc.gdje() + ', zadnjih ' + okvirTxt + ' (' + izv + ')' };
   const naj = _poziEvts[0];
   const smjer = _azimutSmjer(_bearing(_poziRefTacka().la, _poziRefTacka().lo, naj.la, naj.lo));
   const novih = _poziEvts.filter(g => g.nov).length;
@@ -11311,6 +11344,21 @@ function _poziGrupaPopupHtml(g, ref) {
     ${window.USFOpasnost ? `<div style="display:flex;margin-top:6px">${USFOpasnost.dugme(g, 'poz-ops-btn poz-ops-btn-glavno')}</div>` : ''}
   </div>`;
 }
+// Promjena izabranih općina: požari, serverski KML, liste i legende (ostali moduli slušaju sami)
+window.addEventListener('usf-opcine', () => {
+  const ref = _poziRefTacka(), nove = new Set(_poziEvts.filter(g => g.nov).map(_poziEvtKljuc));
+  if (_poziSvi.length) {
+    _poziPts = _poziSvi.filter(p => USFOpc.unutra(p.la, p.lo));
+    _poziEvts = _poziGrupeBlizu(_poziGrupisi(_poziPts), ref).map(g => ({ ...g, nov: nove.has(_poziEvtKljuc(g)) }));
+    _poziRender(); _poziStatusSet(_poziSazetak().kratko);
+  }
+  Object.values(_povGodPodaci).forEach(s => { if (s && s.sve) s.evts = _povGodIzbor(s.sve); });
+  _povGodRenderSve();
+  kmlLs.forEach(_kmlPrimijeniPrikaz); _oznOsvjezi(); _khStat();
+  if (window.USFOznake) USFOznake.osvjezi();
+  _sumPorPanel(); if (_sumProjOn()) _sumProjRacunaj();
+  if (window.USFLeg) USFLeg.osvjezi();
+});
 function _poziSveGrupe() {
   return _poziHistSpojiIzvore([_poziEvts, ..._povGodDostupneGodine().map(g => _povGodPodaci[g]?.evts || [])]);
 }
@@ -11507,7 +11555,9 @@ function _poziNotifProvjeri() {
   let javljeni = [];
   try { javljeni = JSON.parse(localStorage.getItem(_POZ_NOTIF_SEEN)) || []; } catch(e) {}
   const javljeniSet = new Set(javljeni);
-  const novi = _poziEvts.filter(g => g.d <= prag && !javljeniSet.has(_poziEvtKljuc(g)));
+  // Blizina se javlja i za općine koje nisu izabrane: vatra ne poznaje granicu općine
+  const svi = USFOpc.aktivan() ? _poziGrupeBlizu(_poziGrupisi(_poziSvi), _poziRefTacka()) : _poziEvts;
+  const novi = svi.filter(g => g.d <= prag && !javljeniSet.has(_poziEvtKljuc(g)));
   if (!novi.length) return;
   const naj = novi[0];
   const ref = _poziRefTacka();
@@ -11516,7 +11566,7 @@ function _poziNotifProvjeri() {
   const tijelo = 'Najbliži ' + _msrFmt(naj.d) + ' ' + smjer + (ref.gps ? '' : ' (od centra karte)') + ' · ' + _poziPouzdanost(naj.conf).txt + ' pouzdanost';
   if (nativno) { try { AndroidNotif.show(naslov, tijelo); } catch(e) {} }
   else { const sw = navigator.serviceWorker?.controller; if (sw) sw.postMessage({ type:'show-pozar-notification', naslov, tijelo, la:naj.la, lo:naj.lo }); }
-  try { localStorage.setItem(_POZ_NOTIF_SEEN, JSON.stringify(_poziEvts.map(g => _poziEvtKljuc(g)))); } catch(e) {}
+  try { localStorage.setItem(_POZ_NOTIF_SEEN, JSON.stringify(svi.map(g => _poziEvtKljuc(g)))); } catch(e) {}
 }
 
 // ── Periodično osvježavanje SAMO dok je sekcija otvorena (baterija/podaci) —
@@ -11787,7 +11837,7 @@ function _poziHistRedHtml(g, i, ref) {
 }
 function _poziHistListaHtml() {
   _poziHistLista = _poziHistIzracunaj();
-  if (!_poziHistLista.length) return `<div style="font-size:11px;color:#4ade80;padding:6px 0;">✓ Nema zabilježenih požara u Unsko-sanskom kantonu (od trenutno učitanih izvora).</div>`;
+  if (!_poziHistLista.length) return `<div style="font-size:11px;color:#4ade80;padding:6px 0;">✓ Nema zabilježenih požara ${USFOpc.gdje()} (od trenutno učitanih izvora).</div>`;
   const ref = _poziRefTacka();
   const poGodini = {};
   _poziHistLista.forEach((g, i) => {
@@ -14232,6 +14282,7 @@ function _setSazeci() {
   if (!document.getElementById('set-sz-ui')) return;
   const s = (k, t, los) => { const e = document.getElementById('set-sz-' + k); if (e) { e.textContent = t; e.classList.toggle('los', !!los); } }, pz = [];
   const og = _PR_VRSTE.filter(([k]) => _prRazmjera[k]).map(([k, t]) => t.replace(/^\S+ /, '') + ' do 1:' + _prBroj(_prRazmjera[k]));
+  USFOpc.ui();
   s('razmjera', og.length ? og.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(', ') : 'Sve je uvijek vidljivo');
   const sab = _uiSablonAktivan(); s('ui', (sab ? 'Šablon ' + _UI_SABLONI[sab].naz : 'Tvoj izgled') + ', ' + ({ mgi5: 'MGI 5', mgi6: 'MGI 6', wgs: 'WGS84' }[_uiPrikaz.koord] || 'MGI 5'));
   s('prikaz', (_prikazJeDesktop() ? 'Računar' : 'Telefon') + (_prikazNacin() === 'auto' ? ' (automatski)' : '') + ', štedljivi način ' + (_LITE ? 'uključen' : 'isključen'));

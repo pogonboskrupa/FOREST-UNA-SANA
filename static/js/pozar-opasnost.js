@@ -122,14 +122,15 @@
   const mreza = e => navigator.onLine === false ? 'nema interneta' : /fetch|network|abort/i.test(e && (e.message + e.name) || '') ? 'servis za vrijeme se ne javlja' : e && e.message || String(e);
   const PREMA = { S: 'sjeveru', SI: 'sjeveroistoku', I: 'istoku', JI: 'jugoistoku', J: 'jugu', JZ: 'jugozapadu', Z: 'zapadu', SZ: 'sjeverozapadu' }, STR = ['S', 'SI', 'I', 'JI', 'J', 'JZ', 'Z', 'SZ'], strana = a => STR[Math.round(a / 45) % 8];
   const SAVJET = ['Redovan nadzor.', 'Redovan nadzor.', 'Pojačaj pažnju na suhim južnim stranama i uz puteve.', 'Pojačan nadzor; bez loženja vatre i paljenja ostataka u šumi.', 'Stalna osmatračka služba; ograniči radove s motornom pilom i mašinama u najtoplijem dijelu dana.', 'Stalna osmatračka služba i pripravnost; izbjegavaj radove koji varniče.'];
+  const mojih = () => podaci ? podaci.opc.filter(o => USFOpc.ima(o.ime)) : []; // FWI se računa za sve, prikazuje se izabrano
   function render() {
     const l = dani(), d = l.includes(izDan) ? izDan : l[0], cip = document.getElementById('poz-fwi-cip'), el = document.getElementById('poz-fwi');
-    let naj = null; if (d) podaci.opc.forEach(o => { const x = zaDan(o, l[0]); if (x && (!naj || x.fwi > naj.x.fwi)) naj = { o, x }; });
-    if (cip) cip.innerHTML = naj ? (k => `<button class="pfw-cip" style="--c:${k.boja}" onclick="_poziPodTab('opasnost')"><i></i><span>Opasnost od požara ${imeDana(l[0])}: <b>${k.naziv}</b><small>najviša: ${esc(naj.o.ime)} · FWI ${br(naj.x.fwi, 0)}</small></span>›</button>`)(KLASE[klasa(naj.x.fwi)]) : '';
+    let naj = null; if (d) mojih().forEach(o => { const x = zaDan(o, l[0]); if (x && (!naj || x.fwi > naj.x.fwi)) naj = { o, x }; });
+    if (cip) cip.innerHTML = naj ? (k => `<button class="pfw-cip" style="--c:${k.boja}" onclick="_poziPodTab('opasnost')"><i></i><span>Opasnost od požara ${imeDana(l[0])}: <b>${k.naziv}</b><small>${mojih().length > 1 ? 'najviša: ' : ''}${esc(naj.o.ime)} · FWI ${br(naj.x.fwi, 0)}</small></span>›</button>`)(KLASE[klasa(naj.x.fwi)]) : '';
     if (!el) return;
     if (!d) { el.innerHTML = `<div class="poz-section-card" style="margin:0 0 10px !important"><b>⚠ Opasnost od šumskog požara</b><p class="uk-izvor">${uToku ? '⏳ Učitavam vrijeme za 8 općina…' : greska ? '⚠ Nije učitano: ' + esc(greska) : 'Još nije učitano.'}</p>${uToku ? '' : '<button class="poz-ops-btn poz-ops-btn-glavno" style="width:100%" onclick="USFOpasnost.ucitaj(true)">↻ Učitaj</button>'}</div>`; return; }
-    const red = podaci.opc.slice().sort((a, b) => ((zaDan(b, d) || {}).fwi || 0) - ((zaDan(a, d) || {}).fwi || 0)), max = zaDan(red[0], d), km = klasa(max.fwi), k0 = KLASE[km];
-    el.innerHTML = `<div class="pfw-gl" style="--c:${k0.boja}"><small>${imeDana(d)} · najviša u kantonu</small><b>${k0.naziv}</b><span>${esc(red[0].ime)} · FWI ${br(max.fwi, 1)} · ${br(max.t)} °C, vlaga ${max.h} %, vjetar ${max.w} km/h${max.r ? ', kiša ' + br(max.r, 1) + ' mm' : ''}</span><p>${SAVJET[km]}</p></div>
+    const red = mojih().sort((a, b) => ((zaDan(b, d) || {}).fwi || 0) - ((zaDan(a, d) || {}).fwi || 0)), max = zaDan(red[0], d), km = klasa(max.fwi), k0 = KLASE[km];
+    el.innerHTML = `<div class="pfw-gl" style="--c:${k0.boja}"><small>${imeDana(d)} ${red.length > 1 ? ' · najviša ' + USFOpc.gdje() : ''}</small><b>${k0.naziv}</b><span>${esc(red[0].ime)} · FWI ${br(max.fwi, 1)} · ${br(max.t)} °C, vlaga ${max.h} %, vjetar ${max.w} km/h${max.r ? ', kiša ' + br(max.r, 1) + ' mm' : ''}</span><p>${SAVJET[km]}</p></div>
       <div class="pfw-tab"><table><tr><th></th>${l.map(q => `<th class="${q === d ? 'on' : ''}"><button onclick="USFOpasnost.dan('${q}')">${imeDana(q)}</button></th>`).join('')}</tr>
         ${red.map(o => `<tr><td>${esc(o.ime)}</td>${l.map(q => { const x = zaDan(o, q); return x ? `<td class="${q === d ? 'on' : ''}"><i style="background:${KLASE[klasa(x.fwi)].boja}" title="${KLASE[klasa(x.fwi)].naziv}">${br(x.fwi)}</i></td>` : '<td>–</td>'; }).join('')}</tr>`).join('')}</table></div>
       <div class="pfw-leg">${KLASE.map((k, i) => `<label class="lk-r${KL.vidi('fwi', i) ? '' : ' isk'}">${KL.kv('fwi', i, k.naziv)}<i style="background:${k.boja}"></i>${k.naziv} <small>${i ? '≥ ' + br(KLASE[i - 1].do) : '< 5'}</small></label>`).join('')}</div>
@@ -145,8 +146,8 @@
   async function napravi(d) {
     if (!map.getPane('pozFwiPane')) { map.createPane('pozFwiPane'); map.getPane('pozFwiPane').style.zIndex = '396'; map.getPane('pozFwiPane').style.pointerEvents = 'none'; }
     const g = await opcine(), po = new Map(podaci.opc.map(o => [o.ime, zaDan(o, d)])), grp = L.layerGroup(); if (sloj) map.removeLayer(sloj);
-    L.geoJSON(g, { style: f => { const x = po.get(f.properties.ime), v = !x || KL.vidi('fwi', klasa(x.fwi)); return { pane: 'pozFwiPane', color: '#0b1220', weight: 1.5, opacity: v ? 1 : .35, fill: v, fillColor: x ? KLASE[klasa(x.fwi)].boja : '#64748b', fillOpacity: 0.42, interactive: false }; } }).addTo(grp);
-    podaci.opc.forEach(o => { const x = zaDan(o, d); if (x && KL.vidi('fwi', klasa(x.fwi))) L.marker([o.la, o.lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: map.getZoom() < 10 ? `<div class="pfw-oz sit" style="--c:${KLASE[klasa(x.fwi)].boja}">${br(x.fwi)}</div>` : `<div class="pfw-oz" style="--c:${KLASE[klasa(x.fwi)].boja}"><b>${esc(o.ime)}</b>${KLASE[klasa(x.fwi)].naziv} · ${br(x.fwi)}</div>` }) }).addTo(grp); });
+    L.geoJSON(g, { filter: f => USFOpc.ima(f.properties.ime), style: f => { const x = po.get(f.properties.ime), v = !x || KL.vidi('fwi', klasa(x.fwi)); return { pane: 'pozFwiPane', color: '#0b1220', weight: 1.5, opacity: v ? 1 : .35, fill: v, fillColor: x ? KLASE[klasa(x.fwi)].boja : '#64748b', fillOpacity: 0.42, interactive: false }; } }).addTo(grp);
+    mojih().forEach(o => { const x = zaDan(o, d); if (x && KL.vidi('fwi', klasa(x.fwi))) L.marker([o.la, o.lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: map.getZoom() < 10 ? `<div class="pfw-oz sit" style="--c:${KLASE[klasa(x.fwi)].boja}">${br(x.fwi)}</div>` : `<div class="pfw-oz" style="--c:${KLASE[klasa(x.fwi)].boja}"><b>${esc(o.ime)}</b>${KLASE[klasa(x.fwi)].naziv} · ${br(x.fwi)}</div>` }) }).addTo(grp); });
     sloj = grp.addTo(map);
   }
   // Uključi/ugasi iz brzog panela: učita podatke ako treba, karta ostaje gdje jeste
@@ -160,8 +161,9 @@
     if (!on) { if (sloj) map.removeLayer(sloj); sloj = null; render(); return; }
     const l = dani(); if (!l.length) { showToast('⚠ Opasnost još nije učitana'); return; }
     try { await napravi(l.includes(izDan) ? izDan : l[0]); } catch (e) { showToast('⚠ ' + e.message); return; }
-    render(); switchMainTab('karta'); map.fitBounds([[44.25, 15.73], [45.23, 16.90]]);
+    render(); switchMainTab('karta'); map.fitBounds(USFOpc.okvir());
   }
+  window.addEventListener('usf-opcine', () => { render(); crtaj(); });
   map.on('zoomend', () => { if (sloj) crtaj(); }); // sitan zum: samo broj, bliže: naziv i klasa
   function dan(d) { izDan = d; render(); crtaj(); }
 

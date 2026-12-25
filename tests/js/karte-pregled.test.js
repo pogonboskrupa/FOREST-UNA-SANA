@@ -7,7 +7,7 @@ for (const t of ['div', 'section', 'details', 'button', 'label']) assert.strictE
 // pretraga
 const uzmi = (a, b) => H.slice(H.indexOf(a), H.indexOf(b)), O = (n, o, s) => ({ _kmlName: n, _kmlExtData: { ODJEL: o, ODSJEK: s, HA: '12,4', GODINA: '2021', usf_stil: 'x9' } });
 const S = [{ name: 'Granice taksacije 2021.kml', o: [O('120', '120', 'a'), O('p1', '12', 'b'), O('p2', '12', 'a'), O('p3', '7', 'a')] }, { name: 'Vlake Grmeč.kml', o: [{ _kmlName: 'Čorkova uvala', _kmlExtData: {} }] }];
-const f = new Function('kmlLs', '_kmlObjekti', '_odjelOznaka', uzmi('const _kmlNorm = ', '// Svaka riječ upita') + uzmi('function _kmlPogodak(', 'function _kmlTraziHtml(') + 'return _kmlNadji;')(S, k => k.o, (l, r) => l._kmlExtData.ODJEL ? l._kmlExtData.ODJEL + ' · ' + l._kmlExtData.ODSJEK : r);
+const f = new Function('kmlLs', '_kmlObjekti', '_odjelOznaka', 'const _kmlVanOpcina = () => false;' + uzmi('const _kmlNorm = ', '// Svaka riječ upita') + uzmi('function _kmlPogodak(', 'function _kmlTraziHtml(') + 'return _kmlNadji;')(S, k => k.o, (l, r) => l._kmlExtData.ODJEL ? l._kmlExtData.ODJEL + ' · ' + l._kmlExtData.ODSJEK : r);
 const n = (q, m = 25) => f(q, m).nadjeno.map(x => x.l._kmlName);
 assert.deepStrictEqual(n('12 a'), ['p2'], 'broj i slovo iz dva polja'); assert.deepStrictEqual(n('odjel 12 b'), ['p1']); assert.deepStrictEqual(n('a 12'), ['p2']);
 assert.deepStrictEqual(n('12').slice(0, 2).sort(), ['p1', 'p2'], 'tačan broj odjela ispred površine 12,4 i odjela 120'); assert(n('12').includes('120'));

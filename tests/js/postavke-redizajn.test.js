@@ -10,7 +10,7 @@ SEK.forEach(k => {
   assert(m && /class="set-ik"><svg/.test(m[1]) && m[1].includes(`<small id="set-sz-${k}">`), 'sekcija s ikonom i stanjem: ' + k);
   assert(new RegExp(`  s\\('${k}', `).test(H) || H.includes(` s('${k}', `), 'stanje se računa: ' + k);
 });
-assert.strictEqual((P.match(/<div class="set-okvir">/g) || []).length, 4); assert.strictEqual((P.match(/<div[\s>]/g) || []).length, (P.match(/<\/div>/g) || []).length, 'div-ovi zatvoreni');
+assert.strictEqual((P.match(/<div class="set-okvir">/g) || []).length, 5); assert.strictEqual((P.match(/<div[\s>]/g) || []).length, (P.match(/<\/div>/g) || []).length, 'div-ovi zatvoreni');
 const iProfil = P.indexOf('id="set-profil"'), iDno = P.indexOf('id="set-korisnik-dno"'), iNapr = P.indexOf('id="set-s-napredno"'), iApp = P.indexOf('class="set-app"');
 assert(iApp > 0 && iNapr > 0 && iProfil > iNapr && iDno > iProfil, 'korisnik na dnu taba'); assert(P.slice(iProfil).indexOf('id="set-s-') === -1, 'poslije korisnika nema sekcija');
 // kopija
