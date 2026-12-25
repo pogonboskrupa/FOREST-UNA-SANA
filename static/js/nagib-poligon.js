@@ -672,11 +672,13 @@ body.razmjera-sitna .np-sv-lbl { display:none; }
       { t: '○ Sakrij', on: `npSv('sakrij','${z.id}')` }
     ] });
   }
+  window.npSvStavke = () => svCitaj().filter(z => Array.isArray(z.ring) && z.ring.length >= 3).map(z => ({ id: z.id, naziv: z.naziv, vid: z.naKarti !== false, ring: z.ring, ha: z.ha }));
   window.npSv = (a, id) => {
     const list = svCitaj(), z = list.find(x => x.id === id); if (!z) return;
     map.closePopup();
     if (a === 'otvori') pocni(z.ring, z.naziv, z);
     else if (a === 'csv') csvIz(z.naziv, z.linije || []);
+    else if (a === 'prikaz') { z.naKarti = z.naKarti === false; if (svPisi(list)) { npRenderLista(); svCrtaj(); } }
     else if (a === 'sakrij') { z.naKarti = false; if (svPisi(list)) { npRenderLista(); svCrtaj(); } }
   };
   if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor((ll, kp) => svCitaj().filter(z => z.naKarti !== false && Array.isArray(z.ring) && z.ring.length >= 3 && !(stanje && stanje.sid === z.id)).map(z => {

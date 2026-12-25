@@ -157,7 +157,8 @@ async function _odjeliUcitajUgradjene() {
     let s = null; try { s = JSON.parse(localStorage.getItem('usf_stil_ugradjeno') || 'null'); } catch (e) {} // stil iz Editora slojeva
     const col = (s && s.col) || '#e2e8f0', grp = pkml(doc, col, undefined, s && s.stil);
     grp.addTo(map);
-    kmlLs.push({ id: 'kml_odjeli_ugradjeno', name: 'Odjeli (ugrađeno)', grp, col, stil: s && s.stil, vis: true, _ugradjeno: true });
+    const uk = { id: 'kml_odjeli_ugradjeno', name: 'Odjeli (ugrađeno)', grp, col, stil: s && s.stil, vis: true, _ugradjeno: true };
+    kmlLs.push(uk); if (typeof _kmlPrimijeniPrikaz === 'function') _kmlPrimijeniPrikaz(uk);
     _kmlRegRender();
   } catch (e) {}
 }

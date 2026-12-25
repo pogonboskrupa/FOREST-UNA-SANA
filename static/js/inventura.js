@@ -606,6 +606,7 @@
       }
       crtaj(); render(); numTraka();
     },
+    stavke: () => S.skupovi.map(s => ({ id: s.id, naziv: s.naziv, vid: s.vis !== false && S.vid !== false, tacke: s.tacke })),
     zum: id => zumSkup(id, true),
     vidljiv(id, on) { const s = S.skupovi.find(x => x.id === id); if (!s) return; s.vis = !!on; if (!on && aktivni && s.tacke.some(t => t.id === aktivni)) zavrsi(); pisi(); crtaj(); render(); },
     sklopi(id) { otvoren[id] = !otvoren[id]; render(); },

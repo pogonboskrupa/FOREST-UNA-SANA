@@ -108,7 +108,8 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
   -webkit-tap-highlight-color:transparent; transition:transform .32s var(--ease-spring);
 }
 #layer-btn:active { transform:scale(.92); }
-#tem-x { position:fixed; top:calc(60px + env(safe-area-inset-top)); right:12px; z-index:495; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; padding:0; cursor:pointer; color:#fca5a5 !important; -webkit-tap-highlight-color:transparent; }
+#ozn-btn { position:fixed; top:calc(68px + env(safe-area-inset-top)); right:12px; z-index:495; width:48px; height:48px; display:grid; place-items:center; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#tem-x { position:fixed; top:calc(124px + env(safe-area-inset-top)); right:12px; z-index:495; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; padding:0; cursor:pointer; color:#fca5a5 !important; -webkit-tap-highlight-color:transparent; }
 #tem-x[hidden] { display:none; }
 #tem-x:active { transform:scale(.92); }
 #layer-switch {
@@ -1359,7 +1360,7 @@ html.desk .usf-panel .up-body::-webkit-scrollbar-thumb { background: #1f3b2d; bo
 .wb-dat { display:block; margin:8px 0; font-size:12px; color:#cbd5e1; } .wb-dat select { display:block; width:100%; margin-top:4px; padding:11px; border-radius:11px; border:1px solid #475569; background:#0f1f17; color:#f1f5f9; font:700 14px system-ui; } .wb-dat small { display:block; margin-top:3px; color:#94a3b8; font-size:11px; }
 </style>
 <style>
-#poz-legends { position:fixed; top:calc(112px + env(safe-area-inset-top)); right:8px; z-index:490; width:210px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 150px); overflow:auto; background:#0f172a; border:1px solid #475569; border-radius:12px; }
+#poz-legends { position:fixed; top:calc(180px + env(safe-area-inset-top)); right:8px; z-index:490; width:210px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 270px); overflow:auto; background:#0f172a; border:1px solid #475569; border-radius:12px; }
 #poz-legends[hidden], body.pop-open #poz-legends { display:none; }
 #poz-legends #poz-opoz-legend, #poz-legends #poz-god-legend { position:static !important; max-width:none !important; border:0 !important; pointer-events:auto !important; }
 #poz-legend-handle { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; cursor:move; touch-action:none; color:#e2e8f0; font-size:12px; }
@@ -2232,7 +2233,7 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !important; }
 
 /* ── Dugmad na mapi — dizajn (v4.8.0): staklo s unutrašnjim sjajem, jedan jezik za zoom / slojeve / lokaciju ─────────── */
-#layer-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill {
+#layer-btn, #ozn-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill {
   border: 1px solid rgba(255,255,255,.13);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.45);
 }
@@ -2257,7 +2258,7 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 @media (prefers-reduced-motion: reduce) { #ab-loc.active::after { animation:none; } }
 
 /* ── Redizajn dugmadi na mapi (v4.9.0): okrugli oblik, kapsula za zoom, glavno dugme lokacije s dvostrukim prstenom ───── */
-#layer-btn, #tem-x, #ab-loc { border-radius: min(calc(var(--btn-r,26px) + 6px), 50%); }
+#layer-btn, #ozn-btn, #tem-x, #ab-loc { border-radius: min(calc(var(--btn-r,26px) + 6px), 50%); }
 #layer-btn { width:50px; height:50px; font-size:21px; }
 #tem-x { width:48px; height:48px; }
 #zoom-grp { width:54px; border-radius: min(calc(var(--btn-r,26px) + 6px), 27px); }
@@ -2267,10 +2268,10 @@ html.lite .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !importan
 #ab-loc svg { width:28px; height:28px; stroke-width:2.3; }
 #ab-loc.active { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(74,222,128,.28), 0 12px 26px rgba(5,46,22,.55); }
 #ab-loc.active::after { inset:-8px; border-width:2px; border-radius:inherit; }
-#layer-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(0,0,0,.28), 0 8px 18px rgba(0,0,0,.4); }
+#layer-btn, #ozn-btn, #tem-x, #zoom-grp, #ab-loc, .fab-pill { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(0,0,0,.28), 0 8px 18px rgba(0,0,0,.4); }
 #ab-loc { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 5px rgba(var(--ui-bg,12,30,22),.35), 0 10px 24px rgba(0,0,0,.42); }
 #ab-loc.active { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(74,222,128,.28), 0 12px 26px rgba(5,46,22,.55); }
-#layer-btn:active, #tem-x:active, #zoom-grp button:active { box-shadow: inset 0 0 0 2px rgba(74,222,128,.55); }
+#layer-btn:active, #ozn-btn:active, #tem-x:active, #zoom-grp button:active { box-shadow: inset 0 0 0 2px rgba(74,222,128,.55); }
 #map-fabs { gap:14px; }
 /* ── 3D teren — sekcija u Meniju (v5.1.0) ── */
 .t3p-hero { display:flex; gap:12px; align-items:center; padding:14px; border-radius:18px; background:linear-gradient(145deg,rgba(56,189,248,.18),rgba(0,0,0,.22)); border:1px solid rgba(56,189,248,.32); margin-bottom:4px; }
@@ -2509,6 +2510,16 @@ body.t3-izbor #map { cursor:crosshair; }
 .pk-ramp { display:flex; align-items:center; gap:8px; margin-top:10px; color:#a7bfb2; font-size:12px; } .pk-ramp div { flex:1; height:10px; border-radius:5px; }
 .pk-chk { cursor:pointer; } .pk-prag { align-items:center; gap:9px; padding:0 14px 12px; color:#cbd5e1; font-size:13px; } .pk-prag button { min-height:44px; margin-left:auto; padding:0 13px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 12.5px system-ui; } #susenje-panel .sum-proj-card { margin:0 12px 12px; }
 .pk-kes #sus-kes-stat { margin-top:8px; } .pk-ozn { display:grid; place-items:center; border-radius:50%; background:#0f1c16; border:2px solid #fff; color:#86efac; font-size:13px; font-weight:800; }
+/* Oznake: lista svega na karti (static/js/oznake-lista.js) */
+#ozn-btn.on { color:#052e16 !important; background:#4ade80 !important; }
+#ozn-list { position:fixed; left:0; right:0; bottom:var(--ozn-b,76px); z-index:492; display:none; flex-direction:column; max-width:680px; margin:0 auto; height:calc(50dvh - var(--ozn-b,76px) - 18px); background:#0f1d16; border:1px solid #2b4637; border-width:1px 0 0; border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.45); color:#e2f0e8; } #ozn-list.show { display:flex; } #ozn-list.vis { height:calc(100dvh - var(--ozn-b,76px) - 124px); }
+body.ozn-on #zoom-grp, body.ozn-on #map-fabs { display:none; } html.desk body.ozn-on #zoom-grp, html.desk body.ozn-on #map-fabs { display:flex; }
+html.desk #ozn-list { margin:0; left:auto; right:84px; top:14px; bottom:calc(var(--ozn-b,76px) + 14px); width:372px; height:auto; border-width:1px; border-radius:18px; }
+#ozn-list header { display:flex; align-items:center; gap:8px; padding:10px 10px 8px 16px; } #ozn-list header div { flex:1; min-width:0; } #ozn-list header b { display:block; font-size:16.5px; color:#f0fdf4; } #ozn-list header small { font-size:12px; color:#a3b8ad; } #ozn-list header button { width:42px; height:42px; border-radius:12px; border:1px solid #2b4637; background:#14241c; color:#e2f0e8; font-size:15px; cursor:pointer; } html.desk #ozn-list .oz-rasiri { display:none; }
+.oz-fil { display:flex; gap:7px; padding:0 12px 9px; overflow-x:auto; scrollbar-width:none; } .oz-fil::-webkit-scrollbar { display:none; } .oz-fil button, .oz-fil select { flex:none; min-height:38px; padding:0 12px; border-radius:11px; border:1px solid #2b4637; background:#14241c; color:#c3d6cb; font:600 13px system-ui; cursor:pointer; } .oz-fil .on { background:#16a34a; border-color:#16a34a; color:#fff; }
+.oz-tr { margin:0 12px 9px; min-height:42px; padding:0 12px; border-radius:11px; border:1px solid #2b4637; background:#14241c; color:#f0fdf4; font:500 15px system-ui; } #ozn-list:not(.vis) .oz-tr { display:none; } html.desk #ozn-list .oz-tr { display:block; }
+#oz-red { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid #22382c; } .oz-r { display:flex; align-items:center; border-bottom:1px solid #1c3026; } .oz-r > button { border:0; background:none; color:inherit; cursor:pointer; font:inherit; } .oz-i { flex:1; min-width:0; display:flex; align-items:center; gap:11px; min-height:56px; padding:6px 4px 6px 14px; text-align:left; } .oz-i svg { flex:none; width:22px; height:22px; } .oz-i span { min-width:0; } .oz-i b, .oz-i small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .oz-i b { font-size:14.5px; color:#f0fdf4; } .oz-i small { font-size:12px; color:#a3b8ad; } .oz-r.skr .oz-i { opacity:.62; } .oz-d { flex:none; font-size:12.5px; font-weight:650; color:#cfe3d8; font-variant-numeric:tabular-nums; } .oz-k { width:46px; height:56px; font-size:16px !important; } .oz-k svg { width:21px; height:21px; } .oz-k.off { color:#fca5a5 !important; } .oz-nap { padding:9px 16px; color:#a3b8ad; font-size:13.5px; } .oz-jos { display:block; width:calc(100% - 24px); margin:10px 12px; min-height:44px; border-radius:12px; border:1px solid #2b4637; background:#14241c; color:#e2f0e8; font:650 14px system-ui; cursor:pointer; }
+#ozn-kriz { position:fixed; z-index:488; width:26px; height:26px; margin:-13px 0 0 -13px; pointer-events:none; display:none; } #ozn-kriz.show { display:block; } .ul-objst { grid-column:1 / -1; box-sizing:border-box; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:40px; margin-top:8px; padding:0 12px; border-radius:11px; border:1px solid #57461c; background:#241d0e; color:#fde68a; font:500 13px system-ui; cursor:pointer; }
 /* Štampa trase (static/js/put-stampa.js) */
 #rd-print { position:fixed; inset:0; z-index:1250; display:none; flex-direction:column; background:#0d1813; color:#e2f0e8; } #rd-print.show { display:flex; } #rd-print header { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom:1px solid #274034; } #rd-print header div { flex:1; min-width:0; } #rd-print header b { display:block; font-size:18px; color:#f0fdf4; } #rd-print header small { color:#a3b8ad; font-size:12.5px; }
 .rp-t { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:14px; } .rp-opc { display:grid; gap:13px; max-width:560px; margin:0 auto 18px; } .rp-p { display:grid; gap:5px; color:#a7bfb2; font-size:12.5px; font-weight:650; } .rp-p input, .rp-g select { min-height:46px; box-sizing:border-box; width:100%; padding:0 12px; border-radius:12px; border:1px solid #2b4637; background:#14241c; color:#f0fdf4; font:600 15px system-ui; }
@@ -2624,6 +2635,7 @@ body.t3-izbor #map { cursor:crosshair; }
 </div>
 
 <div id="layer-switch"></div>
+<button id="ozn-btn" class="map-ctl" onclick="USFOznake.prebaci()" title="Oznake na karti" aria-label="Oznake: sve što je na karti ili sakriveno, najbliže centru prvo"><svg viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10"/><circle cx="5" cy="6" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="5" cy="18" r="1.7"/></svg></button>
 <!-- ✕ ispod 🗂: gasi slojeve Šumarstva i Sušenja-potkornjaka → vidi se učitana offline karta -->
 <button id="tem-x" class="map-ctl" hidden onclick="_tematskiIskljuci()" title="Isključi slojeve praćenja šume" aria-label="Isključi slojeve praćenja šume (šumarstvo, sušenje, klima, požari)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
@@ -6116,7 +6128,7 @@ function _msrDrawAllSaved() {
   _msrPinLayer.clearLayers();
   if (_razmjeraSkriva('mjerenja')) return; // Postavke → Prikaz po razmjeri
   _msrRegistry.forEach(m => {
-    if (m.id === _mqmId) return;
+    if (m.id === _mqmId || m.vis === false) return;
     if (!m.pts || m.pts.length < 2) return;
     const color = m.color || '#fbbf24';
     const mode = m.mode || 'dist';
@@ -6269,8 +6281,10 @@ function _msrFiltriraj(v) { _msrFilt = v; _msrRegRender(); }
 function _msrSortiraj(v) { _msrSort = v; _msrRegKartice(); }
 function _msrTrazi(v) { _msrQ = v; _msrRegKartice(); }
 // „Na karti”: samo pogled i kartica mjerenja — bez ulaska u izmjenu (za to je „Uredi”).
+function _msrVid(id, on) { const m = _msrRegistry.find(x => x.id === id); if (!m) return; if (on) delete m.vis; else m.vis = false; _msrRegSave(); _msrDrawAllSaved(); _msrRegRender(); }
 function _msrRegPogled(id) {
   const m = _msrRegistry.find(x => x.id === id); if (!m || !m.pts.length) return;
+  if (m.vis === false) _msrVid(id, true);
   closeMjerenjaPanel(); switchMainTab('karta');
   map.fitBounds(L.latLngBounds(m.pts.map(p => [p.lat, p.lng])), { padding: [60, 60], maxZoom: 18 });
   setTimeout(() => { try { _msrOpenPopupNa(m, map.getCenter()); } catch (e) {} }, 350);
@@ -6386,7 +6400,7 @@ _kartaKlikIzvor((ll, kp) => _tragRegistry.filter(t => t.visible !== false && t.p
   vrsta: 'linija', d: _pxDoLinije(kp, t.pts.map(p => L.latLng(p[0], p[1]))),
   otvori: at => { const line = _tragLayers[t.id]; if (line) line.openPopup(at); }
 })));
-_kartaKlikIzvor((ll, kp) => (_msrRegistry || []).filter(m => m.id !== _mqmId && m.pts && m.pts.length >= 2 && !_razmjeraSkriva('mjerenja')).map(m => {
+_kartaKlikIzvor((ll, kp) => (_msrRegistry || []).filter(m => m.id !== _mqmId && m.vis !== false && m.pts && m.pts.length >= 2 && !_razmjeraSkriva('mjerenja')).map(m => {
   const lls = m.pts.map(p => L.latLng(p.lat, p.lng)), pov = (m.mode || 'dist') === 'area' && lls.length >= 3;
   if (pov && _msrTackaUPoligonu(ll, m.pts)) return { vrsta: 'poligon', pov: _pxPovrsina(lls), otvori: at => _msrOpenPopupNa(m, at) };
   return { vrsta: 'linija', d: _pxDoLinije(kp, lls, pov), otvori: at => _msrOpenPopupNa(m, at) };
@@ -6394,10 +6408,10 @@ _kartaKlikIzvor((ll, kp) => (_msrRegistry || []).filter(m => m.id !== _mqmId && 
 _kartaKlikIzvor((ll, kp) => {
   const out = [], lp = map.latLngToLayerPoint(ll);
   kmlLs.forEach(k => {
-    if (!k || !k.grp || k.vis === false || !map.hasLayer(k.grp)) return;
+    if (!k || !k.grp || (!k._objSt && (k.vis === false || !map.hasLayer(k.grp)))) return;
     k.grp.eachLayer(function walk(l) {
       if (l.eachLayer && !l.getLatLngs && !l.getLatLng) { l.eachLayer(walk); return; }
-      if (l._kmlName === undefined) return;
+      if (l._kmlName === undefined || _kmlObjBezKlika(l) || !map.hasLayer(l)) return;
       const otvori = at => _kmlOpenPopup(l, at);
       if (l._kmlIsPoint || (!l.getLatLngs && l.getLatLng)) { out.push({ vrsta: 'tacka', d: kp.distanceTo(map.latLngToContainerPoint(l.getLatLng())), otvori }); return; }
       const lls = l.getLatLngs();
@@ -6556,7 +6570,7 @@ function _kmlTipLijeno(e) {
 // Jedan zajednički handler (layer = e.target) umjesto zatvaranja po objektu — manje memorije za velike slojeve.
 function _kmlKlik(e) {
   if (window._npHvataKlik || _msrOn || _kmlUred || _odsIzbor) return;
-  L.DomEvent.stopPropagation(e); const h = _kartaPogodak(e.latlng); if (h) h.otvori(e.latlng); else _kmlOpenPopup(e.target._kmlSloj || e.target, e.latlng);
+  L.DomEvent.stopPropagation(e); const h = _kartaPogodak(e.latlng); const l = e.target._kmlSloj || e.target; if (h) h.otvori(e.latlng); else if (!_kmlObjBezKlika(l)) _kmlOpenPopup(l, e.latlng);
 }
 function _bindKmlPopup(layer) {
   const onClick = _kmlKlik;
@@ -6588,6 +6602,7 @@ function _kmlPopupHtml(layer) {
     else if (layer.getLatLngs && !layer._kmlIsPolygon) { const l = layer.getLatLngs().flat(3); let d = 0; for (let i = 1; i < l.length; i++) d += l[i - 1].distanceTo(l[i]); redovi.unshift(['Dužina', d >= 1000 ? (d / 1000).toFixed(2) + ' km' : Math.round(d) + ' m']); }
   } catch(e) {}
   const dugmad = [];
+  if (layer._kmlIsPolygon && sloj) dugmad.push({ t: _okoDugme(!!map.hasLayer(layer)), on: `_kmlObjSakrij(${id})` }, { t: _kmlObjBezKlika(layer) ? '👆 Uključi klik' : '🚫 Isključi klik', on: `_kmlObjKlik(${id})` });
   if (layer._kmlIsPolygon && sloj && !sloj._ugradjeno) dugmad.push({ t: '📝 Atributi', on: `_kmlAtribUredi(${id})`, v: 'glavno' });
   if (layer._kmlIsPolygon && typeof npIzKml === 'function') dugmad.push({ t: '📐 Nagib poligona', on: `npIzKml(${id})`, v: 'glavno' });
   if (layer._kmlIsPolygon && window.USFSjek) dugmad.push({ t: '🪓 Sjekačke linije', on: `USFSjek.izKljuca('k:${id}')` });
@@ -7002,8 +7017,98 @@ function _kmlJeServerski(k) {
   return !!k._ugradjeno || _kmlJePoligonski(k.name) || _kmlServerLista().some(z => _kmlServerImena(z).includes(k.name));
 }
 function _kmlPrimijeniPrikaz(k) {
-  try { if (_kmlNaKarti(k) && !_razmjeraSkriva('kml')) { if (!map.hasLayer(k.grp)) k.grp.addTo(map); } else if (map.hasLayer(k.grp)) map.removeLayer(k.grp); } catch(e) {}
+  try {
+    _kmlObjVezi(k);
+    const skr = _razmjeraSkriva('kml'), na = _kmlNaKarti(k) && !skr;
+    if (na) { if (!map.hasLayer(k.grp)) k.grp.addTo(map); } else if (map.hasLayer(k.grp)) map.removeLayer(k.grp);
+    if (k._objSt) _kmlObjekti(k).forEach(l => { // pojedinačno sakriveni / prikazani objekti
+      const st = l._kmlSt || '', treba = !skr && (na ? !st.includes('s') : st.includes('p'));
+      if (treba !== map.hasLayer(l)) treba ? map.addLayer(l) : map.removeLayer(l);
+    });
+  } catch(e) {}
 }
+// ── Stanje pojedinog KML objekta (localStorage usf_kml_obj: sloj → ključ → oznake) ──
+// 's' = sakriven i kad je sloj na karti, 'p' = prikazan i kad sloj nije na karti, 'k' = bez klika. Ne ide u KML: to je lični prikaz,
+// a serverski i ugrađeni slojevi se ne mijenjaju. Ključ je položaj oblika, pa stanje preživi osvježavanje sloja i brisanje susjeda.
+const _KML_OBJ_KEY = 'usf_kml_obj';
+let _kmlObjSve = {}; try { _kmlObjSve = JSON.parse(localStorage.getItem(_KML_OBJ_KEY) || '{}') || {}; } catch(e) {}
+function _kmlObjKljuc(l) {
+  const c = l.getBounds ? l.getBounds().getCenter() : l.getLatLng(), n = l.getLatLngs ? l.getLatLngs().flat(3).length : 1;
+  return (l._kmlIsPolygon ? 'P' : l._kmlIsPoint ? 'T' : 'L') + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ':' + n;
+}
+function _kmlObjVezi(k) {
+  if (k._objGrp === k.grp) return;
+  k._objGrp = k.grp; const m = _kmlObjSve[k.name]; k._objSt = !!m && Object.keys(m).length > 0;
+  if (k._objSt) _kmlObjekti(k).forEach(l => { l._kmlSt = m[_kmlObjKljuc(l)] || ''; });
+}
+function _kmlObjPisi() { try { localStorage.setItem(_KML_OBJ_KEY, JSON.stringify(_kmlObjSve)); } catch(e) { showToast('⚠ Izbor nije sačuvan (memorija puna)'); } }
+function _kmlObjPostavi(k, l, dodaj, skini) {
+  _kmlObjVezi(k);
+  const st = [...new Set([...(l._kmlSt || '')].filter(c => !skini.includes(c)).concat([...dodaj]))].join(''), m = _kmlObjSve[k.name] || (_kmlObjSve[k.name] = {}), kl = _kmlObjKljuc(l);
+  l._kmlSt = st; if (st) m[kl] = st; else delete m[kl];
+  if (!Object.keys(m).length) delete _kmlObjSve[k.name];
+  _kmlObjPisi(); k._objSt = true; _kmlPrimijeniPrikaz(k); k._objSt = !!_kmlObjSve[k.name];
+  _oznOsvjezi(); if (document.getElementById('ucitajkml-panel')?.classList.contains('show')) _kmlRegRender(); if (window.USFOznake) USFOznake.osvjezi();
+}
+const _kmlObjBezKlika = l => (l._kmlSt || '').includes('k');
+const _kmlObjUkljucen = (k, l) => _kmlNaKarti(k) ? !(l._kmlSt || '').includes('s') : (l._kmlSt || '').includes('p');
+function _kmlObjVid(k, l, on) { _kmlNaKarti(k) ? _kmlObjPostavi(k, l, on ? '' : 's', on ? 's' : 'p') : _kmlObjPostavi(k, l, on ? 'p' : '', on ? 's' : 'p'); }
+const _kmlObjIme = l => (l._kmlIsPolygon && typeof _odjelOznaka === 'function' ? _odjelOznaka(l, l._kmlName || '') : l._kmlName) || '(bez imena)';
+function _kmlObjSakrij(id) { // dugme u kartici poligona
+  const r = _kmlPoStampu(id); if (!r) return; const on = !map.hasLayer(r.l);
+  map.closePopup(); _kmlObjVid(r.k, r.l, on);
+  showToast(on ? '👁 Prikazano: ' + _kmlObjIme(r.l) : '🙈 Sakriveno: ' + _kmlObjIme(r.l) + ' — vraćaš ga dugmetom Oznake (desno gore)');
+}
+function _kmlObjKlik(id) {
+  const r = _kmlPoStampu(id); if (!r) return; const bio = _kmlObjBezKlika(r.l);
+  map.closePopup(); _kmlObjPostavi(r.k, r.l, bio ? '' : 'k', bio ? 'k' : '');
+  showToast(bio ? '👆 Klik uključen: ' + _kmlObjIme(r.l) : '🚫 Klik isključen: ' + _kmlObjIme(r.l) + ' — dugo pritisni poligon da ga vratiš');
+}
+// Sklanja prikaz i pojedinačno prikazane objekte sloja (prije zamjene ili brisanja grupe)
+function _kmlSkini(k) { try { map.removeLayer(k.grp); if (k._objSt) _kmlObjekti(k).forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); }); } catch(e) {} }
+function _kmlObjBroj(k) { _kmlObjVezi(k); const v = Object.values(_kmlObjSve[k.name] || {}); return { s: v.filter(x => x.includes('s')).length, p: v.filter(x => x.includes('p')).length, k: v.filter(x => x.includes('k')).length }; }
+function _kmlObjSveVrati(id) {
+  const k = kmlLs.find(x => x.id === id); if (!k) return;
+  delete _kmlObjSve[k.name]; _kmlObjPisi(); _kmlSkini(k); _kmlObjekti(k).forEach(l => { l._kmlSt = ''; }); k._objSt = false;
+  _kmlPrimijeniPrikaz(k); _kmlRegRender(); if (window.USFOznake) USFOznake.osvjezi(); showToast('Vraćeno: svi objekti sloja kao na početku');
+}
+// Sakriven je cijeli sloj ⇒ i ono što je iz njega pojedinačno prikazano
+function _kmlObjBezP(k) {
+  const m = _kmlObjSve[k.name]; if (!m || k.vis !== false) return;
+  _kmlObjekti(k).forEach(l => { if ((l._kmlSt || '').includes('p')) { l._kmlSt = l._kmlSt.replace('p', ''); if (map.hasLayer(l)) map.removeLayer(l); } });
+  Object.keys(m).forEach(x => { m[x] = m[x].replace('p', ''); if (!m[x]) delete m[x]; }); if (!Object.keys(m).length) delete _kmlObjSve[k.name];
+  _kmlObjPisi();
+}
+// Najmanji KML poligon pod prstom, i onaj kojem je klik isključen
+function _kmlPoligonPod(ll) {
+  let naj = null, np = Infinity;
+  kmlLs.forEach(k => { if (!k || !k.grp) return; _kmlObjekti(k).forEach(l => {
+    if (!l._kmlIsPolygon || !map.hasLayer(l) || !l.getBounds().contains(ll)) return;
+    const pr = _kmlPrsten(l); if (!_msrTackaUPoligonu(ll, pr)) return;
+    const a = _pxPovrsina(pr); if (a < np) { np = a; naj = l; }
+  }); });
+  return naj;
+}
+// Dugo držanje na poligonu isključi/uključi klik. Ne važi dok neki alat koristi dodire po karti ni dok je kartica otvorena.
+(() => {
+  const c = map.getContainer(); let t = 0, p0 = null, guta = 0;
+  const kraj = () => { clearTimeout(t); t = 0; p0 = null; };
+  const zauzeto = () => _msrOn || window._npHvataKlik || _kmlUred || _odsIzbor || _rdEd || c.style.cursor === 'crosshair' || document.querySelector('.leaflet-popup') ||
+    ['his-izb', 't3-izb', 'sl-izb', 'sl-crt', 'sl-ured', 'pr-crt', 'inv-num', 'inv-sel'].some(id => document.getElementById(id)?.getClientRects().length);
+  c.addEventListener('pointerdown', e => {
+    kraj(); if (!e.isPrimary || e.button > 0 || !kmlLs.length || zauzeto() || e.target.closest('.leaflet-control, .leaflet-marker-icon, button')) return;
+    p0 = { x: e.clientX, y: e.clientY };
+    t = setTimeout(() => {
+      const r = c.getBoundingClientRect(), l = _kmlPoligonPod(map.containerPointToLatLng([p0.x - r.left, p0.y - r.top])); kraj(); if (!l) return;
+      guta = Date.now() + 5000; try { navigator.vibrate && navigator.vibrate(35); } catch(x) {}
+      _kmlObjKlik(L.stamp(l));
+    }, 650);
+  }, true);
+  window.addEventListener('pointermove', e => { if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 10) kraj(); }, true);
+  ['pointerup', 'pointercancel'].forEach(x => window.addEventListener(x, () => { kraj(); if (guta) guta = Math.min(guta, Date.now() + 400); }, true)); // dodir koji slijedi poslije držanja nije klik
+  c.addEventListener('click', e => { if (Date.now() < guta) { e.stopImmediatePropagation(); e.preventDefault(); } guta = 0; }, true);
+  c.addEventListener('contextmenu', e => { if (p0 && e.pointerType !== 'mouse') e.preventDefault(); }, true);
+})();
 // Granice odjela kad se prikažu na karti: ako stil nije mijenjan (zadani 2 px / 90 %), linija se zadebljava da je lako vidljiva.
 function _kmlGranicaIstakni(k) {
   const st = k.stil || {};
@@ -7056,7 +7161,7 @@ function _kmlToggle(id) {
   const k = kmlLs.find(x => x.id === id);
   if (!k) return;
   if (k.samoOdabir) { _kmlSamoOdabir(id, false); return; }
-  k.vis = !k.vis;
+  k.vis = !k.vis; _kmlObjBezP(k);
   _kmlPrimijeniPrikaz(k);
   _kmlSaveAllFromRegistry();
   _kmlRegRender();
@@ -7068,7 +7173,7 @@ async function _kmlDeleteConfirm(id) {
 function _kmlDelete(id) {
   const k = kmlLs.find(x => x.id === id);
   if (!k) return;
-  try { map.removeLayer(k.grp); } catch(e) {}
+  _kmlSkini(k); delete _kmlObjSve[k.name]; _kmlObjPisi();
   kmlLs = kmlLs.filter(x => x.id !== id);
   if (!kmlLs.some(x => x.name === k.name)) { _kmzObrisiSlike(k.name); _kmlIdb('readwrite', st => st.delete(k.name)).catch(() => {}); }
   _kmlMetaPisi(st => { delete st[k.name]; });
@@ -7269,7 +7374,7 @@ function _oznOsvjezi() {
     if (typeof map === 'undefined' || typeof kmlLs === 'undefined') return;
     if (!_oznGrp) _oznGrp = L.layerGroup();
     _oznGrp.clearLayers();
-    const aktivni = kmlLs.filter(k => k.vis !== false && map.hasLayer(k.grp) && _oznCfg(k).on);
+    const aktivni = kmlLs.filter(k => (k._objSt || (k.vis !== false && map.hasLayer(k.grp))) && _oznCfg(k).on);
     if (!aktivni.length || map.getZoom() < _OZN_MINZ) { if (map.hasLayer(_oznGrp)) map.removeLayer(_oznGrp); return; }
     if (!map.hasLayer(_oznGrp)) _oznGrp.addTo(map);
     const gr = map.getBounds().pad(0.05); let n = 0;
@@ -7277,6 +7382,7 @@ function _oznOsvjezi() {
       const c = _oznCfg(k);
       for (const l of _kmlObjekti(k)) {
         if (n >= _OZN_MAX) return;
+        if (!map.hasLayer(l)) continue;
         const t = _oznTekst(l, c); if (!t) continue;
         const ll = _oznTacka(l); if (!ll || !gr.contains(ll)) continue;
         L.marker(ll, { interactive: false, keyboard: false, pane: 'tragMsrLines', icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<span class="ozn${c.pozadina ? ' pozadina' : ''}" style="--c:${/^#[0-9a-f]{6}$/i.test(c.boja) ? c.boja : '#fff'};--s:${_OZN_VEL[c.vel] || 14}px">${_escHtml(t)}</span>` }) }).addTo(_oznGrp);
@@ -7326,7 +7432,7 @@ if (typeof document !== 'undefined') setTimeout(() => { try { map.on('moveend zo
 let _kmlFilt = 'svi';
 function _kmlFiltriraj(f) { _kmlFilt = f; _kmlRegRender(); }
 function _kmlSviVid(on) {
-  kmlLs.forEach(k => { if (k.samoOdabir) return; k.vis = on; _kmlPrimijeniPrikaz(k); });
+  kmlLs.forEach(k => { if (k.samoOdabir) return; k.vis = on; _kmlObjBezP(k); _kmlPrimijeniPrikaz(k); });
   _kmlSaveAllFromRegistry(); _kmlRegRender(); showToast(on ? '👁 Svi slojevi prikazani' : '🙈 Svi slojevi sakriveni');
 }
 // ── Grupisanje KML slojeva: ručno (🏷) ima prednost, inače po izvoru / nazivu / vrsti geometrije ──
@@ -7379,7 +7485,7 @@ function _kmlGrHeader(g, gi) {
 function _kmlGrSklopi(gi) { const g = _kmlGrTek[gi]; if (!g) return; const o = _grJ(_KMLGR_SKL, {}); o[g.id] = !_kmlGrSkl(g.id); _grP(_KMLGR_SKL, o); _kmlRegRender(); }
 function _kmlGrVid(gi, on) {
   const g = _kmlGrTek[gi]; if (!g) return;
-  g.slojevi.forEach(k => { if (k.samoOdabir) return; k.vis = on; _kmlPrimijeniPrikaz(k); });
+  g.slojevi.forEach(k => { if (k.samoOdabir) return; k.vis = on; _kmlObjBezP(k); _kmlPrimijeniPrikaz(k); });
   _kmlSaveAllFromRegistry(); _kmlRegRender(); showToast((on ? '👁 Prikazano: ' : '🙈 Sakriveno: ') + g.naziv);
 }
 function _kmlGrZoom(gi) {
@@ -7435,6 +7541,7 @@ function _kmlRegRender() {
     <div class="ul-info" onclick="_kmlZoom('${k.id}')"><b>${_escHtml(k.name)}<span class="ul-oznaka">${tip}</span></b><div class="ul-pills">${pills.map(p => `<em>${p}</em>`).join('') || '<em>bez geometrija</em>'}</div></div>
     <label class="ng-switch ul-sw" aria-label="Prikaži sloj na karti"><input type="checkbox" ${vid ? 'checked' : ''} onchange="${pol ? `_kmlSamoOdabir('${k.id}', !this.checked)` : `_kmlToggle('${k.id}')`}"><span></span></label>
     ${pol ? `<label class="ul-samo"><input type="checkbox" ${k.samoOdabir ? 'checked' : ''} onchange="_kmlSamoOdabir('${k.id}', this.checked)"> <b>Samo za odabir poligona</b><small>${k.samoOdabir ? 'Nije na karti — služi za izbor odjela/odsjeka (nagib, sjekačke linije, Primka). Uključi prekidač desno da se granice vide. Pri pokretanju opet „samo za odabir”.' : 'Granice su prikazane na karti dok radiš; pri sljedećem pokretanju opet „samo za odabir”.'}</small></label>` : ''}
+    ${(b => b.s + b.p + b.k ? `<button class="ul-objst" onclick="_kmlObjSveVrati('${k.id}')"><span>${[b.s && b.s + ' sakriveno', b.p && b.p + ' posebno prikazano', b.k && b.k + ' bez klika'].filter(Boolean).join(' · ')}</span><b>Vrati sve</b></button>` : '')(_kmlObjBroj(k))}
     <div class="ul-akc"><button class="glavno" onclick="_kmlZoom('${k.id}')">🔍 Prikaži na karti</button><button onclick="_kmlObjektiToggle('${k.id}')">${k._otvoren ? '▾' : '▸'} Objekti</button><button onclick="_kmlGrDodijeli('${k.id}')" aria-label="Grupa sloja" title="Grupa sloja">🏷</button>${k._ugradjeno ? '' : `<button onclick="_kmlIzvoz('${k.id}')" aria-label="Pošalji KML">📤</button><button class="brisi" onclick="_kmlDeleteConfirm('${k.id}')" aria-label="Ukloni sloj">🗑</button>`}</div>
     ${k._otvoren ? _kmlObjektiHtml(k) : ''}
   </div>`;
@@ -7506,7 +7613,7 @@ function _kmlPrimijeni(k, l, izmjena) {
 }
 function _kmlObnovi(k, txt) {
   const doc = _kmlParseDoc(txt), grp = pkml(doc, k.col, undefined, k.stil);
-  try { map.removeLayer(k.grp); } catch(e) {}
+  _kmlSkini(k);
   k.grp = grp; k._content = txt; k._stat = null; delete k._shp;
   _kmlPrimijeniPrikaz(k);
   _kmlSpremi(k.name, txt, k).then(ok => { if (!ok) showToast('⚠ Izmjena nije sačuvana lokalno (memorija puna?)'); });
@@ -7781,7 +7888,7 @@ function _kmlObjekatPrikazi(id) {
     } catch(e) {}
     return;
   }
-  if (r.k.vis === false) _kmlToggle(r.k.id);
+  if (!_kmlObjUkljucen(r.k, r.l)) _kmlObjVid(r.k, r.l, true);
   switchMainTab('karta');
   try {
     if (r.l.getBounds) { const b = r.l.getBounds(); map.fitBounds(b, { padding: [40, 40], maxZoom: 17 }); _kmlOpenPopup(r.l, b.getCenter()); }
@@ -8090,7 +8197,7 @@ function _khSrvRed(k, z, kljuc) {
 }
 // „Sakrij sve / Prikaži sve” u zaglavlju Mojih slojeva: korisnikovi KML/SHP slojevi i tragovi (serverski i „samo za odabir” se ne diraju)
 function _khMojiVid(on) {
-  kmlLs.filter(k => !_kmlJeServerski(k) && !k.samoOdabir).forEach(k => { k.vis = on; _kmlPrimijeniPrikaz(k); });
+  kmlLs.filter(k => !_kmlJeServerski(k) && !k.samoOdabir).forEach(k => { k.vis = on; _kmlObjBezP(k); _kmlPrimijeniPrikaz(k); });
   _kmlSaveAllFromRegistry();
   if (typeof _tragRegistry !== 'undefined') { _tragRegistry.forEach(t => { t.visible = on; _tragRegAddLayer(t); }); _tragRegSave(); _tragRegRender(); }
   _kmlRegRender(); _khStat();
@@ -8151,8 +8258,8 @@ function _odsOdjel(l) {
 }
 function _odsPoligonNa(ll) {
   const lp = map.latLngToLayerPoint(ll); let naj = null, np = Infinity;
-  kmlLs.forEach(k => { if (k.vis === false || !map.hasLayer(k.grp)) return; _kmlObjekti(k).forEach(l => {
-    if (!l._kmlIsPolygon) return;
+  kmlLs.forEach(k => { _kmlObjekti(k).forEach(l => {
+    if (!l._kmlIsPolygon || !map.hasLayer(l)) return;
     let u = false; try { u = !!(l._containsPoint && l._containsPoint(lp)); } catch(e) {}
     if (!u) return;
     let a = Infinity; try { a = turf.area(l.toGeoJSON()); } catch(e) {}
@@ -14293,6 +14400,7 @@ window.addEventListener('load', () => {
 <script src="static/js/klima.js"></script>
 <script src="static/js/put-izvjestaj.js"></script>
 <script src="static/js/put-stampa.js"></script>
+<script src="static/js/oznake-lista.js"></script>
 <script src="static/js/inventura.js"></script>
 <script src="static/js/mjerenja-profil.js"></script>
 <script src="static/js/sqlite-stream.js"></script>

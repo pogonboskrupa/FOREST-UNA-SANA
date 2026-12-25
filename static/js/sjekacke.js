@@ -1976,6 +1976,8 @@ ${folderi}
     izPrstena(ring, naziv) { map.closePopup(); if (!Array.isArray(ring) || ring.length < 3) return; _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, naziv || 'Spojeni odsjeci'); },
     izKljuca(k) { map.closePopup(); const s = izvori().find(x => x.k === k); if (!s) { showToast('⚠ Poligon nije pronađen'); return; } _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, '')); },
     vodi, vodicKraj, zavrsiLiniju, crtPocni, izKml, partije,
+    stavke: () => citaj().map(p => ({ id: p.id, naziv: p.naziv, vid: p.vidljiv !== false, ring: p.ring, linije: p.linije.filter(x => !x.dio).map(slGeo) })),
+    vidljiv(id, on) { const p = nadji(id); if (!p) return; p.vidljiv = !!on; sacuvaj(p); crtaj(); render(); },
     projekti: () => citaj().map(p => ({ id: p.id, naziv: p.naziv, ring: p.ring, linija: p.linije.filter(x => !x.dio).length })),
     posaljiLiniju(pid, lid) { const p = nadji(pid); if (!p) return; map.closePopup(); izvozKml(p, false, lid); },
     snimanje() { if (vodic) { vodic.snima = !vodic.snima; vodicOsvjezi(); } },

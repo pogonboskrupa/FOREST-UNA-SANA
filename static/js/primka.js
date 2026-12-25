@@ -754,6 +754,8 @@ ${dij}
     izbGotovo() { const sel = izbor ? ukIzbor() : []; if (sel.length) napraviIzPoligona(sel); },
     izbLista() { if (!izbor) return; izbMapaKraj(); crtBar().innerHTML = ''; otvoriPanel(); render(); },
     izbOdustani() { izbZatvori(); render(); },
+    stavke: () => citaj().map(p => ({ id: p.id, naziv: p.naziv, vid: p.vidljiv !== false, prsteni: prsteni(p).length ? prsteni(p) : (p.dijelovi || []).flatMap(d => d.prst || []) })),
+    vidljiv(id, on) { const p = nadji(id); if (!p) return; p.vidljiv = !!on; sacuvaj(p); crtaj(); render(); },
     brziDio, crtajDio(pid) { map.closePopup(); crtPocni('dio', pid); },
     otvoriProjekat(pid) { map.closePopup(); aktivni = pid; otvoriPanel(); crtaj(); render(); },
     sakrij(pid) { map.closePopup(); const p = nadji(pid); if (!p) return; p.vidljiv = false; sacuvaj(p); crtaj(); render(); toast('🙈 „' + p.naziv + '” sakriven — Primka → Prikaži'); },
