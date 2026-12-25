@@ -51,6 +51,12 @@ t('Plješevica, avgust–septembar 2026. (dojava korisnika: preko 100 ha šume):
   assert.ok(ha > 450 && su > 300, ha + ' / ' + su);
   assert.ok(d.pozari.some(p => p.g === 2026 && T.unutra(44.8331, 15.7497, p.prsteni)), 'odjel 34');
 });
+t('odjel 87 (dojava korisnika, proljeće 2026.): požar bez satelitske detekcije je na karti', () => {
+  const d = T.raspakuj(JSON.parse(cita('static/data/pozari_usk.json')));
+  const p = d.pozari.find(p => p.g === 2026 && T.unutra(44.8864, 16.2236, p.prsteni)); assert.ok(p && p.ha > 2.5 && p.ha < 6 && p.od > 60 && p.do <= 75, JSON.stringify(p && [p.ha, p.od, p.do, p.iz]));
+  assert.strictEqual(T.datumi({ g: 2026, iz: 4, od: 67, do: 73 }), 'između 8. 3. i 14. 3. 2026.');
+  d.pozari.filter(p => p.iz === 4).forEach(p => assert.ok(p.ha >= 1 && p.det === 0 && p.do <= 106));
+});
 t('legenda požara: ✕ je gasi do kraja (bez zaostalog dugmeta) i sloj se gasi s karte', () => {
   assert.ok(!HTML.includes('poz-leg-chip'), 'čip se nije mogao skloniti');
   assert.ok(/aria-label="Sakrij legendu" onclick="_poziLegendaUgasi\(\)"/.test(HTML));

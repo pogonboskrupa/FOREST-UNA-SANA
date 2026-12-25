@@ -123,9 +123,10 @@
     oznake.clearLayers();
     const v = map.getBounds(), z = map.getZoom();
     if (z < 11) return;
+    const zauzeto = []; // veći požar ima prednost; natpis koji bi pokrio već postavljen se izostavlja
     prikazani().filter(p => p.bb.n >= v.getSouth() && p.bb.s <= v.getNorth() && p.bb.e >= v.getWest() && p.bb.w <= v.getEast())
-      .map(p => { const a = map.project([p.bb.n, p.bb.w], z), b = map.project([p.bb.s, p.bb.e], z); return { p, vel: Math.min(b.x - a.x, (b.y - a.y) * 2) }; })
-      .filter(x => x.vel >= 60).sort((a, b) => b.p.ha - a.p.ha).slice(0, 40)
+      .map(p => { const a = map.project([p.bb.n, p.bb.w], z), b = map.project([p.bb.s, p.bb.e], z); return { p, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vel: Math.min(b.x - a.x, (b.y - a.y) * 2) }; })
+      .filter(x => x.vel >= 60).sort((a, b) => b.p.ha - a.p.ha).filter(q => !zauzeto.some(w => Math.abs(w.x - q.x) < 66 && Math.abs(w.y - q.y) < 32) && zauzeto.push(q)).slice(0, 40)
       .forEach(({ p }) => L.marker([(p.bb.n + p.bb.s) / 2, (p.bb.e + p.bb.w) / 2], { pane: PANE, interactive: false, keyboard: false, icon: L.divIcon({ className: 'pp-nat', iconSize: [70, 28], html: `<b>${p.g}.</b><span>${haTxt(p.ha)} ha</span>` }) }).addTo(oznake));
   }
   function osviStil() { if (grupa) { kljuc = ''; crtaj(); } }
