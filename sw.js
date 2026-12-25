@@ -60,6 +60,7 @@ const APP_SHELL = [
   './static/js/desktop.js',
   './static/js/put-teren.js',
   './static/js/pozar-opasnost.js',
+  './static/js/pozari-odjeli.js',
   './static/js/pozari-povrsine.js',
   './static/data/pozari_usk.json',
   './static/js/historija.js',

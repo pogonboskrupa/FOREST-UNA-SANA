@@ -41,6 +41,10 @@ const P = require('../../static/js/podrucje.js');
   assert(/^path\("M[-\d ]+L.*Z"\)$/.test(P.isjecak([kv(-5, -5, 5, 5)], [0, 0, 10, 10])));
   assert.strictEqual(P.povrsina, undefined); assert(P.odrezi(kv(-5, -5, 5, 5), [0, 0, 10, 10]).every(q => q[0] >= 0 && q[1] >= 0));
 
+  // sve što moduli zovu mora postojati na window.USFOpc
+  const svi = fs.readdirSync(path.join(K, 'static/js')).map(f => citaj('static/js/' + f)).concat(citaj('index.html')).join('\n');
+  for (const m of new Set([...svi.matchAll(/USFOpc\.(\w+)\(/g)].map(x => x[1]))) assert.strictEqual(typeof global.USFOpc[m], 'function', 'USFOpc.' + m);
+
   // svaka sekcija pita USFOpc i sluša promjenu
   for (const f of ['sumarstvo', 'potkornjak', 'klima', 'pozar-opasnost', 'pozari-povrsine', 'usk-slojevi']) { const s = citaj(`static/js/${f}.js`); assert(/USFOpc/.test(s) && /usf-opcine/.test(s), f); }
   const h = citaj('index.html'); assert(h.includes("addEventListener('usf-opcine'") && h.includes('id="set-opcine"') && h.includes('USFOpc.vezi(map)'));
@@ -52,7 +56,7 @@ const P = require('../../static/js/podrucje.js');
   assert(/const svi = USFOpc\.aktivan\(\) \? _poziGrupeBlizu\(_poziGrupisi\(_poziSvi\)/.test(h));
   // klima po općinama
   const Kl = json('klima_usk.json'), N = json('klima_niz.json');
-  P.IMENA.forEach(i => { assert(N.mjesta.some(m => m.ime === i), 'niz ' + i); const o = Kl.opcine[i]; assert(o.mjesecno.length === 5 && o.prosjek.length === 5 && o.celija > 50, i); });
+  P.IMENA.forEach(i => { assert(N.mjesta.some(m => m.ime === i), 'niz ' + i); const o = Kl.opcine[i]; assert(o.prosjek.length === 5 && o.celija > 50 && (!o.mjesecno || o.mjesecno.length === 5), i); });
   const s = P.zbroji(Object.values(Kl.opcine), { prosjek: 'celija' }); assert(Math.abs(s.prosjek[0].t - Kl.prosjek[0].t) < .1 && Math.abs(s.prosjek[2].p - Kl.prosjek[2].p) < 12, 'zbir općina = kanton');
   console.log('✓ područje rada');
 })().catch(e => { console.error(e); process.exit(1); });

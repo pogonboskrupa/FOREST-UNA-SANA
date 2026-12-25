@@ -1079,7 +1079,7 @@ html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#0f172
 .pp-graf u { width:62%; border-radius:4px 4px 0 0; background:var(--pb); opacity:.38; }
 .pp-graf em { width:100%; padding-top:5px; border-top:1px solid #334155; font:700 11px system-ui; text-align:center; }
 .pp-graf .on { border-color:var(--pb); background:rgba(148,163,184,.14); color:#fff; } .pp-graf .on u { opacity:1; }
-.pp-paz { color:#fcd34d; }
+.pp-paz { color:#fcd34d; } .pp-seg { margin:12px 0 0; } .pp-seg button { flex:1; min-height:42px; }
 .pp-red { display:flex; gap:8px; margin:10px 0; } .pp-red .pp-dug { flex:1; }
 .pp-dug { min-height:40px; padding:8px 12px; border:1px solid #334155; border-radius:10px; background:#102019; color:#d8e8df; font:600 13px system-ui; cursor:pointer; } .pp-dug:disabled { opacity:.4; }
 .pp-dug.gl { border-color:rgba(251,146,60,.5); background:rgba(154,52,18,.45); color:#fff7ed; }
@@ -7587,6 +7587,7 @@ async function _kmlGrDodijeli(id) {
   _grP(_KMLGR_RUC, ruc); _kmlRegRender(); _khStat();
 }
 function _kmlRegRender() {
+  if (window.USFPozari && USFPozari.sloj) USFPozari.sloj(); // požari „samo u odjelima” prate sloj granica
   _oznOsvjezi(); _khStat();
   const el = document.getElementById('kml-list');
   const cnt = document.getElementById('kml-count');
@@ -9460,10 +9461,10 @@ function _poziLegendeAzuriraj() {
   legEl.style.display = _poziOn && (imaGodina || izmjereno.length) ? 'block' : 'none';
   const zivo = document.getElementById('poz-god-legend-zivo'); if (zivo) zivo.hidden = !imaGodina;
   const god = document.getElementById('poz-god-legend-godine');
-  const red = x => `<label class="poz-lr lk-r${USFKlase.vidi('pozgod', x.g) ? '' : ' isk'}">${USFKlase.kv('pozgod', x.g, 'izgorjelo ' + x.g)}<i style="background:${x.boja}"></i><span>izgorjelo ${x.g}. · ${Math.round(x.ha).toLocaleString('de-DE')} ha</span></label>`;
+  const red = x => `<label class="poz-lr lk-r${USFKlase.vidi('pozgod', x.g) ? '' : ' isk'}">${USFKlase.kv('pozgod', x.g, 'izgorjelo ' + x.g)}<i style="background:${x.boja}"></i><span>${x.odj ? 'u odjelima' : 'izgorjelo'} ${x.g}. · ${Math.round(x.ha).toLocaleString('de-DE')} ha</span></label>`;
   const novo = izmjereno.map(red).join('') + (izmjereno.length > 2 ? USFKlase.dugmad('pozgod', izmjereno.map(x => x.g)) : '')
     + (izmjereno.some(x => x.tacke) ? '<div style="font-size:10px;color:#94a3b8;padding-top:3px;">tačka = zabilježena vatra, bez izmjerenog obrisa</div>' : '');
-  const kljG = izmjereno.map(x => x.g + ':' + Math.round(x.ha)).join(); if (god && god._html !== kljG) { god.innerHTML = novo; god._html = kljG; } // promjena kvačice ne smije oduzeti fokus
+  const kljG = izmjereno.map(x => x.g + ':' + Math.round(x.ha) + !!x.odj).join(); if (god && god._html !== kljG) { god.innerHTML = novo; god._html = kljG; } // promjena kvačice ne smije oduzeti fokus
   _poziLegendaVid();
 }
 
@@ -14527,6 +14528,7 @@ window.addEventListener('load', () => {
 <script src="static/js/otvorenost.js"></script>
 <script src="static/js/put-teren.js"></script>
 <script src="static/js/pozar-opasnost.js"></script>
+<script src="static/js/pozari-odjeli.js"></script>
 <script src="static/js/pozari-povrsine.js"></script>
 <script src="static/js/historija.js"></script>
 <script src="static/js/sumarstvo.js"></script>

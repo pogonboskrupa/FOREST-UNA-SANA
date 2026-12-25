@@ -56,7 +56,7 @@
   // „u kantonu” / „u općini” / „u izabranim općinama”
   const gdje = () => !aktivan() ? 'u kantonu' : S.izbor.length === 1 ? 'u izabranoj općini' : 'u izabranim općinama';
 
-  root.USFOpc = { IMENA, izbor: () => S.izbor.slice(), aktivan, ima, unutra, dio, skup, naziv, gdje, granice, spremno: () => !!gj, postavi, prebaci, vezi, okvir, pokazi, ui };
+  root.USFOpc = { IMENA, izbor: () => S.izbor.slice(), aktivan, ima, unutra, dio, skup, zbroji, naziv, gdje, granice, spremno: () => !!gj, postavi, prebaci, vezi, okvir, pokazi, ui };
   if (typeof module !== 'undefined') module.exports = { ...root.USFOpc, ocisti, uPrstenu, zbroji, nazivOd, odrezi, isjecak, _S: S };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 

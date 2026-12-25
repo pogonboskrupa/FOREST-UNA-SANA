@@ -54,7 +54,8 @@
   // Prosjek izabranih općina (ponderisan brojem ćelija od 1 km); bez izbora cijeli kanton
   function zaIzbor(K) {
     const l = USFOpc.aktivan() && K.opcine ? USFOpc.izbor().map(i => K.opcine[i]).filter(Boolean) : []; if (!l.length) return K;
-    return { ...K, ...USFOpc.zbroji(l, { mjesecno: 'celija', prosjek: 'celija' }), raspon: l.length === 1 ? l[0].raspon : [] };
+    const mj = l.every(o => o.mjesecno); // mjesečni niz po općinama možda nije u podacima: tada ostaje cijeli kanton i to piše uz grafikon
+    return { ...K, ...USFOpc.zbroji(l, mj ? { mjesecno: 'celija', prosjek: 'celija' } : { prosjek: 'celija' }), ...(mj ? {} : { mjesecno: K.mjesecno, mjKanton: true }), raspon: l.length === 1 && l[0].raspon || [] };
   }
   const zaMjesta = N => { const l = N.mjesta.filter(q => USFOpc.ima(q.ime)); return l.length ? l : N.mjesta; };
   const cega = () => !USFOpc.aktivan() ? 'kantona' : USFOpc.izbor().length === 1 ? 'općine' : 'izabranih općina';
@@ -163,7 +164,7 @@
     v += M.p.map((q, i) => `<rect x="${X(i) - s * .36}" width="${s * .72}" y="${Y(q)}" height="${Y(0) - Y(q)}" rx="3" fill="#38bdf8" opacity=".75"/><text x="${X(i)}" y="${H - 5}" text-anchor="middle">${MJ[i]}</text>`).join('') + `<path d="${M.isp.map((q, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(q)).join('')}" fill="none" stroke="#f97316" stroke-width="2.6"/>${M.isp.map((q, i) => `<circle cx="${X(i)}" cy="${Y(q)}" r="4" fill="#f97316" stroke="#0b1812" stroke-width="2"/>`).join('')}<line class="kl-kur" y1="${g}" y2="${H - dn}" stroke="#f8fafc" visibility="hidden"/>`;
     dod['kl-gm'] = u => { const i = Math.max(0, Math.min(11, Math.floor((u * W - LM) / (W - LM - RM) * 12))); return [X(i), `<b>${MJ[i]}</b> ${br(M.t[i], 1)} °C · padavine ${br(M.p[i])} mm · isparavanje ${br(M.isp[i])} mm`]; };
     const man = MJ.filter((_, i) => M.isp[i] > M.p[i]);
-    e.innerHTML = `<div class="kl-seg">${PER.map(q => `<button class="${S.dij === q ? 'on' : ''}" onclick="USFKlima.postavi('dij','${q}')">${perT(q)}</button>`).join('')}</div>${S.dij === PER[0] ? '' : scenUi()}<div class="kl-oc" id="kl-gm-o">Dodirni mjesec</div><svg viewBox="0 0 ${W} ${H}" class="his-svg kl-svg" data-g="kl-gm" role="img" aria-label="Padavine i isparavanje po mjesecima, mm">${v}</svg>
+    e.innerHTML = `${K.mjKanton ? '<p class="kl-z">Mjeseci su prosjek <b>cijelog kantona</b>.</p>' : ''}<div class="kl-seg">${PER.map(q => `<button class="${S.dij === q ? 'on' : ''}" onclick="USFKlima.postavi('dij','${q}')">${perT(q)}</button>`).join('')}</div>${S.dij === PER[0] ? '' : scenUi()}<div class="kl-oc" id="kl-gm-o">Dodirni mjesec</div><svg viewBox="0 0 ${W} ${H}" class="his-svg kl-svg" data-g="kl-gm" role="img" aria-label="Padavine i isparavanje po mjesecima, mm">${v}</svg>
       <div class="his-leg"><span><i style="border-top-width:9px;border-color:#38bdf8"></i>padavine (mm)</span><span><i style="border-color:#f97316"></i>moguće isparavanje (mm)</span></div><p class="kl-z">${man.length ? `Isparavanje je veće od padavina: <b>${man.join(', ')}</b>. Tada šuma živi od vode iz tla.` : 'Padavine u svakom mjesecu pokrivaju isparavanje.'}</p>`;
   }
 
