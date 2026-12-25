@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY='6', GDAL_HTTP_RETRY_DELAY='3', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif')
+os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY='6', GDAL_HTTP_RETRY_DELAY='3', GDAL_HTTP_TIMEOUT='60', GDAL_HTTP_CONNECTTIMEOUT='20', GDAL_HTTP_LOW_SPEED_TIME='20', GDAL_HTTP_LOW_SPEED_LIMIT='1000', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif')
 import rasterio  # noqa: E402
 from rasterio.features import geometry_mask  # noqa: E402
 from rasterio.windows import from_bounds  # noqa: E402
@@ -79,7 +79,7 @@ def main(granica, izl, izlj):
     for gcm in lose:
         GCM.pop(gcm)
     print('modeli', list(GCM), flush=True)
-    with ThreadPoolExecutor(20) as ex:
+    with ThreadPoolExecutor(12) as ex:
         t0, p0, pet0, x0, n0 = (mjeseci(ex, v, '1981-2010', None) for v in ('tas', 'pr', 'pet', 'tasmax', 'tasmin'))
         tr = meta['t']; H, W = t0.shape[1:]; lat = tr.f + (np.arange(H) + .5) * tr.e
         print('mreža', H, W, tr, 'PET godišnje', pet0.sum(0).mean(), 'Hargreaves', harg(t0, x0, n0, lat).sum(0).mean())
