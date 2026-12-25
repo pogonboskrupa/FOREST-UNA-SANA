@@ -69,6 +69,10 @@
 
   // ── Karta klime ──────────────────────────────────────────────────────
   let sloj = null, rb = 0, leg = null;
+  // Karta je kontinuirana; za izbor u legendi opseg se dijeli na 6 jednakih raspona
+  const RASP = 6, uRasp = u => Math.max(0, Math.min(RASP - 1, Math.floor(u * RASP))), idKl = () => 'klima:' + S.vel;
+  const rasponi = R => { const [a, b] = R.ops[S.vel], V = VEL[S.vel], k = (b - a) / RASP; return Array.from({ length: RASP }, (_, i) => ({ k: i, b: `rgb(${uBoju(R, S.vel, a + (i + .5) * k)})`, t: (i ? i === RASP - 1 ? 'iznad ' + br(a + i * k, V.dec) : br(a + i * k, V.dec) + ' – ' + br(a + (i + 1) * k, V.dec) : 'do ' + br(a + k, V.dec)) + (V.jed ? ' ' + V.jed : '') })); };
+  root.USFKlase.na('klima', () => { if (S.on) crtajKartu(); });
   async function crtajKartu() {
     const moj = ++rb; if (!S.on) { if (sloj) map.removeLayer(sloj); sloj = null; return; }
     try {
@@ -76,10 +80,11 @@
       const n = R.niz(stanje(PER[S.per], S.ssp), S.vel), my = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)), n0 = R.oy, s0 = R.oy + R.H * R.ry, m1 = my(n0), m0 = my(s0), W = R.W * 5, H = Math.round(W * (m1 - m0) / (R.W * R.rx * Math.PI / 180));
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), I = x.createImageData(W, H);
       const pal = []; const [a, b] = R.ops[S.vel], K = 400; for (let i = 0; i <= K; i++) pal.push(uBoju(R, S.vel, a + (b - a) * i / K));
-      const V = VEL[S.vel]; leg = { n: V.naziv, pod: perT(PER[S.per]) + (S.per ? (S.ssp === 'ssp126' ? ' · blaži scenarij' : ' · oštriji scenarij') : ''), css: Array.from({ length: 11 }, (_, q) => `rgb(${pal[q * K / 10]})`).join(','), od: br(a, V.dec) + ' ' + V.jed, do: br(b, V.dec) + ' ' + V.jed };
+      const vidR = Array.from({ length: RASP }, (_, i) => root.USFKlase.vidi(idKl(), i));
+      const V = VEL[S.vel]; leg = { id: idKl(), redovi: rasponi(R), n: V.naziv, pod: perT(PER[S.per]) + (S.per ? (S.ssp === 'ssp126' ? ' · blaži scenarij' : ' · oštriji scenarij') : ''), css: Array.from({ length: 11 }, (_, q) => `rgb(${pal[q * K / 10]})`).join(','), od: br(a, V.dec) + ' ' + V.jed, do: br(b, V.dec) + ' ' + V.jed };
       for (let j = 0; j < H; j++) {
         const la = (2 * Math.atan(Math.exp(m1 - (j + .5) / H * (m1 - m0))) - Math.PI / 2) * 180 / Math.PI, y = (la - R.oy) / R.ry;
-        for (let i = 0; i < W; i++) { const v = bilin(n.a, R.W, R.H, (i + .5) / 5, y) / n.m, q = pal[Math.max(0, Math.min(K, Math.round((v - a) / (b - a) * K)))], o = (j * W + i) * 4; I.data[o] = q[0]; I.data[o + 1] = q[1]; I.data[o + 2] = q[2]; I.data[o + 3] = 255; }
+        for (let i = 0; i < W; i++) { const v = bilin(n.a, R.W, R.H, (i + .5) / 5, y) / n.m, q = pal[Math.max(0, Math.min(K, Math.round((v - a) / (b - a) * K)))], o = (j * W + i) * 4; if (!vidR[uRasp((v - a) / (b - a))]) continue; I.data[o] = q[0]; I.data[o + 1] = q[1]; I.data[o + 2] = q[2]; I.data[o + 3] = 255; }
       }
       x.putImageData(I, 0, 0); x.globalCompositeOperation = 'destination-in'; x.beginPath(); // samo kanton
       const G = p.gr.features[0].geometry; (G.type === 'Polygon' ? [G.coordinates] : G.coordinates).forEach(P => P.forEach(r => r.forEach(([lo, la], i) => { const X = (lo - R.ox) / R.rx * 5, Y = (m1 - my(la)) / (m1 - m0) * H; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }))); x.fill('evenodd');
@@ -89,7 +94,7 @@
     } catch (e) { if (el('kl-status')) el('kl-status').textContent = '⚠ ' + (e.message || e); }
   }
   function prekidac(on) {
-    S.on = on === undefined ? !S.on : !!on; if (S.on) try { const s = USKSlojevi.stanje();['susa', 'susab'].forEach(k => { if (s[k] && s[k].on) USKSlojevi.prekidac(k, false); }); } catch (e) {} // dvije obojene plohe jedna preko druge se ne mogu čitati
+    S.on = on === undefined ? !S.on : !!on; if (S.on) try { const s = USKSlojevi.stanje();['visina', 'cet', 'trend', 'susa', 'susab'].forEach(k => { if (s[k] && s[k].on) USKSlojevi.prekidac(k, false); }); } catch (e) {} // dvije obojene plohe jedna preko druge se ne mogu čitati
     pamti(); crtajKartu(); kartaUi();
   }
   function postavi(k, v) {
@@ -105,7 +110,7 @@
       <div class="kl-seg">${PER.map((q, k) => `<button class="${S.per === k ? 'on' : ''}" onclick="USFKlima.postavi('per',${k})">${perT(q)}</button>`).join('')}</div>
       ${S.per ? scenUi() : ''}
       <div class="kl-pr"><b>${br(pr, V.dec)} ${V.jed}</b><span>prosjek kantona${S.per ? ` · ${zn(pr - p0, V.dec)} ${V.jed} prema 1981–2010.${ra ? `<br>raspon ${p.K.modeli.length} modela: ${br(ra[S.vel][0], V.dec)} do ${br(ra[S.vel][1], V.dec)}` : ''}` : ''}</span></div>
-      <div class="kl-ska" style="background:linear-gradient(90deg,${gr})"></div><div class="kl-skb"><span>${br(a, V.dec)}</span><span>${br((a + b) / 2, V.dec)}</span><span>${br(b, V.dec)} ${V.jed}</span></div>
+      <div class="kl-ska" style="background:linear-gradient(90deg,${gr})"></div><div class="kl-skb"><span>${br(a, V.dec)}</span><span>${br((a + b) / 2, V.dec)}</span><span>${br(b, V.dec)} ${V.jed}</span></div><div class="kl-kl">${root.USFKlase.lista(idKl(), rasponi(R).map(q => ({ ...q, v: '' })))}</div>
       ${V.opis ? `<p class="uk-izvor">${V.opis}</p>` : ''}<label class="uk-kl" style="margin-top:8px">Prozirnost <input type="range" min="20" max="100" value="${S.op}" oninput="USFKlima.postavi('op',this.value)"></label><div id="kl-status" class="uk-status"></div>`;
   }
   const scenUi = () => `<div class="kl-seg">${[['ssp126', 'Blaži scenarij'], ['ssp370', 'Oštriji scenarij']].map(([k, n]) => `<button class="${S.ssp === k ? 'on' : ''}" onclick="USFKlima.postavi('ssp','${k}')">${n}</button>`).join('')}</div>`;
@@ -201,7 +206,7 @@
     try { await Promise.all([kratkoUi(), kartaUi(), godineUi(), mjeseciUi(), susaUi()]); } catch (e) { console.warn('klima', e); const k = el('kl-kratko'); if (k) k.innerHTML = `<p class="uk-status">⚠ ${esc(e.message || e)}</p>`; }
   }
   document.addEventListener('pointerdown', potez); document.addEventListener('pointermove', potez);
-  root.USFKlima = { render, prekidac, postavi, otvori, zatvori, scen, naTacki, naMjestu, izaberi, izKml, ukljuceno: () => !!S.on, legenda: () => S.on && sloj ? leg : null };
+  root.USFKlima = { render, prekidac, postavi, otvori, zatvori, scen, naTacki, naMjestu, izaberi, izKml, ukljuceno: () => !!S.on, idKlasa: idKl, legenda: () => S.on && sloj ? leg : null };
   if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor(() => S.on ? [{ vrsta: 'poligon', pov: 1e11, otvori: at => naMjestu(at.lat, at.lng) }] : []);
   if (S.on && typeof map !== 'undefined' && map && typeof map.getContainer === 'function') crtajKartu();
 })(typeof window !== 'undefined' ? window : globalThis);

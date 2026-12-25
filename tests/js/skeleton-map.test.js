@@ -182,7 +182,7 @@ t('meni kartice nemaju oznake "Osnovno spremno"/"Spremno"', () => {
 t('✕ ispod 🗂 gasi slojeve Šumarstva i Sušenja-potkornjaka i vraća offline kartu', () => {
   const i = HTML.indexOf('id="layer-btn"'), j = HTML.indexOf('id="tem-x"');
   assert.ok(i > 0 && j > i && /<button id="tem-x" class="map-ctl" hidden onclick="_tematskiIskljuci\(\)"/.test(HTML));
-  assert.ok(/#ozn-btn \{ position:fixed; top:calc\(68px/.test(HTML) && /#tem-x \{ position:fixed; top:calc\(124px/.test(HTML), 'ispod dugmeta za kartu: Oznake, pa ✕');
+  assert.ok(/#ozn-btn \{ position:fixed; top:calc\(68px/.test(HTML) && /#slj-btn \{ position:fixed; top:calc\(124px/.test(HTML) && /#tem-x \{ position:fixed; top:calc\(180px/.test(HTML), 'ispod dugmeta za kartu: Oznake, brzi slojevi, pa ✕');
   const f = HTML.slice(HTML.indexOf('function _tematskiUkljuceni'), HTML.indexOf('function _sumToggle'));
   ["_sumOn(k)", "USKSlojevi.stanje()", "USFVeg.stanje().on", "_sqlmapSelect(r.id, 'tiho')", "map.on('layeradd layerremove'"].forEach(x => assert.ok(f.includes(x), x));
 });

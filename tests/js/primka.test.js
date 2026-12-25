@@ -9,6 +9,7 @@ globalThis.window = globalThis;
 globalThis.turf = require('../../static/libs/turf.min.js');
 const ls = {};
 globalThis.localStorage = { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); } };
+globalThis.USFKlase = require('../../static/js/legenda-klase.js').napravi(() => ({}), () => {});
 require('../../static/js/primka.js');
 const P = globalThis.USFPrimka;
 

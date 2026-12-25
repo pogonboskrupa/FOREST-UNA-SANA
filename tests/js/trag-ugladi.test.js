@@ -91,7 +91,7 @@ t('_uglObradi na pravolinijskom hodanju ne mijenja ništa suštinski (dužina os
 t('_tragRegAdd dodaje novi trag na početak registra sa jedinstvenim id/uuid', () => {
   const addSrc = extractFn('_tragRegAdd');
   const fakeMap = { addTo() { return this; } };
-  const stubs = `
+  const stubs = `const USFKlase = { otkrij() {} };
     let _tragRegistry = [];
     let map = ${JSON.stringify({})};
     const _TRAG_COLORS = ['#f97316'];

@@ -9,7 +9,7 @@ let pass = 0;
 const t = (ime, fn) => { fn(); pass++; console.log('  ✓ ' + ime); };
 console.log('Inventura šuma:');
 
-const win = {};
+const win = { USFKlase: require('../../static/js/legenda-klase.js').napravi(() => ({}), () => {}) };
 new Function('window', 'localStorage', SRC0)(win, { getItem: () => null, setItem() {} });
 const T = win.USFInv._test;
 

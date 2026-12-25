@@ -153,15 +153,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { OTV_KLAS
   }
   function status(t) { const el = document.getElementById('otv-status'); if (el) el.textContent = t || ''; }
 
+  const KLS = window.USFKlase; KLS.na('otv', () => crtaj());
   function crtaj() {
     grp.clearLayers();
     if (!rez || !st.prikaz) return;
     rez.red.forEach(r => {
+      if (!KLS.vidi('otv', r.klasa)) return;
       const c = KL[r.klasa].c;
       L.polygon(r.l.getLatLngs(), { pane: 'otvPane', renderer: rend, color: '#0b1220', weight: 0.8, opacity: 0.55, fillColor: c, fillOpacity: st.op, interactive: false }).addTo(grp);
     });
     // ŠKP iznad ispune (tamni rub + svijetla linija), da se vidi koji put otvara odjel
-    (rez.putevi || []).forEach(P => {
+    if (KLS.vidi('otv', 'put')) (rez.putevi || []).forEach(P => {
       L.polyline(P, { pane: 'otvPane', renderer: rend, color: '#0b1220', weight: 4.5, opacity: 0.85, interactive: false }).addTo(grp);
       L.polyline(P, { pane: 'otvPane', renderer: rend, color: '#fef3c7', weight: 2, opacity: 1, interactive: false }).addTo(grp);
     });
@@ -187,7 +189,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { OTV_KLAS
     if (rez) {
       const { z, uk } = sazetak();
       h += `<div class="otv-traka">${OTV_KLASE.map(x => z[x.k].ha ? `<i style="flex:${z[x.k].ha};background:${x.c}"></i>` : '').join('')}</div>
-        <div class="otv-leg">${OTV_KLASE.map(x => `<div><i style="background:${x.c}"></i><b>${x.t}</b><span>${z[x.k].n} · ${fmt(z[x.k].ha, 1)} ha · ${fmt(z[x.k].ha / uk * 100)} %</span></div>`).join('')}</div>
+        <div class="otv-leg">${OTV_KLASE.map(x => `<div>${KLS.kv('otv', x.k, x.t)}<i style="background:${x.c}"></i><b>${x.t}</b><span>${z[x.k].n} · ${fmt(z[x.k].ha, 1)} ha · ${fmt(z[x.k].ha / uk * 100)} %</span></div>`).join('')}</div>
         <div class="otv-nap">${rez.red.length} poligona · ${fmt(uk, 1)} ha · putevi ${fmt(rez.putKm, 1)} km (${fmt(rez.putKm * 1000 / uk, 1)} m/ha) · raster ${rez.k} m</div>
         <label class="otv-chk"><input type="checkbox" data-o="prikaz"${st.prikaz ? ' checked' : ''}> Prikaži na karti</label>
         ${st.prikaz ? `<label class="otv-op">Providnost <input type="range" min="10" max="85" step="5" data-o="op" value="${Math.round(st.op * 100)}"><b>${Math.round(st.op * 100)} %</b></label>` : ''}
@@ -233,5 +235,5 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { OTV_KLAS
   }
   // kartica poligona: red s otvorenošću ako je izračunata
   function zaSloj(l) { if (!rez) return null; const r = rez.red.find(x => x.l === l); return r ? { k: r.klasa, t: KL[r.klasa].t, pct: r.pct, sr: r.sr, gust: r.gust, c: KL[r.klasa].c } : null; }
-  window.USFOtv = { legenda: () => rez && st.prikaz ? OTV_KLASE.map((x, i) => ({ b: x.c, t: x.t, d: i === 0 ? '≥ ' + st.pragOtv + ' %' : i === 1 ? '≥ ' + st.pragDj + ' %' : '< ' + st.pragDj + ' %' })).concat([{ b: '#fef3c7', t: 'kamionski put', tip: 'linija' }]) : null, render: () => { veza(); render(); }, izracunaj, zaSloj, crtaj };
+  window.USFOtv = { legenda: () => rez && st.prikaz ? OTV_KLASE.map((x, i) => ({ k: x.k, b: x.c, t: x.t, d: i === 0 ? '≥ ' + st.pragOtv + ' %' : i === 1 ? '≥ ' + st.pragDj + ' %' : '< ' + st.pragDj + ' %' })).concat([{ k: 'put', b: '#fef3c7', t: 'kamionski put', tip: 'linija' }]) : null, render: () => { veza(); render(); }, izracunaj, zaSloj, crtaj };
 })();

@@ -85,7 +85,8 @@
 
   // ── Karta ────────────────────────────────────────────────────────────
   // Postavke → Prikaz po razmjeri: tačke se sakriju kad je razmjera sitnija od zadane granice
-  const slikeSkrivene = () => typeof _razmjeraSkriva === 'function' && _razmjeraSkriva('slike');
+  const KLS = root.USFKlase, vidiK = t => KLS.vidi('tacke', kat(t.kat).k);
+  const slikeSkrivene = () => typeof _razmjeraSkriva === 'function' && _razmjeraSkriva('slike') || !KLS.sav('tacke');
   let grp = null;
   function ikona(t) {
     const k = kat(t.kat), n = (t.foto || []).length;
@@ -102,7 +103,7 @@
       grp = L.layerGroup().addTo(map);
     }
     grp.clearLayers();
-    if (!slikeSkrivene()) citaj().filter(t => t.vis !== false).forEach(t => L.marker([t.la, t.lo], { pane: 'tackePane', icon: ikona(t), interactive: false, keyboard: false }).addTo(grp));
+    if (!slikeSkrivene()) citaj().filter(t => t.vis !== false && vidiK(t)).forEach(t => L.marker([t.la, t.lo], { pane: 'tackePane', icon: ikona(t), interactive: false, keyboard: false }).addTo(grp));
     const st = document.getElementById('mc-stat-tacke');
     const n = citaj().length;
     if (st) st.textContent = n ? n + (n === 1 ? ' tačka' : n < 5 ? ' tačke' : ' tačaka') : '';
@@ -232,6 +233,7 @@
     const l = citaj(), i = l.findIndex(x => x.id === t.id);
     if (i >= 0) l[i] = t; else l.unshift(t);
     if (!pisi(l)) return;
+    KLS.otkrij('tacke', kat(t.kat).k);
     for (const id of ured.obrisane) await obrisiFoto(id);
     ured.nove = []; const novo = ured.novo;
     ured = null;
@@ -286,7 +288,7 @@
   }
   function uredi(id, foto) { const t = citaj().find(x => x.id === id); if (t) otvoriUred(t, false, foto); }
   function zoom(id) {
-    const t = citaj().find(x => x.id === id); if (!t) return;
+    const t = citaj().find(x => x.id === id); if (!t) return; KLS.otkrij('tacke', kat(t.kat).k);
     if (typeof switchMainTab === 'function') switchMainTab('karta');
     map.setView([t.la, t.lo], Math.max(map.getZoom(), 17));
     setTimeout(() => otvoriPopup(t), 350);
@@ -348,7 +350,7 @@
   }
   function otvoriListu() {
     if (typeof _ALL_PANELS !== 'undefined') _ALL_PANELS.forEach(id => document.getElementById(id)?.classList.remove('show'));
-    renderLista(); document.getElementById('tacke-panel')?.classList.add('show');
+    KLS.otkrij('tacke'); renderLista(); document.getElementById('tacke-panel')?.classList.add('show');
   }
   function zatvoriListu() { document.getElementById('tacke-panel')?.classList.remove('show'); }
 
@@ -544,7 +546,7 @@
   // Klik na kartu: tačke imaju prednost (vrsta 'tacka'); vrh igle je ~24 px iznad koordinate.
   function registruj() {
     if (typeof _kartaKlikIzvor !== 'function') return;
-    _kartaKlikIzvor((ll, kp) => citaj().filter(t => t.vis !== false && !slikeSkrivene()).map(t => {
+    _kartaKlikIzvor((ll, kp) => citaj().filter(t => t.vis !== false && !slikeSkrivene() && vidiK(t)).map(t => {
       const p = map.latLngToContainerPoint([t.la, t.lo]);
       const d = Math.min(kp.distanceTo(p), kp.distanceTo(L.point(p.x, p.y - 24)));
       return { vrsta: 'tacka', d: Math.max(0, d - 6), otvori: () => otvoriPopup(t) };
@@ -555,9 +557,9 @@
   function legenda(gr) {
     if (slikeSkrivene()) return [];
     const im = new Set(citaj().filter(t => t.vis !== false && gr.contains([t.la, t.lo])).map(t => kat(t.kat).k));
-    return KATEGORIJE.filter(k => im.has(k.k)).map(k => ({ b: k.boja, ik: k.ik, t: k.t }));
+    return KATEGORIJE.filter(k => im.has(k.k)).map(k => ({ k: k.k, b: k.boja, ik: k.ik, t: k.t }));
   }
   root.USFTacke = { legenda, KATEGORIJE, citaj, dodaj, nova, naGps, naKarti, uredi, obrisi, zoom, prikazi, izvozKmz, podijeliFoto, posalji, izaberi, zaVrijeme, veziZaTrag, jpegSaGps, tekstTacaka, otvoriListu, zatvoriListu, filtriraj, sortiraj, trazi, jos, fotoUrl, dodajFoto, obrisiFoto, crtaj, zip, crc32, renderLista };
   if (typeof module !== 'undefined') module.exports = { zip, crc32, KATEGORIJE, jpegSaGps };
-  if (typeof L !== 'undefined' && imaKartu()) { registruj(); crtaj(); renderLista(); }
+  if (typeof L !== 'undefined' && imaKartu()) { KLS.na('tacke', crtaj); registruj(); crtaj(); renderLista(); }
 })(typeof window !== 'undefined' ? window : globalThis);

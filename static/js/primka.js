@@ -122,16 +122,17 @@
     if (map.getPane('primkaPane')) return;
     map.createPane('primkaPane'); map.getPane('primkaPane').style.zIndex = '414'; map.getPane('primkaPane').style.pointerEvents = 'none';
   }
+  const KLS = window.USFKlase, vidiP = k => KLS.vidi('primka', k); KLS.na('primka', () => crtaj());
   function crtaj() {
     pane();
     if (!grp) grp = L.layerGroup().addTo(map);
     grp.clearLayers();
     const z = map.getZoom();
-    citaj().filter(p => p.vidljiv !== false).forEach(p => {
+    if (KLS.sav('primka')) citaj().filter(p => p.vidljiv !== false).forEach(p => {
       const akt = p.id === aktivni;
-      prsteni(p).forEach(r => L.polygon(r, { pane: 'primkaPane', color: '#f8fafc', weight: akt ? 2.5 : 1.6, dashArray: '7 5', fill: false, interactive: false }).addTo(grp));
+      if (vidiP('granica')) prsteni(p).forEach(r => L.polygon(r, { pane: 'primkaPane', color: '#f8fafc', weight: akt ? 2.5 : 1.6, dashArray: '7 5', fill: false, interactive: false }).addTo(grp));
       (p.dijelovi || []).forEach(d => {
-        const st = stat(d), sr = kljucStatusa(d) === 'sumskired';
+        const st = stat(d), sr = kljucStatusa(d) === 'sumskired'; if (!vidiP(kljucStatusa(d))) return;
         L.polygon(d.prst, { pane: 'primkaPane', color: st.c, weight: sr ? 2.4 : 1.6, dashArray: sr ? '7 5' : null, fillColor: st.c, fillOpacity: akt ? (sr ? 0.3 : 0.38) : 0.24, fillRule: 'evenodd', interactive: false }).addTo(grp);
         // značka ikona + površina (uz boju, da stanje nije samo bojom) kad je zumirano
         if (akt && z >= 16) { const c = tackaDijela(d.prst); if (c) L.marker(c, { pane: 'primkaPane', interactive: false, icon: L.divIcon({ className: 'pr-badge', html: `<span style="--c:${st.c}">${st.ik} ${fmt(Number.isFinite(d.ha) ? d.ha : haDijela(d.prst), 2)} ha</span>`, iconSize: [84, 22], iconAnchor: [42, 11] }) }).addTo(grp); }
@@ -195,13 +196,13 @@
   // uvijek pobjeđivao pa nacrtani dio nije bio klikabilan.
   const pxPov = prst => typeof _pxPovrsina === 'function' ? prst.reduce((s, r) => s + _pxPovrsina(r.map(q => L.latLng(q[0], q[1]))), 0) : haDijela(prst) * 1e4;
   if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor(ll => {
-    const out = [];
+    const out = []; if (!KLS.sav('primka')) return out;
     citaj().filter(p => p.vidljiv !== false).forEach(p => {
       (p.dijelovi || []).forEach(d => {
-        if (unutar(ll.lat, ll.lng, d.prst)) out.push({ vrsta: 'poligon', pov: pxPov(d.prst), otvori: at => popup(p, d, at) });
+        if (vidiP(kljucStatusa(d)) && unutar(ll.lat, ll.lng, d.prst)) out.push({ vrsta: 'poligon', pov: pxPov(d.prst), otvori: at => popup(p, d, at) });
       });
       // odjel malo „manji” od istog KML poligona → kartica primke ima prednost nad karticom KML-a
-      const r = prsteni(p).find(x => unutarPrstena(ll.lat, ll.lng, x));
+      const r = vidiP('granica') && prsteni(p).find(x => unutarPrstena(ll.lat, ll.lng, x));
       if (r) out.push({ vrsta: 'poligon', pov: pxPov([r]) * 0.98, otvori: at => popupOdjel(p, at) });
     });
     return out;
@@ -252,7 +253,7 @@
     porukaDijela(k, dodajDio(p, prst, k), p);
   }
   function dodajDio(p, prst, st) {
-    const k = STATUS[st] ? st : 'neprimljeno';
+    const k = STATUS[st] ? st : 'neprimljeno'; KLS.otkrij('primka', k);
     const d = { id: uid(), naziv: 'Dio ' + ((p.dijelovi || []).length + 1), prst, ha: haDijela(prst), status: k, m3: null, brPrimke: '', sortimenti: '', radnik: '', napomena: '', datum: k === 'primljeno' ? Date.now() : null, t: Date.now() };
     if (k === 'sumskired') { d.razlozi = [...dockSr]; d.rok = null; d.popravljeno = null; }
     primijeniPrednost(p, prst, null);
@@ -736,9 +737,10 @@ ${dij}
   window.USFPrimka = {
     // Legenda na karti: samo klase dijelova koji su u vidljivom dijelu karte
     legenda(uVidu) {
+      if (!KLS.sav('primka')) return [];
       const im = new Set(); let gran = false;
       citaj().filter(p => p.vidljiv !== false).forEach(p => { if (prsteni(p).some(uVidu)) gran = true; (p.dijelovi || []).forEach(d => { if ((d.prst || []).some(uVidu)) im.add(kljucStatusa(d)); }); });
-      return REDOSLIJED.filter(k => im.has(k)).map(k => ({ b: STATUS[k].c, t: STATUS[k].t, tip: 'krug' })).concat(gran ? [{ b: '#f8fafc', t: 'granica odjela', tip: 'crta' }] : []);
+      return REDOSLIJED.filter(k => im.has(k)).map(k => ({ k, b: STATUS[k].c, t: STATUS[k].t, tip: 'krug' })).concat(gran ? [{ k: 'granica', b: '#f8fafc', t: 'granica odjela', tip: 'crta' }] : []);
     },
     dockOtvori, dockZatvori, crtajStatus, tackaOvdje,
     dockSrGotovo(r) { if (!RAZLOZI[r]) return; dockSr.has(r) ? dockSr.delete(r) : dockSr.add(r); dockRender(); },
@@ -749,7 +751,7 @@ ${dij}
       const k = await pitajStatus('Cijeli odjel (' + fmt(zbir(p).odjel, 2) + ' ha)'); if (!k) return;
       porukaDijela(k, dodajDio(p, rs.map(r => r.slice()), k), p);
     },
-    otvori() { otvoriPanel(); if (aktivni && !nadji(aktivni)) aktivni = null; crtaj(); render(); },
+    otvori() { KLS.otkrij('primka'); otvoriPanel(); if (aktivni && !nadji(aktivni)) aktivni = null; crtaj(); render(); },
     izbPocni() { izborOtvori(); izbPocetniPogled(); izbNaKarti(); },
     izbGotovo() { const sel = izbor ? ukIzbor() : []; if (sel.length) napraviIzPoligona(sel); },
     izbLista() { if (!izbor) return; izbMapaKraj(); crtBar().innerHTML = ''; otvoriPanel(); render(); },

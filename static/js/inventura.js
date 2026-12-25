@@ -140,13 +140,14 @@
   }
   const BOJA = t => (t.st === 'snimljeno' ? '#22c55e' : '#f97316');
   // moveend i zoomend se često javljaju zajedno — crta se JEDNOM, odgođeno (na slabijem telefonu je puno crtanje ~2,8 s).
+  const KLS = window.USFKlase, vidiT = t => KLS.vidi('inv', t.st === 'snimljeno' ? 'da' : 'ne'); KLS.na('inv', () => crtaj());
   function zakaziCrtaj() { clearTimeout(tajmer); tajmer = setTimeout(crtaj, 90); }
   function crtaj() {
     clearTimeout(tajmer);
     if (!pripremi()) return;
     grp.clearLayers(); natpisi.clearLayers();
-    if (crtamFilter) { aktGrp.clearLayers(); return; }
-    const sve = sveTacke(); if (!sve.length) return;
+    if (crtamFilter || !KLS.sav('inv')) { aktGrp.clearLayers(); return; }
+    const sve = sveTacke().filter(x => vidiT(x.t)); if (!sve.length) return;
     const z = map.getZoom(), gr = map.getBounds().pad(0.3), r = S.r, kv = krugVidljiv();
     let nK = 0, nN = 0;
     // Veličina kruga na ekranu određuje detalj: sitan krug ne treba halo, unutrašnje krugove ni 72 tačke; centri se gase gdje se preklapaju.
@@ -179,7 +180,7 @@
   // Put kretanja po odjelu: linija između uzastopno obrojčanih krugova i strelica na sredini svakog odsječka
   function crtajPut() {
     if (!krugVidljiv()) return;
-    const vidljivi = new Set(sveTacke().map(x => x.t.id)), gr = map.getBounds().pad(0.5);
+    const vidljivi = new Set(sveTacke().filter(x => vidiT(x.t)).map(x => x.t.id)), gr = map.getBounds().pad(0.5);
     (S.odjeli || []).forEach(o => {
       const k = krugoviOdjela(o.id).filter(t => vidljivi.has(t.id));
       for (let i = 1; i < k.length; i++) {
@@ -495,7 +496,7 @@
     const out = [];
     for (const { t, s } of sveTacke()) {
       const d = udaljenost(ll.lat, ll.lng, t.la, t.lo);
-      if (d > S.r * 1.2 && d > 60) continue;
+      if (!vidiT(t) || (d > S.r * 1.2 && d > 60)) continue;
       const otvori = selOn ? () => selToggle(t) : numOn ? () => imenuj(t) : at => L.popup({ maxWidth: 300, minWidth: 220, className: 'pk-pop' }).setLatLng([t.la, t.lo]).setContent(popupHtml(t, s)).openOn(map);
       const cp = map.latLngToContainerPoint([t.la, t.lo]), dpx = Math.hypot(cp.x - kp.x, cp.y - kp.y);
       if (dpx <= 22) out.push({ vrsta: 'tacka', d: dpx, otvori });
@@ -576,11 +577,11 @@
 
   window.USFInv = {
     legenda(gr) {
-      if (S.vid === false || !(krugVidljiv() || S.centri)) return [];
+      if (!KLS.sav('inv') || S.vid === false || !(krugVidljiv() || S.centri)) return [];
       const v = sveTacke().filter(({ t }) => gr.contains([t.la, t.lo])), g = v.some(({ t }) => t.st === 'snimljeno'), n = v.some(({ t }) => t.st !== 'snimljeno');
-      return [].concat(n ? [{ b: '#f97316', t: 'nije snimljeno', tip: 'krug' }] : [], g ? [{ b: '#22c55e', t: 'snimljeno', tip: 'krug' }] : []);
+      return [].concat(n ? [{ k: 'ne', b: '#f97316', t: 'nije snimljeno', tip: 'krug' }] : [], g ? [{ k: 'da', b: '#22c55e', t: 'snimljeno', tip: 'krug' }] : []);
     },
-    otvori() { if (typeof _openStubPanel === 'function') _openStubPanel('inventura-panel', 'meni'); render(); crtaj(); },
+    otvori() { KLS.otkrij('inv'); if (typeof _openStubPanel === 'function') _openStubPanel('inventura-panel', 'meni'); render(); crtaj(); },
     centri(on) { S.centri = !!on; pisi(); crtaj(); render(); },
     acc(k, on) { otvoren['acc_' + k] = !!on; },
     samoOdjel(on) {

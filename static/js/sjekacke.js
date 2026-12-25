@@ -929,6 +929,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoMje
   // pitaj=false kad je ime već uneseno (crtanje granice). Ime odjela je prijedlog iz poligona i može se izmijeniti; kasnije i u kartici projekta.
   async function napravi(ring, naziv, pitaj = true) {
     if (!ring || ring.length < 3) { showToast('⚠ Poligon nije ispravan'); return; }
+    KLS.otkrij('sjek', 'ne');
     if (pitaj) {
       const unos = typeof _dlgPrompt === 'function' ? await _dlgPrompt('Ime odjela / odsjeka za ove sjekačke linije:', naziv || 'Sječa', { title: 'Odjel / odsjek', okLabel: 'Napravi linije' }) : prompt('Ime odjela / odsjeka:', naziv || 'Sječa');
       if (unos == null) return; // Odustani — ništa se ne pravi
@@ -1192,30 +1193,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoMje
   // ── Karta ────────────────────────────────────────────────────────────
   const zadnjiBr = p => p.linije.reduce((m, x) => Math.max(m, x.br || 0), 0);
   function oznaka(lin) { return 'L' + lin.br + (lin.dio ? String.fromCharCode(97 + lin.dio) : ''); }
+  // Kvačice u legendi: status linije, dio koji ne ide uz padinu, greben/jarak, granica. Linija koja se upravo vodi crta se uvijek.
+  const KLS = window.USFKlase, vidiS = k => KLS.vidi('sjek', k), stL = lin => STATUS[lin.status] ? lin.status : 'ne'; KLS.na('sjek', () => crtaj());
   function crtaj() {
     grp.clearLayers(); natpisi = [];
+    if (!KLS.sav('sjek') && !vodic) { postaviNatpise(); return; }
     citaj().filter(p => p.vidljiv !== false).forEach(p => {
       const akt = p.id === aktivni;
-      L.polygon(p.ring, { pane: 'sjekackePane', color: '#fde68a', weight: akt ? 2.5 : 1.5, dashArray: '6 4', fill: false, interactive: false }).addTo(grp);
+      if (vidiS('granica')) L.polygon(p.ring, { pane: 'sjekackePane', color: '#fde68a', weight: akt ? 2.5 : 1.5, dashArray: '6 4', fill: false, interactive: false }).addTo(grp);
       const vodiOvdje = vodic && vodic.pid === p.id;
       if (altAktivan(p)) {
         p.padine.granice.forEach(g => {
-          if (!slIma(g.geo)) return;
+          if (!slIma(g.geo) || !vidiS(g.tip === 'jarak' ? 'jarak' : 'greben')) return;
           L.polyline(g.geo, { pane: 'sjekackePane', color: '#0b1220', weight: 6, opacity: 0.45, interactive: false }).addTo(grp);
           L.polyline(g.geo, { pane: 'sjekackePane', color: g.tip === 'jarak' ? '#7dd3fc' : '#f5f5f4', weight: 2.5, dashArray: '2 7', lineCap: 'round', interactive: false }).addTo(grp);
           if (akt && !vodiOvdje) natpisi.push({ ll: g.geo[Math.floor(g.geo.length * 0.4)], t: g.tip === 'greben' ? '⛰ greben' : g.tip === 'jarak' ? '〰 jarak' : 'prelom', cls: 'sl-gran', prio: 20 });
         });
         if (akt && !vodiOvdje) p.padine.dijelovi.forEach((d, i) => natpisi.push({ ll: d.c, t: imeP(d, i) + ' ↘ ' + d.nagibPct + ' %', cls: 'sl-pad', prio: 60 }));
       }
-      if (p.plohe && (p.izoPlohe || []).length) L.polygon(p.izoPlohe, { pane: 'sjekackePane', color: '#ef4444', weight: 1.5, opacity: 0.9, fillColor: '#ef4444', fillOpacity: p.plohaOp != null ? p.plohaOp : 0.35, fillRule: 'evenodd', interactive: false }).addTo(grp);
+      if (p.plohe && (p.izoPlohe || []).length && vidiS('izo')) L.polygon(p.izoPlohe, { pane: 'sjekackePane', color: '#ef4444', weight: 1.5, opacity: 0.9, fillColor: '#ef4444', fillOpacity: p.plohaOp != null ? p.plohaOp : 0.35, fillRule: 'evenodd', interactive: false }).addTo(grp);
       p.linije.forEach(lin => {
         const s = STATUS[lin.status] || STATUS.ne, vodi = vodiOvdje && vodic.lid === lin.id;
         if (ured && ured.pid === p.id && ured.lid === lin.id) return; // crta ga uređivač
+        if (!vodi && !vidiS(stL(lin))) return;
         const prig = vodiOvdje && !vodi ? 0.35 : 1, stv = slIma(lin.stvarna);
         L.polyline(slGeo(lin), { pane: 'sjekackePane', color: '#0b1220', weight: vodi ? 11 : 6, opacity: 0.55 * prig, interactive: false }).addTo(grp);
         // plan isprekidano, stvarna (GPS) linija puna
         L.polyline(slGeo(lin), { pane: 'sjekackePane', color: vodi ? '#fde047' : s.c, weight: vodi ? 6 : 3, opacity: prig, dashArray: stv || vodi ? null : '10 6', interactive: false }).addTo(grp);
-        if (!vodiOvdje && !stv) (lin.izoGeo || []).forEach(d => L.polyline(d, { pane: 'sjekackePane', color: '#ef4444', weight: 4, opacity: 1, interactive: false }).addTo(grp));
+        if (!vodiOvdje && !stv && vidiS('izo')) (lin.izoGeo || []).forEach(d => L.polyline(d, { pane: 'sjekackePane', color: '#ef4444', weight: 4, opacity: 1, interactive: false }).addTo(grp));
         if (vodi) strelice(lin);
         if (akt || vodi || map.getZoom() >= 15) {
           // broj na oba kraja: radnik koji kreće odozdo i onaj koji provjerava s vrha vide istu oznaku
@@ -1269,8 +1274,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { slIzoMje
   let zZadnji = map.getZoom();
   map.on('zoomend', () => { const z = map.getZoom(); if ((z >= 15) !== (zZadnji >= 15)) crtaj(); else postaviNatpise(); zZadnji = z; });
   if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor((ll, kp) => {
-    const out = [];
+    const out = []; if (!KLS.sav('sjek')) return out;
     citaj().filter(p => p.vidljiv !== false).forEach(p => p.linije.forEach(lin => {
+      if (!vidiS(stL(lin))) return;
       out.push({ vrsta: 'linija', d: _pxDoLinije(kp, slGeo(lin).map(q => L.latLng(q[0], q[1]))), otvori: at => popup(p, lin, at) });
     }));
     return out;
@@ -1964,14 +1970,15 @@ ${folderi}
   window.USFSjek = {
     // Legenda na karti: samo ono što je nacrtano u vidljivom dijelu
     legenda(uVidu) {
+      if (!KLS.sav('sjek')) return [];
       const P = citaj().filter(p => p.vidljiv !== false && uVidu(p.ring)); if (!P.length) return [];
       const im = new Set(), L_ = P.flatMap(p => p.linije), o = []; L_.forEach(l => im.add(STATUS[l.status] ? l.status : 'ne'));
-      Object.keys(STATUS).forEach(k => { if (im.has(k)) o.push({ b: STATUS[k].c, t: { ne: 'nije ofarbano', rad: 'u radu', gotovo: 'ofarbano' }[k], tip: 'linija' }); });
-      if (L_.some(l => !slIma(l.stvarna) && (l.izoGeo || []).length) || P.some(p => p.plohe && (p.izoPlohe || []).length)) o.push({ b: '#ef4444', t: 'ne ide uz padinu', tip: 'linija' });
-      if (P.some(altAktivan)) o.push({ b: '#f5f5f4', t: 'greben', tip: 'crta' }, { b: '#7dd3fc', t: 'jarak', tip: 'crta' });
-      return o.concat([{ b: '#fde68a', t: 'granica odjela', tip: 'crta' }]);
+      Object.keys(STATUS).forEach(k => { if (im.has(k)) o.push({ k, b: STATUS[k].c, t: { ne: 'nije ofarbano', rad: 'u radu', gotovo: 'ofarbano' }[k], tip: 'linija' }); });
+      if (L_.some(l => !slIma(l.stvarna) && (l.izoGeo || []).length) || P.some(p => p.plohe && (p.izoPlohe || []).length)) o.push({ k: 'izo', b: '#ef4444', t: 'ne ide uz padinu', tip: 'linija' });
+      if (P.some(altAktivan)) o.push({ k: 'greben', b: '#f5f5f4', t: 'greben', tip: 'crta' }, { k: 'jarak', b: '#7dd3fc', t: 'jarak', tip: 'crta' });
+      return o.concat([{ k: 'granica', b: '#fde68a', t: 'granica odjela', tip: 'crta' }]);
     },
-    otvori() { _openStubPanel('sjekacke-panel', 'meni'); aktivni = aktivni || (citaj()[0] || {}).id || null; crtaj(); render(); },
+    otvori() { KLS.otkrij('sjek'); _openStubPanel('sjekacke-panel', 'meni'); aktivni = aktivni || (citaj()[0] || {}).id || null; crtaj(); render(); },
     izaberiNaKarti, izbOk, izbCijeli, izbOcisti() { if (izb) { izb.odabrano.clear(); izb.zadnji = null; izbOsvjezi(); } }, izbOdustani: izbKraj,
     izPrstena(ring, naziv) { map.closePopup(); if (!Array.isArray(ring) || ring.length < 3) return; _openStubPanel('sjekacke-panel', 'meni'); napravi(ring, naziv || 'Spojeni odsjeci'); },
     izKljuca(k) { map.closePopup(); const s = izvori().find(x => x.k === k); if (!s) { showToast('⚠ Poligon nije pronađen'); return; } _openStubPanel('sjekacke-panel', 'meni'); napravi(s.ring(), s.ime || s.t.replace(/^\S+\s/, '')); },

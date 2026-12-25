@@ -11,6 +11,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtBr = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
 
+  const KL = root.USFKlase, kont = (l, id) => { const c = l && l.getContainer && l.getContainer(); if (c) c.style.display = KL.vidi(id, 'sve') ? '' : 'none'; };
+
   const st = (() => {
     const pod = { granice: { on: false, ispuna: true, op: 22, nazivi: true }, tlo: { on: false, op: 55 }, zima: { on: false, op: 100 }, visina: { on: false, op: 75 }, cet: { on: false, op: 75 }, trend: { on: false, op: 80 }, susa: { on: false, op: 80 }, susab: { on: false, op: 80 }, sjece: { on: false, op: 95, skr: [] }, potk: { on: false, op: 90 } };
     try { const s = JSON.parse(localStorage.getItem(KLJUC) || '{}'); for (const k in pod) Object.assign(pod[k], s[k] || {}); } catch (e) {}
@@ -35,16 +37,17 @@
   }
   function stilOpc(f) {
     const i = gLista.indexOf(f.properties.ime);
-    return { pane: 'ukGranicePane', color: '#fde68a', weight: 2.2, opacity: 0.95, fill: st.granice.ispuna, fillColor: BOJE_OPC[i % BOJE_OPC.length], fillOpacity: st.granice.op / 100, interactive: false };
+    const vid = KL.vidi('granice', f.properties.ime);
+    return { pane: 'ukGranicePane', color: '#fde68a', weight: 2.2, opacity: vid ? 0.95 : 0, fill: st.granice.ispuna && vid, fillColor: BOJE_OPC[i % BOJE_OPC.length], fillOpacity: st.granice.op / 100, interactive: false };
   }
   async function crtajGranice() {
     if (gSloj) { map.removeLayer(gSloj); map.removeLayer(gHalo); map.removeLayer(gNazivi); gSloj = gHalo = gNazivi = null; }
     if (!st.granice.on) return;
     const d = await granice();
     gLista = d.features.map(f => f.properties.ime);
-    gHalo = L.geoJSON(d, { style: () => ({ pane: 'ukGranicePane', color: '#0b1220', weight: 5.5, opacity: 0.55, fill: false, interactive: false }) }).addTo(map);
+    gHalo = L.geoJSON(d, { style: f => ({ pane: 'ukGranicePane', color: '#0b1220', weight: 5.5, opacity: KL.vidi('granice', f.properties.ime) ? 0.55 : 0, fill: false, interactive: false }) }).addTo(map);
     gSloj = L.geoJSON(d, { style: stilOpc }).addTo(map);
-    gNazivi = L.layerGroup(d.features.map(f => {
+    gNazivi = L.layerGroup(d.features.filter(f => KL.vidi('granice', f.properties.ime)).map(f => {
       const c = L.geoJSON(f).getBounds().getCenter();
       const ta = turfTacka(f) || c;
       return L.marker(ta, { pane: 'ukNaziviPane', interactive: false, keyboard: false,
@@ -60,10 +63,10 @@
   function legendaGranica() {
     const el = document.getElementById('uk-granice-leg'); if (!el || !gLista.length) return;
     granice().then(d => {
-      el.innerHTML = d.features.map((f, i) => {
+      el.innerHTML = KL.lista('granice', d.features.map((f, i) => {
         const ha = typeof turf !== 'undefined' ? turf.area(f) / 10000 : 0;
-        return `<div class="uk-leg-red"><i style="background:${BOJE_OPC[i % BOJE_OPC.length]}"></i><span>${esc(f.properties.ime)}${f.properties.tip === 'grad' ? ' <small>grad</small>' : ''}</span><b>${ha ? fmtBr(ha / 100, 0) + ' km²' : ''}</b></div>`;
-      }).join('');
+        return { k: f.properties.ime, b: BOJE_OPC[i % BOJE_OPC.length], t: f.properties.ime, d: f.properties.tip === 'grad' ? 'grad' : '', v: ha ? fmtBr(ha / 100, 0) + ' km²' : '' };
+      }));
     });
   }
 
@@ -91,7 +94,7 @@
     const m0 = my(lat0), m1 = my(lat1), H = Math.round(c.H * S * 1.4);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d'), out = ctx.createImageData(W, H), px = out.data;
-    const boje = new Map([...c.jed].map(([k, j]) => [k, hexRgb(j.boja)]));
+    const boje = new Map([...c.jed].filter(([k]) => KL.vidi('tlo', k)).map(([k, j]) => [k, hexRgb(j.boja)]));
     for (let y = 0; y < H; y++) {
       const m = m1 - (y + 0.5) / H * (m1 - m0), la = (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI;
       const sy = Math.floor((la - c.oy) / c.ry); if (sy < 0 || sy >= c.H) continue;
@@ -109,7 +112,7 @@
     try {
       const c = await tloPodaci(), s = tloSlika(c);
       tloSloj = L.imageOverlay(s.url, s.granice, { pane: 'ukTloPane', opacity: st.tlo.op / 100, interactive: false, className: 'uk-tlo' }).addTo(map);
-      legendaTla(c);
+      if (!document.querySelector('#uk-tlo-leg input')) legendaTla(c);
     } catch (e) { status('uk-tlo-status', '⚠ ' + e.message); }
   }
   function tloNa(c, lat, lng) {
@@ -119,7 +122,7 @@
   }
   function legendaTla(c) {
     const el = document.getElementById('uk-tlo-leg'); if (!el) return;
-    el.innerHTML = c.meta.jedinice.map(j => `<div class="uk-leg-red"><i style="background:${j.boja}"></i><span>${esc(j.naziv)}<small>${esc(j.fao90)}</small></span><b>${fmtBr(j.udio * 100, j.udio < 0.01 ? 1 : 0)} %</b></div>`).join('') +
+    el.innerHTML = KL.lista('tlo', c.meta.jedinice.map(j => ({ k: j.kod, b: j.boja, t: j.naziv, d: j.fao90, v: fmtBr(j.udio * 100, j.udio < 0.01 ? 1 : 0) + ' %' }))) +
       `<p class="uk-izvor">${esc(c.meta.izvor)}. Klasifikacija: ${esc(c.meta.klasifikacija)}. Mjerilo ~1:1 000 000 — pregledna karta, ne zamjenjuje terensko kartiranje odjela.</p>`;
   }
   function tloPopup(j, c) {
@@ -139,7 +142,7 @@
       if (!zimaMeta) zimaMeta = await fetch(FAJL.zima).then(r => { if (!r.ok) throw new Error('zimski snimak još nije u aplikaciji'); return r.json(); });
       const man = await root.USKZima.manifest();
       const [w, s, e, n] = zimaMeta.obuhvat;
-      zimaSloj = root.USKZima.napraviSloj({ pane: 'ukZimaPane', ugrMax: man.ugradjeno[1], bounds: L.latLngBounds([s, w], [n, e]).pad(0.02), opacity: st.zima.op / 100 }).addTo(map);
+      zimaSloj = root.USKZima.napraviSloj({ pane: 'ukZimaPane', ugrMax: man.ugradjeno[1], bounds: L.latLngBounds([s, w], [n, e]).pad(0.02), opacity: st.zima.op / 100 }).addTo(map); kont(zimaSloj, 'zima');
       status('uk-zima-status', `${zimaMeta.scena} zimskih snimaka (${zimaMeta.mjeseci}), ${zimaMeta.od} – ${zimaMeta.do}`);
       zimaUi();
     } catch (err) { status('uk-zima-status', '⚠ ' + err.message); }
@@ -202,9 +205,9 @@
   function crtajSast(k) {
     if (sast[k]) { map.removeLayer(sast[k]); sast[k] = null; }
     if (!st[k].on || !root.USFSastojina) return;
-    const leg = k !== 'sjece' && document.getElementById('uk-' + k + '-leg'); if (leg) leg.innerHTML = root.USFSastojina.legenda(k);
+    const leg = k !== 'sjece' && document.getElementById('uk-' + k + '-leg'); if (leg && !leg.children.length) leg.innerHTML = root.USFSastojina.legenda(k);
     status('uk-' + k + '-status', '');
-    sast[k] = root.USFSastojina.napraviSloj(k, { pane: 'ukSastPane', zIndex: k === 'sjece' ? 5 : k === 'potk' ? 6 : 1, vidi: k === 'sjece' ? i => !st.sjece.skr.includes(2018 + i) : null, opacity: st[k].op / 100, bounds: L.latLngBounds([44.24, 15.71], [45.24, 16.92]),
+    sast[k] = root.USFSastojina.napraviSloj(k, { pane: 'ukSastPane', zIndex: k === 'sjece' ? 5 : k === 'potk' ? 6 : 1, vidi: i => KL.vidi(k, k === 'sjece' ? 2018 + i : i), opacity: st[k].op / 100, bounds: L.latLngBounds([44.24, 15.71], [45.24, 16.92]),
       onGreska: e => status('uk-' + k + '-status', '⚠ ' + (e.message || e)) }).addTo(map);
   }
 
@@ -236,7 +239,7 @@
     if (k === 'zima' && zimaSloj) zimaSloj.setOpacity(st.zima.op / 100);
   }
   // Godine koje se NE crtaju (izbor u Šumarstvu)
-  function sjeceGodine(skr) { st.sjece.skr = skr; pamti(); if (st.sjece.on) crtajSast('sjece'); }
+  function sjeceGodine(skr) { st.sjece.skr = skr; pamti(); if (st.sjece.on) crtajSast('sjece'); KL.uskladi('sjece'); }
   function ispuna(on) { st.granice.ispuna = !!on; pamti(); if (gSloj) gSloj.setStyle(stilOpc); }
   function nazivi(on) { st.granice.nazivi = !!on; pamti(); if (gNazivi) { if (on) gNazivi.addTo(map); else map.removeLayer(gNazivi); } }
 
@@ -247,7 +250,7 @@
       if (!st.granice.on || !gSloj) return [];
       const out = [];
       gSloj.eachLayer(l => {
-        const f = l.feature;
+        const f = l.feature; if (!KL.vidi('granice', f.properties.ime)) return;
         if (!l.getBounds().contains(ll)) return;
         const tacka = typeof turf !== 'undefined' ? turf.booleanPointInPolygon([ll.lng, ll.lat], f) : true;
         if (!tacka) return;
@@ -272,10 +275,16 @@
       if (!st.tlo.on || !tloP) return [];
       return [{ vrsta: 'poligon', pov: 1e12, otvori: async at => {
         const c = await tloPodaci(), j = tloNa(c, at.lat, at.lng);
-        if (j) L.popup({ maxWidth: 310, minWidth: 230, className: 'pk-pop' }).setLatLng(at).setContent(tloPopup(j, c)).openOn(map);
+        if (j && KL.vidi('tlo', j.kod)) L.popup({ maxWidth: 310, minWidth: 230, className: 'pk-pop' }).setLatLng(at).setContent(tloPopup(j, c)).openOn(map);
       } }];
     });
   }
+
+  // Kvačice u legendi: godine otvorenog sklopa žive u st.sjece.skr (dijeli ih grafikon u Šumarstvu), ostalo u USFKlase
+  const god = l => l.map(Number).filter(Boolean);
+  KL.izvor('sjece', { vidi: g => !st.sjece.skr.includes(+g), postavi: (g, on) => { sjeceGodine(on ? st.sjece.skr.filter(x => x !== +g) : [...st.sjece.skr, +g]); if (root.USFSuma) root.USFSuma.osvjezi(); }, sve: (l, on) => { sjeceGodine(on ? [] : god(l)); if (root.USFSuma) root.USFSuma.osvjezi(); } });
+  ['visina', 'cet', 'trend', 'susa', 'susab', 'potk'].forEach(k => KL.na(k, () => { if (st[k].on) CRTAJ[k](); }));
+  KL.na('granice', () => { if (st.granice.on) crtajGranice(); }); KL.na('tlo', () => { if (st.tlo.on) crtajTlo(); }); KL.na('zima', () => kont(zimaSloj, 'zima'));
 
   root.USKSlojevi = { legGranice: () => gLista.map((ime, i) => ({ ime, boja: BOJE_OPC[i % BOJE_OPC.length] })), zimaUi, zimaPreuzmi, zimaObrisi, zimaPrikazi, prekidac, prozirnost, sjeceGodine, ispuna, nazivi, stanje: () => JSON.parse(JSON.stringify(st)), tloPodaci, tloNa };
   if (typeof L !== 'undefined' && imaKartu()) {

@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const PROZORI = ['t3d', 'rd-print', 'slika-pregled', 'atr-ov', 'kml-stil', 'odjel-modal', 'tk-spremno', 'tk-izb', 'tk-sheet', 'his-ov', 'kl-ov', 'rd-modal', 'tem-table-modal', 'profil-modal', 'poz-sim-modal'];
-  const KARTICE = ['ozn-list', 'his-izb', 't3-izb', 'sl-izb', 'ods-bar', 'poz-sir', 'pf-sheet', 'np-card'], DVA = 2500;
+  const KARTICE = ['ozn-list', 'slj-list', 'his-izb', 't3-izb', 'sl-izb', 'ods-bar', 'poz-sir', 'pf-sheet', 'np-card'], DVA = 2500;
   // Dugme za zatvaranje: prvo ✕, pa Zatvori / Odustani / Otkaži. d: [{t: tekst, a: aria-label}] → indeks ili -1
   function izaberiDugme(d) {
     const i = d.findIndex(x => /^\s*[✕×✖]\s*$/.test(x.t) || /^(zatvori|odustani)/i.test(x.a || '')); if (i >= 0) return i;

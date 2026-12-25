@@ -63,7 +63,7 @@
     if (!D) { ucitaj().then(crtaj).catch(() => {}); return; }
     if (!map.getPane('potkPane')) { const p = map.createPane('potkPane'); p.style.zIndex = 437; p.style.pointerEvents = 'none'; }
     rend = rend || L.canvas({ pane: 'potkPane', padding: .5 }); const dalje = map.getZoom() < 14, ob = obilazak(); grupa = L.layerGroup();
-    D.mjesta.forEach(m => { const oc = ob[kljuc(m)];
+    D.mjesta.forEach(m => { const oc = ob[kljuc(m)]; if (!root.USFKlase.vidi('potk', m[4] - 1)) return;
       if (oc) L.marker([m[0], m[1]], { pane: 'potkPane', interactive: false, keyboard: false, icon: L.divIcon({ className: 'pk-ozn', html: OCJENE[oc].ik, iconSize: [24, 24] }) }).addTo(grupa);
       else if (dalje) L.circleMarker([m[0], m[1]], { renderer: rend, pane: 'potkPane', interactive: false, radius: m[2] >= 2 ? 7 : 5, color: '#1c1007', weight: 1.5, fillColor: JACINA[m[4]].b, fillOpacity: .95 }).addTo(grupa); });
     grupa.addTo(map);
@@ -91,7 +91,7 @@
     if (ukljuceno()) crtaj();
     if (typeof _kartaKlikIzvor === 'function') _kartaKlikIzvor((ll, kp) => {
       if (!ukljuceno() || !D) return [];
-      let n = -1, nd = 1e9; D.mjesta.forEach((m, i) => { const d = km(m[0], m[1], ll.lat, ll.lng); if (d < nd) { nd = d; n = i; } }); if (n < 0) return [];
+      let n = -1, nd = 1e9; D.mjesta.forEach((m, i) => { if (!root.USFKlase.vidi('potk', m[4] - 1)) return; const d = km(m[0], m[1], ll.lat, ll.lng); if (d < nd) { nd = d; n = i; } }); if (n < 0) return [];
       const q = map.latLngToContainerPoint([D.mjesta[n][0], D.mjesta[n][1]]), na_ = root.USFSastojina.odmah('potk', ll.lat, ll.lng) > 0 && nd < 0.8; // na mrlji ili blizu oznake
       return na_ ? [{ vrsta: 'poligon', pov: 0, otvori: () => kartica(n) }] : [{ vrsta: 'tacka', d: Math.hypot(q.x - kp.x, q.y - kp.y) + 4, otvori: () => kartica(n) }];
     });

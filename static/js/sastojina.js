@@ -209,7 +209,7 @@
   const br = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
   const NAPOMENA = 'Procjena iz satelitskih snimaka, greška visine nekoliko metara. Za poređenje odsjeka, ne za zapreminu ili doznaku.';
   function legenda(k) {
-    return LISTE[k].map(q => `<div class="uk-leg-red"><i style="background:${rgb(q.boja)}"></i><span>${q.naziv}${q.opis ? ` <small>${q.opis}</small>` : ''}</span><b></b></div>`).join('');
+    return root.USFKlase.lista(k, LISTE[k].map((q, i) => ({ k: i, b: rgb(q.boja), t: q.naziv, d: q.opis || '', v: '' })));
   }
   function html(z) {
     if (!z) return '';

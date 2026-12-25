@@ -2,7 +2,7 @@
 // Service Worker — Grmeč Navigator
 // Promijeni APP_VERSION pri svakom deploymentu → okida update
 // =====================================================================
-const APP_VERSION = '6.5.1';
+const APP_VERSION = '6.6.0';
 const APP_CACHE   = 'usf-app-v' + APP_VERSION;
 const TILE_CACHE  = 'usf-tiles-v1';
 const LIB_CACHE   = 'usf-lib-v1';
@@ -54,6 +54,8 @@ const APP_SHELL = [
   './static/js/put-izvjestaj.js',
   './static/js/put-stampa.js',
   './static/js/oznake-lista.js',
+  './static/js/legenda-klase.js',
+  './static/js/slojevi-brzo.js',
   './static/js/put-teren.js',
   './static/js/pozar-opasnost.js',
   './static/js/pozari-povrsine.js',

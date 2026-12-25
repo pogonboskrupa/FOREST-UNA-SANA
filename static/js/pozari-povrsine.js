@@ -93,10 +93,12 @@
 
   // ── Karta ─────────────────────────────────────────────────────────────
   const stil = p => { const s = typeof _poziProzStil === 'function' ? _poziProzStil() : { fillOpacity: 0.25, opacity: 0.9 }; return { color: boja(p.g), fillColor: boja(p.g), weight: 1.6, opacity: Math.max(0.15, s.opacity), fillOpacity: s.fillOpacity, dashArray: p.iz >= 2 ? '6 5' : null }; };
-  const prikazani = () => { if (!D || !jeUkljucen() || (typeof _poziOpozOn === 'function' && !_poziOpozOn())) return []; const s = new Set(izabrane()); return D.pozari.filter(p => s.has(p.g)); };
+  // Godine isključene u legendi ostaju izabrane, samo se ne crtaju
+  const vidljive = () => izabrane().filter(g => root.USFKlase.vidi('pozgod', g));
+  const prikazani = () => { if (!D || !jeUkljucen() || (typeof _poziOpozOn === 'function' && !_poziOpozOn())) return []; const s = new Set(vidljive()); return D.pozari.filter(p => s.has(p.g)); };
   function crtaj() {
     if (typeof map === 'undefined' || typeof L === 'undefined') return;
-    const s = izabrane(), novi = [!!D, jeUkljucen(), typeof _poziOpozOn === 'function' && _poziOpozOn(), s].join('|');
+    const s = vidljive(), novi = [!!D, jeUkljucen(), typeof _poziOpozOn === 'function' && _poziOpozOn(), s].join('|');
     if (novi === kljuc) return;
     kljuc = novi;
     if (grupa) { map.removeLayer(grupa); grupa = null; }
@@ -168,11 +170,11 @@
     if (typeof _poziOpozOn === 'function' && l.length && !_poziOpozOn()) _poziOpozToggle(true);
     if (typeof _povGodRenderSve === 'function') _povGodRenderSve(); else osvjezi();
   }
-  function prebaci(g) { const s = new Set(izabrane()); if (s.has(g)) s.delete(g); else { s.add(g); if (typeof _povGodUcitajIzabranu === 'function') _povGodUcitajIzabranu(g); } promjena([...s]); }
+  function prebaci(g) { const s = new Set(izabrane()); if (s.has(g)) s.delete(g); else { root.USFKlase.otkrij('pozgod', g); s.add(g); if (typeof _povGodUcitajIzabranu === 'function') _povGodUcitajIzabranu(g); } promjena([...s]); }
   function postavi(sta) { promjena(sta === 'sve' ? [...izabrane().filter(g => g < MJERENE_OD), ...Object.keys(D.godine).map(Number).filter(g => g >= MJERENE_OD)] : []); }
   function granice(l) { const b = { s: 90, w: 180, n: -90, e: -180 }; l.forEach(p => { b.s = Math.min(b.s, p.bb.s); b.w = Math.min(b.w, p.bb.w); b.n = Math.max(b.n, p.bb.n); b.e = Math.max(b.e, p.bb.e); }); return [[b.s, b.w], [b.n, b.e]]; }
   function pogled(l) { switchMainTab('karta'); if (l.length) setTimeout(() => map.fitBounds(granice(l), { padding: [40, 60], maxZoom: 15 }), 80); }
-  function idi(i) { const p = D && D.pozari[i]; if (!p) return; promjena([...izabrane(), p.g]); pogled([p]); }
+  function idi(i) { const p = D && D.pozari[i]; if (!p) return; root.USFKlase.otkrij('pozgod', p.g); promjena([...izabrane(), p.g]); pogled([p]); }
 
   root.USFPozari = {
     ucitaj, crtaj, render, osviStil, prebaci, postavi, idi, izabrane, mjerenoDo, imaMjereno, boja,

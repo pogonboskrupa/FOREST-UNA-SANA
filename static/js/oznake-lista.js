@@ -59,7 +59,9 @@
     () => window.USFTacke ? USFTacke.citaj().flatMap(t => { const kt = USFTacke.KATEGORIJE.find(x => x.k === t.kat); return st({ v: 'tacka', id: 'tacka:' + t.id, naziv: t.naziv || (kt && kt.t) || 'Tačka', op: 'tačka' + (kt ? ' · ' + kt.t : ''), boja: (kt && kt.boja) || '#ec4899', tac: true, vid: t.vis !== false }, [[[t.la, t.lo]]]); }) : [],
     () => window.USFInv ? USFInv.stavke().flatMap(s => st({ v: 'inv', id: 'inv:' + s.id, naziv: s.naziv, op: 'inventura · ' + s.tacke.length + ' ploha', boja: '#f97316', tac: true, vid: s.vid }, s.tacke.map(t => [[t.la, t.lo]]))) : [],
   ];
-  const sve = () => IZVORI.flatMap(f => { try { return f(); } catch (e) { console.warn('oznake', e); return []; } });
+  // Cijela vrsta sklonjena u brzim slojevima: stavke se vode kao sakrivene; dodir na oko vrati vrstu na kartu
+  const MASKA = { trag: 'trag', sjek: 'sjek', primka: 'primka', msr: 'msr', tacka: 'tacke', inv: 'inv' }, maska = v => !!MASKA[v] && !USFKlase.sav(MASKA[v]);
+  const sve = () => IZVORI.flatMap(f => { try { return f().map(s => { if (s.vid && maska(s.v)) { s.vid = false; s.ispod = true; } return s; }); } catch (e) { console.warn('oznake', e); return []; } });
   const ime = s => s.v === 'kml' ? _kmlObjIme(s.l) : (s.naziv || '(bez imena)');
   const opis = s => s.v === 'kml' ? (s.pol ? haT(s.ha) + ' · ' : s.tac ? '' : 'linija · ') + s.k.name.replace(/\.(kml|kmz|shp)$/i, '') : s.op + (s.ha ? ' · ' + haT(s.ha) : '');
   function filtrirane(l) {
@@ -122,6 +124,7 @@
     postavi(s, i, on); crtaj();
   }
   function postavi(s, i, on) {
+    if (on && maska(s.v)) { USFKlase.otkrij(MASKA[s.v]); showToast('Na karti su opet: ' + VRSTE[s.v]); if (s.ispod) return; }
     if (s.v === 'kml') _kmlObjVid(s.k, s.l, on);
     else if (s.v === 'put') { const b = _rdBezFokusa; _rdBezFokusa = true; try { _rdToggleSavedRouteOnMap(i); } finally { _rdBezFokusa = b; } _rdRenderSavedRoutes(); }
     else if (s.v === 'trag') _tragRegToggle(_tragRegistry.find(t => String(t.id) === i).id);
@@ -140,6 +143,7 @@
     if (!s.vid) showToast('Ovdje je: ' + ime(s) + ' (sakriveno)');
   }
   function otvori() {
+    if (window.USFSlojevi) USFSlojevi.zatvori();
     const e = kutija(), t = document.getElementById('main-tabs'); if (typeof _closeLayerSwitch === 'function') _closeLayerSwitch(); map.closePopup();
     e.style.setProperty('--ozn-b', (t ? t.offsetHeight : 76) + 'px'); otv = true; e.classList.add('show'); document.getElementById('ozn-kriz').classList.add('show'); document.body.classList.add('ozn-on'); dugme(); crtaj(true);
   }

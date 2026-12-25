@@ -88,6 +88,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const br = (v, d = 0) => Number(v).toLocaleString('bs-BA', { minimumFractionDigits: d, maximumFractionDigits: d });
   const danas = () => new Date().toLocaleDateString('sv-SE');
+  const KL = root.USFKlase; KL.na('fwi', () => { if (sloj) crtaj(); });
   let podaci = (() => { try { return JSON.parse(localStorage.getItem(KES)); } catch (e) { return null; } })(), uToku = null, greska = '', izDan = null, sloj = null, gj = null;
 
   // tačke [[lat, lon]…] → [[dani s indeksima]…]; start (85, 6, 15) prije 92 dana ⇒ poslije ~3 mjeseca početna vrijednost više ne utiče na FFMC/DMC
@@ -131,7 +132,7 @@
     el.innerHTML = `<div class="pfw-gl" style="--c:${k0.boja}"><small>${imeDana(d)} · najviša u kantonu</small><b>${k0.naziv}</b><span>${esc(red[0].ime)} · FWI ${br(max.fwi, 1)} · ${br(max.t)} °C, vlaga ${max.h} %, vjetar ${max.w} km/h${max.r ? ', kiša ' + br(max.r, 1) + ' mm' : ''}</span><p>${SAVJET[km]}</p></div>
       <div class="pfw-tab"><table><tr><th></th>${l.map(q => `<th class="${q === d ? 'on' : ''}"><button onclick="USFOpasnost.dan('${q}')">${imeDana(q)}</button></th>`).join('')}</tr>
         ${red.map(o => `<tr><td>${esc(o.ime)}</td>${l.map(q => { const x = zaDan(o, q); return x ? `<td class="${q === d ? 'on' : ''}"><i style="background:${KLASE[klasa(x.fwi)].boja}" title="${KLASE[klasa(x.fwi)].naziv}">${br(x.fwi)}</i></td>` : '<td>–</td>'; }).join('')}</tr>`).join('')}</table></div>
-      <div class="pfw-leg">${KLASE.map((k, i) => `<span><i style="background:${k.boja}"></i>${k.naziv} <small>${i ? '≥ ' + br(KLASE[i - 1].do) : '< 5'}</small></span>`).join('')}</div>
+      <div class="pfw-leg">${KLASE.map((k, i) => `<label class="lk-r${KL.vidi('fwi', i) ? '' : ' isk'}">${KL.kv('fwi', i, k.naziv)}<i style="background:${k.boja}"></i>${k.naziv} <small>${i ? '≥ ' + br(KLASE[i - 1].do) : '< 5'}</small></label>`).join('')}</div>
       <div class="loc-row"><span>🗺 Prikaži na karti</span><div class="loc-switch${sloj ? ' on' : ''}" onclick="USFOpasnost.naKarti()"></div></div>
       <div class="pfw-dno"><span>${greska ? '⚠ ' + esc(greska) + ' — zadnje od ' : 'Ažurirano '}${new Date(podaci.ts).toLocaleString('bs-BA', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><button class="poz-ops-btn" style="flex:none;padding:8px 12px" ${uToku ? 'disabled' : ''} onclick="USFOpasnost.ucitaj(true)">${uToku ? '⏳' : '↻ Osvježi'}</button></div>
       <p class="uk-izvor">FWI (kanadski indeks, klase kao u evropskom sistemu EFFIS) iz temperature, vlage, vjetra i kiše u podne; prognoza Open-Meteo. Jedna vrijednost po općini. Govori koliko lako bi se vatra zapalila i širila, ne gdje će izbiti. Ne zamjenjuje službena upozorenja.</p>`;
@@ -144,9 +145,15 @@
   async function napravi(d) {
     if (!map.getPane('pozFwiPane')) { map.createPane('pozFwiPane'); map.getPane('pozFwiPane').style.zIndex = '396'; map.getPane('pozFwiPane').style.pointerEvents = 'none'; }
     const g = await opcine(), po = new Map(podaci.opc.map(o => [o.ime, zaDan(o, d)])), grp = L.layerGroup(); if (sloj) map.removeLayer(sloj);
-    L.geoJSON(g, { style: f => { const x = po.get(f.properties.ime); return { pane: 'pozFwiPane', color: '#0b1220', weight: 1.5, fillColor: x ? KLASE[klasa(x.fwi)].boja : '#64748b', fillOpacity: 0.42, interactive: false }; } }).addTo(grp);
-    podaci.opc.forEach(o => { const x = zaDan(o, d); if (x) L.marker([o.la, o.lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: map.getZoom() < 10 ? `<div class="pfw-oz sit" style="--c:${KLASE[klasa(x.fwi)].boja}">${br(x.fwi)}</div>` : `<div class="pfw-oz" style="--c:${KLASE[klasa(x.fwi)].boja}"><b>${esc(o.ime)}</b>${KLASE[klasa(x.fwi)].naziv} · ${br(x.fwi)}</div>` }) }).addTo(grp); });
+    L.geoJSON(g, { style: f => { const x = po.get(f.properties.ime), v = !x || KL.vidi('fwi', klasa(x.fwi)); return { pane: 'pozFwiPane', color: '#0b1220', weight: 1.5, opacity: v ? 1 : .35, fill: v, fillColor: x ? KLASE[klasa(x.fwi)].boja : '#64748b', fillOpacity: 0.42, interactive: false }; } }).addTo(grp);
+    podaci.opc.forEach(o => { const x = zaDan(o, d); if (x && KL.vidi('fwi', klasa(x.fwi))) L.marker([o.la, o.lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: map.getZoom() < 10 ? `<div class="pfw-oz sit" style="--c:${KLASE[klasa(x.fwi)].boja}">${br(x.fwi)}</div>` : `<div class="pfw-oz" style="--c:${KLASE[klasa(x.fwi)].boja}"><b>${esc(o.ime)}</b>${KLASE[klasa(x.fwi)].naziv} · ${br(x.fwi)}</div>` }) }).addTo(grp); });
     sloj = grp.addTo(map);
+  }
+  // Uključi/ugasi iz brzog panela: učita podatke ako treba, karta ostaje gdje jeste
+  async function prikaz(on) {
+    if (!on) { if (sloj) map.removeLayer(sloj); sloj = null; render(); return; }
+    try { await ucitaj(); } catch (e) { if (!podaci) throw e; }
+    const l = dani(); if (!l.length) throw new Error('nema prognoze, provjeri internet'); await napravi(l.includes(izDan) ? izDan : l[0]); render();
   }
   async function naKarti(on) {
     if (on === undefined) on = !sloj;
@@ -192,5 +199,5 @@
   function sirenjeZatvori() { sRb++; if (sGrp) map.removeLayer(sGrp); sGrp = null; document.getElementById('poz-sir')?.remove(); }
   const dugme = (g, klasaD) => _poziStatusPozara(g) === 'aktivan' ? `<button class="${klasaD || ''}" onclick="USFOpasnost.sirenjeOtvori('${_poziEvtKljuc(g)}')">💨 Kuda se širi</button>` : '';
 
-  root.USFOpasnost = Object.assign(cisto, { ucitaj, render, dan, naKarti, ukljuceno: () => !!sloj, legenda: () => sloj ? { dan: imeDana(dani().includes(izDan) ? izDan : dani()[0]), redovi: KLASE.map((k, i) => ({ b: k.boja, t: k.naziv, d: 'FWI ' + (i ? '≥ ' + br(KLASE[i - 1].do) : '< 5') })) } : null, sirenjeOtvori, sirenjeZatvori, dugme });
+  root.USFOpasnost = Object.assign(cisto, { ucitaj, render, dan, naKarti, prikaz, ukljuceno: () => !!sloj, legenda: () => sloj ? { dan: imeDana(dani().includes(izDan) ? izDan : dani()[0]), redovi: KLASE.map((k, i) => ({ k: i, b: k.boja, t: k.naziv, d: 'FWI ' + (i ? '≥ ' + br(KLASE[i - 1].do) : '< 5') })) } : null, sirenjeOtvori, sirenjeZatvori, dugme });
 })(typeof window !== 'undefined' ? window : globalThis);
