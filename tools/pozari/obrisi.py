@@ -33,7 +33,8 @@ def citaj(a):
             time.sleep(1)
     lose=np.isin(s,(0,1,3,8,9,10,11));ok=np.isin(s,(2,4,5,7))&(nd.uniform_filter(lose.astype(np.float32),7)<.06)&(n>0)&(m>0)
     if ok.sum()<100:return None
-    of=1000 if np.percentile(m[ok],.5)>=950 else 0;n-=of;m-=of;ok&=(n>80)&(m>20)
+    # sentinel-cogs je pomak od 1000 već oduzeo (provjereno 2017–2026) — ne oduzimati ponovo: tada najtamnija paljevina ispadne kao neispravna
+    ok&=(n>80)&(m>20)
     N=np.full((h,w),np.nan,np.float32);I=N.copy();sl=np.s_[b0-y:b1-y,a0-x:a1-x]
     if not 100<=dt.date.fromordinal(q).timetuple().tm_yday<=315:ok&=~((n>3600)&((n-m)/(n+m+1)>.5)) # ostaci snijega; ljeti bi ovo odbacilo zdravu šumu
     N[sl]=np.where(ok,(n-m)/(n+m+1),np.nan);I[sl]=np.where(ok,n/1e4,np.nan);return q,N,I

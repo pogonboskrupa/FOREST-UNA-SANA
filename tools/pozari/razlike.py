@@ -18,7 +18,7 @@ def main(ljeto,n,izl,poc=12,kr=45):
             q=lambda k_:rasterio.open(B+s[2]+k_+'.tif').read(1,window=Window(x,y,w,w))
             sc=q('SCL')
             if np.isin(sc,(0,3,8,9,10,11)).mean()>.12:continue
-            A_=np.stack([q(k_).astype(np.float32) for k_ in('B12','B8A','B11')],-1);A_-=1000 if np.percentile(A_[...,0],.5)>=950 else 0
+            A_=np.stack([q(k_).astype(np.float32) for k_ in('B12','B8A','B11')],-1)
             im=Image.fromarray(np.clip(A_/np.array([3000,4200,3500])*255,0,255).astype(np.uint8)).resize((400,400));raw=im.copy();dr=ImageDraw.Draw(im);X=tx+x*20;Y=ty-y*20;z=400/w/20
             def lin(G_,c):
                 for t in getattr(G_,'geoms',[G_]):
