@@ -234,9 +234,9 @@ t('Postavke: grupisane kartice, stanje veze uvijek vidljivo, memorija, baterija,
   const bat = HTML.slice(HTML.indexOf('function _setBaterija()'), HTML.indexOf('function _setPodaci()'));
   assert.ok(bat.includes('requestBatteryOptExemption') && !bat.includes('_BATT_HINT_KEY'), 'dugme uvijek otvara sistemske postavke');
   const bk = HTML.slice(HTML.indexOf('const _SET_BACKUP_BEZ'), HTML.indexOf('function _setRestore('));
-  assert.ok(bk.includes("/^(usf_|tvlake_)/") && bk.includes('usf_pozari_kes'), 'kopija: samo ključevi aplikacije, bez keševa');
+  assert.ok(bk.includes("_SET_NAS_KLJUC(k)") && bk.includes('usf_pozari_kes'), 'kopija: samo ključevi aplikacije, bez keševa');
   const rs = HTML.slice(HTML.indexOf('function _setRestore('), HTML.indexOf('function _setRestore(') + 1500);
-  assert.ok(rs.includes("j.app !== 'grmec-navigator'") && rs.includes('/^(usf_|tvlake_)/.test(k)'), 'vraćanje samo provjerenih ključeva');
+  assert.ok(rs.includes("j.app !== 'grmec-navigator'") && rs.includes('_SET_NAS_KLJUC(k)'), 'vraćanje samo provjerenih ključeva');
 });
 
 t('Meni → Tragovi: plutajući panel se otvara preko karte (ne ostaje iza Menija)', () => {

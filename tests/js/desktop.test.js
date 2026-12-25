@@ -16,9 +16,12 @@ t('pages.yml: isti paket kao APK (copy-assets.sh), objavljuje taj folder, build-
   assert.ok(!R('.github/workflows/build-apk.yml').includes('deploy-pages'), 'APK workflow ne objavljuje Pages');
 });
 
-t('manifest: instalabilan na podputanji (relativni id/start_url/scope), ikone i maskable', () => {
+t('manifest: instalabilan na podputanji (vlastiti id, relativni start_url/scope), ikone i maskable', () => {
   const m = JSON.parse(R('manifest.json'));
-  assert.strictEqual(m.id, './'); assert.strictEqual(m.start_url, './index.html'); assert.strictEqual(m.scope, './');
+  // id se računa od korijena adrese: './' i '/' su isti kao US-SUME, pa bi preglednik obje vidio kao jednu aplikaciju
+  const id = u => new URL(u, new URL(m.start_url, 'https://pogonboskrupa.github.io/FOREST-UNA-SANA/manifest.json').origin).href;
+  assert.strictEqual(id(m.id), 'https://pogonboskrupa.github.io/FOREST-UNA-SANA/'); assert.notStrictEqual(id(m.id), id('/'));
+  const H0 = R('index.html'); assert.ok(H0.includes('beforeinstallprompt') && !/usf_\|tvlake_/.test(H0), 'dugme za instalaciju; kopija ne dira podatke US-SUME'); assert.strictEqual(m.start_url, './index.html'); assert.strictEqual(m.scope, './');
   assert.strictEqual(m.display, 'standalone');
   assert.ok(m.icons.some(i => i.sizes === '192x192') && m.icons.some(i => i.sizes === '512x512') && m.icons.some(i => i.purpose === 'maskable'));
   assert.ok(!/(src|href)="\/[a-z]/.test(R('index.html')) && !/'\/static|"\/static/.test(R('sw.js')), 'nema apsolutnih putanja koje bi pukle na /FOREST-UNA-SANA/');

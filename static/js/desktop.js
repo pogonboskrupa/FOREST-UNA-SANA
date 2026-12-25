@@ -38,10 +38,10 @@
     nav.innerHTML = `<header><img src="icon-192.png" alt="" width="34" height="34"><b>Grmeč Navigator</b><button type="button" data-uzi aria-label="Suzi ili raširi navigaciju" title="Suzi ili raširi (Ctrl+B)">${IK.uzi}</button></header>
       <div class="dn-tr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="dn-q" type="search" placeholder="Odjel ili sekcija…" autocomplete="off" spellcheck="false" aria-label="Pretraga: odjel, sekcija ili koordinate" title="Pretraga (/)"><kbd>/</kbd></div>
       <div class="dn-l"><h4>Karta</h4>${stavka('karte', 'Karte i slojevi', IK.karte, '#4ade80')}${karte.join('')}${stavka('mjeri', 'Izmjeri', IK.mjeri, '#a78bfa', 'udaljenost, površina, nagib')}${stavka('nova', 'Nova tačka', IK.tacka, '#fbbf24', 'klikni mjesto na karti')}
-      ${grupe.map(g => `<h4>${esc(g.n)}</h4>${g.s.join('')}`).join('')}</div><footer>${stavka('postavke', 'Postavke', IK.post, '#94a3b8')}</footer>`;
-    document.body.appendChild(nav); L.DomEvent.disableClickPropagation(nav); L.DomEvent.disableScrollPropagation(nav);
+      ${grupe.map(g => `<h4>${esc(g.n)}</h4>${g.s.join('')}`).join('')}</div><footer><button type="button" class="dn-s" id="dn-pwa" style="--c:#4ade80" title="Instaliraj kao aplikaciju" onclick="_pwaInstaliraj()" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4 19h16"/></svg></i><span>Instaliraj aplikaciju</span></button>${stavka('postavke', 'Postavke', IK.post, '#94a3b8')}</footer>`;
+    document.body.appendChild(nav); if (root._pwaUi) root._pwaUi(); L.DomEvent.disableClickPropagation(nav); L.DomEvent.disableScrollPropagation(nav);
     rez = document.createElement('div'); rez.id = 'dn-rez'; rez.hidden = true; rez.setAttribute('role', 'listbox'); document.body.appendChild(rez);
-    nav.addEventListener('click', e => { if (e.target.closest('[data-uzi]')) return suzi(!H.classList.contains('dn-uz')); if (e.target.closest('.dn-tr') && H.classList.contains('dn-uz')) { suzi(false); el('dn-q').focus(); return; } const b = e.target.closest('.dn-s'); if (b) idi(b.dataset.k); });
+    nav.addEventListener('click', e => { if (e.target.closest('[data-uzi]')) return suzi(!H.classList.contains('dn-uz')); if (e.target.closest('.dn-tr') && H.classList.contains('dn-uz')) { suzi(false); el('dn-q').focus(); return; } const b = e.target.closest('.dn-s[data-k]'); if (b) idi(b.dataset.k); });
     const q = el('dn-q'); q.addEventListener('input', () => { clearTimeout(tajS); tajS = setTimeout(trazi, 140); }); q.addEventListener('focus', () => { if (q.value) trazi(); });
     q.addEventListener('keydown', e => {
       const l = [...rez.querySelectorAll('button')];

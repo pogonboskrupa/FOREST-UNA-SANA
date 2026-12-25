@@ -26,7 +26,7 @@
 // ovaj fajl samo ne zavisi od njih.
 // =====================================================================
 
-const RD_PARAMS_KEY = 'tvlake_rd_params';
+const RD_PARAMS_KEY = 'usf_rd_params', RD_PARAMS_STARI = 'tvlake_rd_params'; // stari ključ se samo čita (prefiks tvlake_ pripada US-SUME na istoj adresi)
 
 // Sve vrijednosti su podesive (tačka 2 specifikacije) — ovo su samo default-i
 // pri prvom otvaranju alata, korisnik ih mijenja u panelu "Parametri trase".
@@ -56,7 +56,7 @@ const RD_MAX_TURN_NO_SERPENTINE = 100;
 
 function rdLoadParams() {
   try {
-    const saved = JSON.parse(localStorage.getItem(RD_PARAMS_KEY));
+    const saved = JSON.parse(localStorage.getItem(RD_PARAMS_KEY) || localStorage.getItem(RD_PARAMS_STARI));
     return Object.assign({}, RD_DEFAULT_PARAMS, saved || {});
   } catch(e) { return Object.assign({}, RD_DEFAULT_PARAMS); }
 }

@@ -25,5 +25,5 @@ assert.strictEqual(api._korisnikCitaj().ime, 'Nedim Cehic'); assert.strictEqual(
 els['set-korisnik-ime'].value = '   '; api._korisnikUredi(true); api._korisnikSpremi(); assert.strictEqual(api._korisnikCitaj().ime, 'Nedim Cehic', 'prazno ne briše');
 potvrda = false; api._korisnikUkloni(); assert(api._korisnikCitaj());
 potvrda = true; api._korisnikUkloni(); assert.strictEqual(api._korisnikCitaj(), null); assert(els['meni-korisnik'].hidden && els['set-korisnik-dno'].hidden);
-assert(/\^\(usf_\|tvlake_\)/.test(H));
+assert(/_SET_NAS_KLJUC = k => \/\^usf_\//.test(H));
 console.log('korisnik ok');
