@@ -71,12 +71,14 @@
     let e = document.getElementById('ozn-list'); if (e) return e;
     e = document.createElement('section'); e.id = 'ozn-list'; e.setAttribute('aria-label', 'Oznake na karti');
     e.innerHTML = `<header><div><b>Oznake</b><small id="oz-sum"></small></div><button class="oz-rasiri" aria-label="Raširi listu">▴</button><button aria-label="Zatvori" data-x>✕</button></header>
+      <button class="oz-gl" data-gl></button>
       <div class="oz-fil"><button data-f="sve">Sve</button><button data-f="vid">Na karti</button><button data-f="skr">Sakriveno</button><button data-f="klik">Bez klika</button><select aria-label="Vrsta"></select></div><input class="oz-tr" type="search" placeholder="Traži po nazivu" aria-label="Traži po nazivu"><div id="oz-red"></div>`;
     document.body.appendChild(e); L.DomEvent.disableClickPropagation(e);
     const kr = document.createElement('div'); kr.id = 'ozn-kriz'; kr.innerHTML = '<svg viewBox="0 0 26 26"><g fill="none" stroke-linecap="round"><path d="M13 2v7M13 17v7M2 13h7M17 13h7" stroke="#052e16" stroke-width="5"/><path d="M13 2v7M13 17v7M2 13h7M17 13h7" stroke="#4ade80" stroke-width="2.4"/></g></svg>'; document.body.appendChild(kr);
     e.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       if ('x' in b.dataset) zatvori();
+      else if ('gl' in b.dataset) granice();
       else if (b.classList.contains('oz-rasiri')) { const v = e.classList.toggle('vis'); b.textContent = v ? '▾' : '▴'; b.setAttribute('aria-label', v ? 'Smanji listu' : 'Raširi listu'); if (!v && F.q) { F.q = ''; e.querySelector('.oz-tr').value = ''; crtaj(); } }
       else if (b.dataset.f) { F.sta = b.dataset.f; F.n = 40; crtaj(true); }
       else if (b.dataset.vid) prebaciVid(b.dataset.vid);
@@ -88,10 +90,23 @@
     let tt = 0; e.querySelector('.oz-tr').addEventListener('input', ev => { clearTimeout(tt); tt = setTimeout(() => { F.q = ev.target.value; F.n = 40; crtaj(true); }, 180); });
     return e;
   }
+  // Glavno dugme: svi poligoni sloja „Granice taksacije” jednim dodirom (sakriveni i dalje služe za izbor odjela)
+  const slojGranica = () => kmlLs.find(k => k && k.grp && _kmlJePoligonski(k.name));
+  function granice() {
+    const k = slojGranica(), z = _khGranicaZapis();
+    if (!k) { if (z) _khSrvAkcija(z.id); else { zatvori(); openUcitajKmlSection(); } return; }
+    const on = !_kmlNaKarti(k); if (!on) _kmlObjBezP(k, true);
+    _kmlSamoOdabir(k.id, !on); crtaj();
+    showToast(!on ? '🙈 Granice taksacije sakrivene' : _razmjeraSkriva('kml') ? '👁 Granice taksacije uključene: približi kartu da se vide' : '👁 Granice taksacije prikazane');
+  }
+  function glavno(e) {
+    const b = e.querySelector('.oz-gl'), k = slojGranica(), on = !!k && _kmlNaKarti(k);
+    b.classList.toggle('na', on); b.innerHTML = k ? _okoIkona(on) + `<span>${on ? 'Sakrij' : 'Prikaži'} granice taksacije</span>` : `<span>${_khGranicaZapis() ? (_dkKljuc() ? '⬇ Preuzmi' : '🔒 Otključaj i preuzmi') : 'Učitaj'} granice taksacije</span>`;
+  }
   function crtaj(vrh) {
     if (!otv) return; const e = kutija(), svi = sve(), f = filtrirane(svi), c = map.getCenter(), z = map.getContainer().getBoundingClientRect(), kr = document.getElementById('ozn-kriz');
     kr.style.left = z.left + z.width / 2 + 'px'; kr.style.top = z.top + z.height / 2 + 'px';
-    const l = najblizih(f, [c.lat, c.lng], F.n); tek = l.map(x => x.s);
+    glavno(e); const l = najblizih(f, [c.lat, c.lng], F.n); tek = l.map(x => x.s);
     const vid = svi.filter(s => s.vid).length; e.querySelector('#oz-sum').textContent = vid + ' na karti · ' + (svi.length - vid) + ' sakriveno · najbliže centru prvo';
     e.querySelectorAll('[data-f]').forEach(b => { const on = b.dataset.f === F.sta; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     const ima = new Set(svi.map(s => s.v)); if (F.vrsta) ima.add(F.vrsta); const sel = e.querySelector('select'), op = '<option value="">Sve vrste</option>' + Object.keys(VRSTE).filter(v => ima.has(v)).map(v => `<option value="${v}">${VRSTE[v]}</option>`).join(''); if (sel._op !== op) { sel.innerHTML = sel._op = op; } sel.value = F.vrsta; sel.classList.toggle('on', !!F.vrsta);

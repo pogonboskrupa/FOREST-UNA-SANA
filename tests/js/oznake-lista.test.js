@@ -32,3 +32,4 @@ t('uključeno u app, SW i APK; Nazad zatvara listu; dugme je ispod dugmeta za ka
 t('kartica poligona ima Sakrij i Isključi klik; objekat bez klika ne otvara karticu', () => {
   const H = R('index.html'); assert.ok(H.includes('_kmlObjSakrij(${id})') && H.includes('_kmlObjKlik(${id})') && H.includes('_kmlObjBezKlika(l) || !map.hasLayer(l)) return;') && H.includes('else if (!_kmlObjBezKlika(l)) _kmlOpenPopup'));
 });
+t('glavno dugme: cijeli sloj Granica taksacije, sakrije i pojedinačno prikazane', () => { const S = R('static/js/oznake-lista.js'); assert.ok(S.includes('data-gl') && S.includes('_kmlSamoOdabir(k.id, !on)') && S.includes('_kmlObjBezP(k, true)')); });
