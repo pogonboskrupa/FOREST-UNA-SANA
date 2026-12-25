@@ -48,8 +48,8 @@
   }
   function kutija() {
     let e = document.getElementById('slj-list'); if (e) return e;
-    e = document.createElement('section'); e.id = 'slj-list'; e.setAttribute('aria-label', 'Brzi slojevi');
-    e.innerHTML = '<header><div><b>Slojevi na karti</b><small id="sl-sum"></small></div><button aria-label="Zatvori" data-x>✕</button></header><div class="sb-t"></div>';
+    e = document.createElement('section'); e.id = 'slj-list'; e.setAttribute('aria-label', 'Sekcije na karti');
+    e.innerHTML = '<header><div><b>Sekcije na karti</b><small id="sl-sum"></small></div><button aria-label="Zatvori" data-x>✕</button></header><div class="sb-t"></div>';
     document.body.appendChild(e); L.DomEvent.disableClickPropagation(e);
     e.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return; const g = GRUPE.find(x => x.k === (b.dataset.ras || b.dataset.idi));

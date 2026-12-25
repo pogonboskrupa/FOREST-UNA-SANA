@@ -2513,7 +2513,10 @@ body.t3-izbor #map { cursor:crosshair; }
 .pk-chk { cursor:pointer; } .pk-prag { align-items:center; gap:9px; padding:0 14px 12px; color:#cbd5e1; font-size:13px; } .pk-prag button { min-height:44px; margin-left:auto; padding:0 13px; border-radius:11px; border:1px solid #2b4637; background:#0f1c16; color:#d8e8df; font:650 12.5px system-ui; } #susenje-panel .sum-proj-card { margin:0 12px 12px; }
 .pk-kes #sus-kes-stat { margin-top:8px; } .pk-ozn { display:grid; place-items:center; border-radius:50%; background:#0f1c16; border:2px solid #fff; color:#86efac; font-size:13px; font-weight:800; }
 /* Oznake: lista svega na karti (static/js/oznake-lista.js) */
-#ozn-btn.on, #slj-btn.on { color:#052e16 !important; background:#4ade80 !important; }
+/* Dva susjedna dugmeta moraju se razlikovati oblikom, bojom i natpisom: igla = Oznake (moji objekti), četiri boje = Sekcije (požari, klima, sušenje, šumarstvo) */
+#ozn-btn, #slj-btn { width:52px; height:52px; right:11px; grid-template-rows:auto auto; align-content:center; row-gap:1px; } #ozn-btn svg, #slj-btn svg { width:22px; height:22px; stroke:none; } #ozn-btn span, #slj-btn span { font:700 9.5px/1.1 system-ui; letter-spacing:-.1px; }
+#ozn-btn .zn { fill:#fbbf24; } #ozn-btn .tk { fill:#1c1917; } #ozn-btn { border-color:rgba(251,191,36,.65) !important; } #slj-btn { border-color:rgba(74,222,128,.65) !important; }
+#ozn-btn.on { color:#1c1917 !important; background:#fbbf24 !important; } #ozn-btn.on .zn { fill:#1c1917; } #ozn-btn.on .tk { fill:#fbbf24; } #slj-btn.on { color:#0b1a13 !important; background:#f0fdf4 !important; }
 :is(#ozn-list,#slj-list) { position:fixed; left:0; right:0; bottom:var(--ozn-b,76px); z-index:492; display:none; flex-direction:column; max-width:680px; margin:0 auto; height:calc(50dvh - var(--ozn-b,76px) - 18px); background:#0f1d16; border:1px solid #2b4637; border-width:1px 0 0; border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.45); color:#e2f0e8; } :is(#ozn-list,#slj-list).show { display:flex; } :is(#ozn-list,#slj-list).vis { height:calc(100dvh - var(--ozn-b,76px) - 124px); }
 body.ozn-on #zoom-grp, body.ozn-on #map-fabs { display:none; } html.desk body.ozn-on #zoom-grp, html.desk body.ozn-on #map-fabs { display:flex; }
 html.desk :is(#ozn-list,#slj-list) { margin:0; left:auto; right:84px; top:14px; bottom:calc(var(--ozn-b,76px) + 14px); width:372px; height:auto; border-width:1px; border-radius:18px; }
@@ -2647,9 +2650,9 @@ html.desk :is(#ozn-list,#slj-list) { margin:0; left:auto; right:84px; top:14px; 
 </div>
 
 <div id="layer-switch"></div>
-<button id="ozn-btn" class="map-ctl" onclick="USFOznake.prebaci()" title="Oznake na karti" aria-label="Oznake: sve što je na karti ili sakriveno, najbliže centru prvo"><svg viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10"/><circle cx="5" cy="6" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="5" cy="18" r="1.7"/></svg></button>
+<button id="ozn-btn" class="map-ctl" onclick="USFOznake.prebaci()" title="Oznake na karti" aria-label="Oznake: sve što je na karti ili sakriveno, najbliže centru prvo"><svg viewBox="0 0 24 24"><path class="zn" d="M12 2.2c-4 0-7.1 3-7.1 6.9 0 5 7.1 12.6 7.1 12.6s7.1-7.6 7.1-12.6c0-3.9-3.1-6.9-7.1-6.9z"/><circle class="tk" cx="12" cy="9" r="2.7"/></svg><span>Oznake</span></button>
 <!-- ✕ ispod 🗂: gasi slojeve Šumarstva i Sušenja-potkornjaka → vidi se učitana offline karta -->
-<button id="slj-btn" class="map-ctl" onclick="USFSlojevi.prebaci()" title="Slojevi na karti" aria-label="Brzi slojevi: požari, klima, sušenje, šumarstvo i ostalo" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.4"/><path d="m4.4 7 1.2 1.2L8 5.6M13 7h8"/><rect x="3" y="14" width="6" height="6" rx="1.4"/><path d="M13 17h8"/></svg></button>
+<button id="slj-btn" class="map-ctl" onclick="USFSlojevi.prebaci()" title="Sekcije na karti" aria-label="Sekcije na karti: požari, klima, sušenje, šumarstvo i ostalo" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.4" fill="#f97316"/><rect x="13" y="2.5" width="8.5" height="8.5" rx="2.4" fill="#38bdf8"/><rect x="2.5" y="13" width="8.5" height="8.5" rx="2.4" fill="#facc15"/><rect x="13" y="13" width="8.5" height="8.5" rx="2.4" fill="#22c55e"/></svg><span>Sekcije</span></button>
 <button id="tem-x" class="map-ctl" hidden onclick="_tematskiIskljuci()" title="Isključi slojeve praćenja šume" aria-label="Isključi slojeve praćenja šume (šumarstvo, sušenje, klima, požari)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
 <!-- Zoom — donji lijevi ugao -->

@@ -27,6 +27,7 @@ t('rani prekid daje isti rezultat kao puni račun (3000 oblika)', () => {
 t('uključeno u app, SW i APK; Nazad zatvara listu; dugme je ispod dugmeta za karte', () => {
   const H = R('index.html');
   assert.ok(H.includes('src="static/js/oznake-lista.js"') && R('sw.js').includes('oznake-lista.js') && R('android/copy-assets.sh').includes('oznake-lista.js') && /KARTICE = \[[^\]]*'ozn-list'/.test(R('static/js/nazad.js')));
+  assert.ok(/id="ozn-btn"[^\n]*<span>Oznake<\/span>/.test(H) && /id="slj-btn"[^\n]*<span>Sekcije<\/span>/.test(H), 'dugmad se razlikuju i natpisom');
   assert.ok(H.indexOf('id="layer-btn"') < H.indexOf('id="ozn-btn"') && H.indexOf('id="ozn-btn"') < H.indexOf('id="tem-x"'));
 });
 t('kartica poligona ima Sakrij i Isključi klik; objekat bez klika ne otvara karticu', () => {
