@@ -297,7 +297,7 @@ function evaluatePixel(ss,sc){let a=0,na=0,b=0,nb=0;for(let i=0;i<ss.length;i++)
     let drag = null;
     const smjesti = (x, y) => {
       const minY = Math.max(58, (document.getElementById('top-bar')?.getBoundingClientRect().bottom || 50) + 8);
-      box.style.left = Math.max(0, Math.min(x, innerWidth - box.offsetWidth - 4)) + 'px';
+      box.style.left = Math.max(root._deskL ? root._deskL() : 0, Math.min(x, innerWidth - box.offsetWidth - 4)) + 'px';
       box.style.top = Math.max(minY, Math.min(y, innerHeight - box.offsetHeight - 90)) + 'px';
     };
     ruc.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = box.getBoundingClientRect(); drag = { x: e.clientX - r.left, y: e.clientY - r.top }; ruc.setPointerCapture(e.pointerId); e.preventDefault(); });

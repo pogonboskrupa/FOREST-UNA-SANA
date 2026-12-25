@@ -128,7 +128,7 @@ t('tri klase (primljeno / neprimljeno / šumski red), dock na karti, odabir odma
   assert.ok(pr.includes("if (a === 'izb-novi') { izborOtvori(); izbPocetniPogled(); izbNaKarti(); return; }"), 'novi projekat odmah na mapu');
   assert.ok(/zoomProjekat\(p\); crtaj\(\); render\(\); dockOtvori\(p\.id\)/.test(pr) && !/function napraviIzPoligona[\s\S]*?otvoriPanel/.test(pr.slice(pr.indexOf('function napraviIzPoligona'), pr.indexOf('// ── KML ──'))), 'poslije pravljenja ostaje na karti uz dock');
   assert.ok(pr.includes("d.status = 'primljeno'; d.popravljeno = Date.now()"), '„Popravljeno” prebacuje u primljeno i pamti datum');
-  assert.ok(HTML.includes('#pr-dock') && HTML.includes('body.pr-dock #pr-dock') && HTML.includes('html.desk #pr-dock') && HTML.includes('.pr-donut') && HTML.includes('.pr-kpi') && HTML.includes('.pr-badge'), 'stil: dock, donut, KPI, značke');
+  assert.ok(HTML.includes('#pr-dock') && HTML.includes('body.pr-dock #pr-dock') && /html\.desk :is\([^)]*#pr-dock/.test(HTML) && HTML.includes('.pr-donut') && HTML.includes('.pr-kpi') && HTML.includes('.pr-badge'), 'stil: dock, donut, KPI, značke');
   assert.ok(pr.includes('id="pr-dock"') || pr.includes("el.id = 'pr-dock'"), 'dock element');
 });
 

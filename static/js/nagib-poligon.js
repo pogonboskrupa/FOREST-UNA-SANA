@@ -294,7 +294,8 @@ body.razmjera-sitna .np-sv-lbl { display:none; }
     const w = window.innerWidth, h = window.innerHeight;
     if (card.offsetWidth > w - 16) card.style.width = (w - 16) + 'px';
     const r = card.getBoundingClientRect();
-    if (r.left < 0 || r.right > w) card.style.left = Math.max(0, Math.min(w - r.width, r.left)) + 'px';
+    const dl = window._deskL ? window._deskL() : 0;
+    if (r.left < dl || r.right > w) card.style.left = Math.max(dl, Math.min(w - r.width, r.left)) + 'px';
     if (r.top < 0 || r.bottom > h) { card.style.top = Math.max(0, Math.min(h - r.height, r.top)) + 'px'; card.style.bottom = 'auto'; }
   }
   window.addEventListener('resize', ogranici);
@@ -352,7 +353,7 @@ body.razmjera-sitna .np-sv-lbl { display:none; }
         const w = window.innerWidth, h = window.innerHeight;
         const cw = card.offsetWidth, ch = card.offsetHeight;
         let x = cx - drag.ox, y = cy - drag.oy;
-        x = Math.max(0, Math.min(w - cw, x));
+        x = Math.max(window._deskL ? window._deskL() : 0, Math.min(w - cw, x));
         y = Math.max(0, Math.min(h - ch, y));
         card.style.left = x + 'px'; card.style.top = y + 'px'; card.style.bottom = 'auto'; card.style.right = 'auto';
       }

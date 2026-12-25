@@ -156,7 +156,7 @@ if (typeof window !== 'undefined') {
   const legSmjesti=()=>{
     if(!legPos||!Number.isFinite(legPos.x))return;
     const minY=Math.max(58,(document.getElementById('top-bar')?.getBoundingClientRect().bottom||50)+8);
-    mapLegend.style.left=Math.max(0,Math.min(legPos.x,innerWidth-mapLegend.offsetWidth-4))+'px';
+    mapLegend.style.left=Math.max(window._deskL?window._deskL():0,Math.min(legPos.x,innerWidth-mapLegend.offsetWidth-4))+'px';
     mapLegend.style.top=Math.max(minY,Math.min(legPos.y,innerHeight-mapLegend.offsetHeight-90))+'px';
     mapLegend.style.right='auto';mapLegend.style.bottom='auto';mapLegend.style.margin='0';
   };
@@ -256,13 +256,13 @@ if (typeof window !== 'undefined') {
     const wrappedSettings = function() {
       oldSettings.apply(this, arguments);
       const label = document.getElementById('set-ver-txt');
-      if (label) label.textContent = 'v6.6.2';
+      if (label) label.textContent = 'v6.7.0';
     };
     wrappedSettings.__usfVersionFix = true;
     window._renderPostavke = wrappedSettings;
   }
   const badge = document.getElementById('meni-ver-badge');
-  if (badge) badge.textContent = 'Grmeč Navigator v6.6.2';
+  if (badge) badge.textContent = 'Grmeč Navigator v6.7.0';
 })();
 
 

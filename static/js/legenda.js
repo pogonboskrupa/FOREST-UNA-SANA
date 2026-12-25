@@ -69,15 +69,16 @@
     root.addEventListener('resize', () => { if (!box.hidden) polozaj(); });
   }
   function smjesti(x, y) {
-    box.style.left = Math.max(4, Math.min(x, innerWidth - box.offsetWidth - 4)) + 'px';
-    box.style.top = Math.max(56, Math.min(y, innerHeight - box.offsetHeight - 84)) + 'px';
+    const dl = root._deskL ? root._deskL() : 0, desk = dl > 0; // na računaru lijevo stoje navigacija i panel
+    box.style.left = Math.max(dl + 4, Math.min(x, innerWidth - box.offsetWidth - 4)) + 'px';
+    box.style.top = Math.max(desk ? 8 : 56, Math.min(y, innerHeight - box.offsetHeight - (desk ? 52 : 84))) + 'px';
   }
   // Dok je korisnik ne pomjeri, sklanja se ispod drugih legendi i traka koje su joj na mjestu
   function polozaj() {
     if (S.x != null) { smjesti(S.x, S.y); return; }
-    let y = 116; const w = box.offsetWidth, h = box.offsetHeight;
-    ['wb-traka', 'poz-legends', 'terrain-map-legend', 'veg-map-leg'].forEach(id => { const e = document.getElementById(id), r = e && e.offsetWidth ? e.getBoundingClientRect() : null; if (r && r.left < 8 + w && r.right > 8 && r.top < y + h && r.bottom > y && r.bottom + 8 + h < innerHeight - 84) y = r.bottom + 8; });
-    smjesti(8, y);
+    const dl = root._deskL ? root._deskL() : 0; let X = dl + (dl ? 14 : 8), y = dl ? 14 : 116; const w = box.offsetWidth, h = box.offsetHeight;
+    ['wb-traka', 'poz-legends', 'terrain-map-legend', 'veg-map-leg'].forEach(id => { const e = document.getElementById(id), r = e && e.offsetWidth ? e.getBoundingClientRect() : null; if (r && r.left < X + w && r.right > X && r.top < y + h && r.bottom > y) { if (r.bottom + 8 + h < innerHeight - (dl ? 52 : 84)) y = r.bottom + 8; else if (dl && r.right + 8 + w < innerWidth - 84) X = r.right + 8; } });
+    smjesti(X, y);
   }
   const kljMini = () => sad.length && sad.every(o => o.rad) ? 'miniRad' : 'mini', jeMini = () => !!S[kljMini()];
   function prebaci() { const k = kljMini(); S[k] = !S[k]; pamti(); crtaj(); }

@@ -52,7 +52,13 @@ t('desktop prikaz: automatski (≥ 1100 px + miš) ili ručno u Postavkama, pane
   assert.ok(glava.includes("localStorage.getItem('usf_prikaz')") && glava.includes("(min-width: 1100px) and (pointer: fine)") && glava.includes("classList.add('desk')"), 'klasa prije prvog crtanja');
   assert.ok(H.includes("const _PRIKAZ_MQ = '(min-width: 1100px) and (pointer: fine)'"), 'isto pravilo u glavi i u kodu');
   ['auto', 'desktop', 'mobilni'].forEach(v => assert.ok(H.includes(`data-v="${v}" onclick="_prikazPostavi('${v}')"`), v));
-  assert.ok(/html\.desk \.usf-panel \{[^}]*left: auto; width: var\(--desk-w\)/.test(H) && /html\.desk #main-tabs \{[^}]*width: var\(--desk-w\)/.test(H));
+  assert.ok(/html\.desk \.usf-panel, html\.desk #tragovi-panel \{ left:var\(--dn\);[^}]*width:var\(--desk-w\)/.test(H) && H.includes('html.desk #map { left:var(--dl); }') && /html\.desk :is\(#main-tabs,[^)]*\) \{ display:none/.test(H), 'navigacija, sekcija pa karta; bez telefonskih tabova');
+  const D = require('../../static/js/desktop.js'), J = R('static/js/desktop.js'), mgi = { y: 5597027, x: 4972208 }, wgs = { la: 44.8877, lo: 16.2236 };
+  ['5597027 4972208', 'MGI 5 Y 5597027, X 4972208', 'X 4972208 Y 5597027'].forEach(x => assert.deepStrictEqual(D.procitajKoord(x), mgi, x)); ['44.8877, 16.2236', '44,8877 16,2236', '44.8877° N 16.2236° E'].forEach(x => assert.deepStrictEqual(D.procitajKoord(x), wgs, x));
+  ['12 a', '12', '68 69', 'odjel 12', ''].forEach(x => assert.strictEqual(D.procitajKoord(x), null, x + ' je pretraga odjela'));
+  assert.deepStrictEqual([D.oznaka('🔒', false), D.oznaka('Uključeno', true), D.oznaka('12 tragova', false), D.oznaka('', false)], ['🔒', '●', '12', '']); assert.ok(D.jeKarta('A.MBTiles') && D.jeVektor('g.kmz') && !D.jeKarta('g.kml'));
+  assert.ok(J.includes('#meni-panel .meni-grp') && H.includes('src="static/js/desktop.js"') && R('sw.js').includes('desktop.js') && R('android/copy-assets.sh').includes('desktop.js'), 'navigacija se pravi iz Menija');
+  assert.ok(!/#sl-izb \.sl-v-dug button:last-child/.test(H), '„Završi izbor” ne smije biti stisnuto');
   assert.ok(/\.meni-grp \{ display:grid; grid-template-columns:1fr 1fr;/.test(H) && !H.includes('html.desk .meni-grp'), 'meni: ista mreža na telefonu i u stupcu');
   assert.ok(/e\.target\.closest\('input[^']*textarea, select, \[contenteditable\]'\)\) \{ e\.target\.blur\(\); return; \}/.test(R('static/js/nazad.js')), 'Esc u polju ne zatvara panel');
   const src = H.slice(H.indexOf("const _PRIKAZ_KEY"), H.indexOf('function _prikazUi()'));
