@@ -1,4 +1,4 @@
-"""Klima USK po godinama 1961–2025: ERA5 preko Open-Meteo arhive (dnevno) za tri mjesta → static/data/klima_niz.json.
+"""Klima USK po godinama 1961–2025: ERA5 preko Open-Meteo arhive (dnevno) za osam mjesta (po jedno u općini) → static/data/klima_niz.json.
 
 Open-Meteo broji duge zahtjeve kao više poziva (minutni/satni limit), pa se čita po 5 godina i na 429 čeka.
 """
@@ -9,7 +9,8 @@ import time
 import urllib.error
 import urllib.request
 
-MJESTA = [('Cazin', 44.967, 15.943), ('Bihać', 44.817, 15.870), ('Bosanski Petrovac', 44.553, 16.369)]
+MJESTA = [('Cazin', 44.967, 15.943), ('Bihać', 44.817, 15.870), ('Bosanski Petrovac', 44.553, 16.369),
+          ('Bosanska Krupa', 44.882, 16.151), ('Bužim', 45.053, 16.033), ('Ključ', 44.533, 16.776), ('Sanski Most', 44.765, 16.666), ('Velika Kladuša', 45.185, 15.806)]
 V = ['temperature_2m_mean', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'et0_fao_evapotranspiration']
 
 
@@ -61,7 +62,13 @@ def godisnje(D):
 
 def main(izl):
     J = {'izvor': 'ERA5 (ECMWF / Copernicus), Open-Meteo', 'mjesta': []}
+    try:  # već izračunata mjesta se ne čitaju ponovo
+        ima = {m['ime']: m for m in json.load(open(izl))['mjesta']}
+    except OSError:
+        ima = {}
     for ime, la, lo in MJESTA:
+        if ime in ima:
+            J['mjesta'].append(ima[ime]); continue
         D = {}
         for a in range(1961, 2026, 5):
             d = dohvati(la, lo, a, min(a + 4, 2025))

@@ -6,7 +6,7 @@ Izlaz static/data/klima_usk.tif — Int16, EPSG:4326, 30": 5 stanja × 6 veliči
   vb   vodni bilans april–septembar: padavine − isparavanje (mm)
   gen  mogući broj generacija smrčinog potkornjaka ×100 (efektivne temperature > 8,3 °C, pojednostavljeno iz mjesečnih srednjaka)
 Isparavanje: CHELSA Penman 1981–2010; za budućnost × odnos Hargreaves(buduće)/Hargreaves(sadašnje).
-klima_usk.json: mjesečni prosjeci kantona, raspon modela.
+klima_usk.json: mjesečni prosjeci, raspon modela i prosjek kantona, a pod `opcine` isto za svaku općinu.
 """
 import calendar
 import json
@@ -85,6 +85,14 @@ def main(granica, izl, izlj):
         print('mreža', H, W, tr, 'PET godišnje', pet0.sum(0).mean(), 'Hargreaves', harg(t0, x0, n0, lat).sum(0).mean())
         g = json.load(open(granica))['features'][0]['geometry']; usk = ~geometry_mask([g], (H, W), tr)
         h0 = harg(t0, x0, n0, lat); S = [izvedi(t0, p0, pet0)]
+        # Po općinama: ćelija od 1 km ulazi ako joj je sredina u općini
+        og = json.load(open(os.path.join(os.path.dirname(granica), 'opcine_usk.geojson')))['features']
+        OM = {f['properties']['ime']: ~geometry_mask([f['geometry']], (H, W), tr) for f in og}
+        def mjes(m, t, p, e):  # noqa: E306
+            return {'t': [round(float(a[m].mean()), 1) for a in t], 'p': [round(float(a[m].mean())) for a in p], 'isp': [round(float(a[m].mean())) for a in e]}
+        def ras(m, R):  # noqa: E306
+            u = np.array([[q[m].mean() for q in x] for x in R]); return {v: [round(float(u[:, i].min()), 2), round(float(u[:, i].max()), 2)] for i, v in enumerate(VEL)}
+        O = {k: {'mjesecno': [mjes(m, t0, p0, pet0)], 'raspon': [None], 'celija': int(m.sum())} for k, m in OM.items()}
         J = {'modeli': list(GCM), 'stanja': [f'{a} {b}' if b else a for a, b in STANJA], 'velicine': VEL, 'mjesecno': [{'t': [round(float(a[usk].mean()), 1) for a in t0], 'p': [round(float(a[usk].mean())) for a in p0], 'isp': [round(float(a[usk].mean())) for a in pet0]}], 'raspon': [None]}
         for per, ssp in STANJA[1:]:
             R, mt, mp, me = [], [], [], []
@@ -96,6 +104,11 @@ def main(granica, izl, izlj):
             S.append(np.mean(R, 0)); us = np.array([[q[usk].mean() for q in r] for r in R])
             J['raspon'].append({v: [round(float(us[:, i].min()), 2), round(float(us[:, i].max()), 2)] for i, v in enumerate(VEL)})
             J['mjesecno'].append({'t': [round(float(a[usk].mean()), 1) for a in np.mean(mt, 0)], 'p': [round(float(a[usk].mean())) for a in np.mean(mp, 0)], 'isp': [round(float(a[usk].mean())) for a in np.mean(me, 0)]})
+            for k, m in OM.items():
+                O[k]['mjesecno'].append(mjes(m, np.mean(mt, 0), np.mean(mp, 0), np.mean(me, 0))); O[k]['raspon'].append(ras(m, R))
+    for k, m in OM.items():
+        O[k]['prosjek'] = [{v: round(float(s[i][m].mean()), 2) for i, v in enumerate(VEL)} for s in S]
+    J['opcine'] = O
     J['prosjek'] = [{v: round(float(s[i][usk].mean()), 2) for i, v in enumerate(VEL)} for s in S]
     K = np.array([10, 1, 10, 1, 1, 100])[None, :, None, None]; J['mnozitelj'] = K.ravel().tolist()
     out = np.round(np.stack(S) * K).astype(np.int16).reshape(-1, H, W)
