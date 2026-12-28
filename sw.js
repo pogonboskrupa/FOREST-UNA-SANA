@@ -2,7 +2,7 @@
 // Service Worker — Grmeč Navigator
 // Promijeni APP_VERSION pri svakom deploymentu → okida update
 // =====================================================================
-const APP_VERSION = '6.8.1';
+const APP_VERSION = '6.8.2';
 const APP_CACHE   = 'usf-app-v' + APP_VERSION;
 const TILE_CACHE  = 'usf-tiles-v1';
 const LIB_CACHE   = 'usf-lib-v1';
@@ -37,6 +37,8 @@ const APP_SHELL = [
   './static/data/wayback_izdanja.json',
   './static/data/karte_drive.json',
   './static/data/kml_drive.json',
+  './static/data/karta_desktop.json',
+  './static/js/skini-kartu.js',
   './static/data/karte_github.json',
   './static/fonts/dancing-script-latin-700-normal.woff2',
   './static/fonts/dancing-script-latin-ext-700-normal.woff2',
