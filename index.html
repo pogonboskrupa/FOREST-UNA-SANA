@@ -3389,6 +3389,21 @@ body.dn-pusti::after { content:"Pusti fajl ovdje: KML, KMZ, SHP ili offline kart
 <div id="susenje-panel" class="usf-panel">
   <div class="up-hdr"><h2>🪲 Sušenje-potkornjak</h2><button class="up-close" onclick="switchMainTab('karta')">✕</button></div>
   <div class="up-body">
+    <h4 class="set-grp">Suho drveće</h4>
+    <div class="set-okvir">
+      <div class="su-red" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8M12 13 7 9M12 11l5-4M12 8 9 4M12 8l2-4"/><path d="M8 21h8"/></svg></span><span class="set-st"><b>Karta stojećeg suhog drveta</b><small>Udio suhih krošanja, 10 m · treba internet</small></span><div class="loc-switch" id="sum-susenje-switch" onclick="_sumToggle('susenje',!_sumOn('susenje'))"></div></div>
+      <div class="su-tijelo">
+        <div class="pk-izb"><label>Godina<select id="sum-susenje-god" onchange="_sumSusenjeGodina(this.value)"></select></label><label>Boja<select id="sum-susenje-boja" onchange="_sumSusenjePaleta(this.value)"></select></label></div>
+        <span id="sum-susenje-status" class="uk-status"></span>
+        <div class="pk-ramp"><span>malo</span><div id="sum-susenje-legenda"></div><span>puno</span></div>
+      </div>
+      <label class="su-red pk-chk" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M8 14l3-5 3 3 2-3"/></svg></span><span class="set-st"><b>Površine sušenja u hektarima</b><small>Parcele u vidljivom dijelu karte</small></span><input type="checkbox" id="sum-sus-proj-chk" onchange="_sumProjToggle(this.checked)"></label>
+      <div id="sum-sus-proj-opts" class="pk-prag" style="display:none"><label for="sum-sus-proj-prag">Udio suhog ≥</label><select id="sum-sus-proj-prag" onchange="_sumProjPostaviPrag(this.value)"><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select><button onclick="_sumProjRacunaj()">↻ Preračunaj</button></div>
+      <div id="sum-sus-proj-rez"></div>
+    </div>
+    <p class="uk-izvor">Suho drveće: deadtrees.earth iz Sentinel-2 snimaka. Pokazuje šta je već suho; sumnjiva mjesta niže pokazuju gdje krošnja tek slabi.</p>
+
+    <h4 class="set-grp">Sumnjiva mjesta</h4>
     <div class="su-kart pk-kart">
       <div id="pk-mjesta"></div>
     </div>
@@ -3409,20 +3424,6 @@ body.dn-pusti::after { content:"Pusti fajl ovdje: KML, KMZ, SHP ili offline kart
       <p class="uk-izvor">Za GPS poziciju, a kad je isključena za centar karte. Treba internet; očitana mjesta u kantonu ostaju zapamćena.</p>
       <div id="tp-rez"></div>
     </div>
-
-    <h4 class="set-grp">Suho drveće</h4>
-    <div class="set-okvir">
-      <div class="su-red" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8M12 13 7 9M12 11l5-4M12 8 9 4M12 8l2-4"/><path d="M8 21h8"/></svg></span><span class="set-st"><b>Karta stojećeg suhog drveta</b><small>Udio suhih krošanja, 10 m · treba internet</small></span><div class="loc-switch" id="sum-susenje-switch" onclick="_sumToggle('susenje',!_sumOn('susenje'))"></div></div>
-      <div class="su-tijelo">
-        <div class="pk-izb"><label>Godina<select id="sum-susenje-god" onchange="_sumSusenjeGodina(this.value)"></select></label><label>Boja<select id="sum-susenje-boja" onchange="_sumSusenjePaleta(this.value)"></select></label></div>
-        <span id="sum-susenje-status" class="uk-status"></span>
-        <div class="pk-ramp"><span>malo</span><div id="sum-susenje-legenda"></div><span>puno</span></div>
-      </div>
-      <label class="su-red pk-chk" style="--acc:#f59e0b"><span class="set-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M8 14l3-5 3 3 2-3"/></svg></span><span class="set-st"><b>Površine sušenja u hektarima</b><small>Parcele u vidljivom dijelu karte</small></span><input type="checkbox" id="sum-sus-proj-chk" onchange="_sumProjToggle(this.checked)"></label>
-      <div id="sum-sus-proj-opts" class="pk-prag" style="display:none"><label for="sum-sus-proj-prag">Udio suhog ≥</label><select id="sum-sus-proj-prag" onchange="_sumProjPostaviPrag(this.value)"><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select><button onclick="_sumProjRacunaj()">↻ Preračunaj</button></div>
-      <div id="sum-sus-proj-rez"></div>
-    </div>
-    <p class="uk-izvor">Suho drveće: deadtrees.earth iz Sentinel-2 snimaka. Pokazuje šta je već suho; sumnjiva mjesta gore pokazuju gdje krošnja tek slabi.</p>
 
     <h4 class="set-grp">Rad bez interneta</h4>
     <div class="su-kart pk-kes"><p class="uk-izvor">Sumnjiva mjesta su ugrađena u aplikaciju. Očitanja tla i karte suhog drveća koje si već gledao ostaju na telefonu (samo u kantonu).</p><div id="sus-kes-stat"></div></div>
